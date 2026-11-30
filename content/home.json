@@ -1,0 +1,159 @@
+{
+  "title": "Instrumental Maker — Free Online Instrumental & Vocal Remover",
+  "description": "Remove vocals from a song and download the instrumental free, right in your browser. No signup. The free split runs on your own device — nothing is uploaded.",
+  "h1": "Free online instrumental maker",
+  "heroText": "Upload a song and Instrumental Maker splits it into an instrumental and vocals right on your device. It works as a vocal remover, a backing track maker and a stem splitter in one: preview every track, then download your instrumental as WAV or MP3. No signup, and on the free path nothing is uploaded — browser audio processing means your audio never leaves your computer.",
+  "ctas": [
+    {
+      "label": "Split a song now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the paid plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps from song to instrumental. The free split needs no install and no account.",
+      "steps": [
+        {
+          "title": "Choose a song",
+          "body": "Pick an MP3, WAV or other common audio file from your device."
+        },
+        {
+          "title": "Split song into stems",
+          "body": "Your browser separates the song into an instrumental version and vocals, or into four stems: vocals, drums, bass and other. You choose the split after you hear the result."
+        },
+        {
+          "title": "Preview and download",
+          "body": "Play each stem on its own, then download what you need — a clean backing track for music practice, a karaoke version, or the isolated vocal."
+        }
+      ]
+    },
+    {
+      "id": "uses",
+      "title": "What people make with the stems",
+      "body": "The same split serves four very different jobs.",
+      "items": [
+        {
+          "title": "Practice an instrument",
+          "body": "Play along with the backing track and put your own instrument in the room. Drummers and bass players use the drum and bass stems to hear the original part clearly."
+        },
+        {
+          "title": "Sing without the original voice",
+          "body": "A karaoke track cut from the real recording keeps the exact arrangement and key of the song, unlike generic backing tracks."
+        },
+        {
+          "title": "Sample and remix",
+          "body": "Chopping drum and bass stems into loops is how many remixes start. The rights question for released songs is answered in the FAQ below."
+        },
+        {
+          "title": "Study an arrangement",
+          "body": "Isolating the vocal makes phrasing and harmony lines easy to pick out by ear — a common exercise for singers learning a part."
+        }
+      ]
+    },
+    {
+      "id": "privacy-first",
+      "title": "Your song stays yours",
+      "body": "On the free path the split runs on your own device: your audio is never uploaded.",
+      "items": [
+        {
+          "title": "Free splits upload nothing",
+          "body": "Browser audio processing runs the whole free split locally. No account, no email, no watermark on what you download."
+        }
+      ]
+    },
+    {
+      "id": "quality-and-limits",
+      "title": "Results, honestly",
+      "body": "What a browser split can and cannot do.",
+      "items": [
+        {
+          "title": "How clean the split is",
+          "body": "Modern open-source separation models pull vocals out cleanly on most pop and rock mixes. Dense mixes with heavy reverb leave a little bleed behind, so preview before you download."
+        },
+        {
+          "title": "The free limit",
+          "body": "Free splits handle files up to 10 minutes. Longer songs go on a paid plan, which does the job in the cloud."
+        },
+        {
+          "title": "What you get",
+          "body": "Each stem downloads as its own file, so you can drop the drums straight into a practice loop or your recording software."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Questions people ask",
+      "body": "If your question is not here, the contact page is the fastest way to ask it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is a vocal remover the same as an instrumental maker?",
+      "answer": "They are two sides of the same split. To remove vocals from a song is to make its instrumental, and this tool does both in one pass, plus a four-way split into vocals, drums, bass and other."
+    },
+    {
+      "question": "Can I use the instrumental I download for anything?",
+      "answer": "For music practice, karaoke, covers and sampling, yes. Separating a copyrighted recording does not create new rights in it, so commercial use still needs the permission of whoever owns the song. The details live in the [terms of service](/terms/)."
+    },
+    {
+      "question": "When would I need a paid plan?",
+      "answer": "When a file is longer than the free limit, when your device is too slow for the split, or when you process many songs a week. The paid plans run the same job in the cloud for those cases; the free tool stays free."
+    },
+    {
+      "question": "What if a result looks wrong?",
+      "answer": "Tell us what you uploaded, what you expected and what you got, through the [contact form](/contact/). We read every message and fix what we can."
+    },
+    {
+      "question": "What happens to the files I split?",
+      "answer": "On the free path, nowhere — the audio stays on your device the whole time. Only a paid cloud split sends your file to the site's server, and how that is handled is set out in the [privacy policy](/privacy/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Instrumental Maker",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": [
+          {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Fast",
+            "price": "9",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "19",
+            "priceCurrency": "USD"
+          }
+        ],
+        "description": "Free online instrumental maker and vocal remover. Splits songs into instrumental and vocal stems in your browser, with no signup and no upload on the free path."
+      },
+      {
+        "@type": "Organization",
+        "name": "Instrumental Maker"
+      },
+      {
+        "@type": "WebSite",
+        "name": "Instrumental Maker",
+        "url": "https://site.example/"
+      }
+    ]
+  }
+}

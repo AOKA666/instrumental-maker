@@ -1,0 +1,52 @@
+{
+  "title": "Contact & Support — Instrumental Maker",
+  "description": "Write to the Instrumental Maker team through the message form. Report a wrong result, suggest a feature, or ask about a plan, billing or privacy question.",
+  "h1": "Contact & Support",
+  "heroText": "Send a message with the form below. A person reads every message and usually replies within two business days. For a result that looks wrong, include the song you processed, what you did, and what you expected instead — that is what makes a wrong result fixable.",
+  "ctas": [
+    {
+      "label": "Back to the instrumental maker",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to write about",
+      "body": "Each kind of message needs slightly different details, so include what is listed for yours.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include the song title, roughly how long the file is, what you asked the tool for, and what you expected. Example: the karaoke version still carries faint backing vocals."
+        },
+        {
+          "title": "A missing feature or a suggestion",
+          "body": "Tell us the job you were trying to finish — for example you wanted to download instrumental mp3 files longer than your file was — and what would have made it work."
+        },
+        {
+          "title": "A plan, billing or account question",
+          "body": "Include the name on the subscription and roughly when you paid, so billing can find the right record."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say what you want deleted and the email address the purchase was made with. See the privacy policy for what is stored and for how long before you write."
+        }
+      ]
+    },
+    {
+      "id": "cannot-help",
+      "title": "What this site cannot help with",
+      "body": "Instrumental Maker processes the audio you give it and returns the stems. It cannot recover a file you did not download, identify or supply songs, settle a copyright dispute over material you processed, or provide legal advice about how you use a split. Questions about those belong elsewhere."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact & Support — Instrumental Maker",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker"
+    }
+  }
+}
