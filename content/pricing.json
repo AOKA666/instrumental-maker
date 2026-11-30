@@ -86,7 +86,8 @@
             "cells": [
               "Cloud splits a month",
               "None — runs on your device",
-              "60"
+              "60",
+              "120"
             ],
             "status": "working",
             "recordKey": "cmp-cloud",
@@ -96,7 +97,8 @@
             "cells": [
               "Max file length",
               "10 minutes",
-              "20 minutes"
+              "20 minutes",
+              "60 minutes"
             ],
             "status": "working",
             "recordKey": "cmp-length",
@@ -106,7 +108,8 @@
             "cells": [
               "Stems per split",
               "2 or 4",
-              "4"
+              "4",
+              "6 — includes guitar and piano"
             ],
             "status": "working",
             "recordKey": "cmp-stems",
@@ -116,7 +119,8 @@
             "cells": [
               "Batch processing",
               "—",
-              "—"
+              "—",
+              "Up to 10 files"
             ],
             "status": "working",
             "recordKey": "cmp-batch",
@@ -126,7 +130,8 @@
             "cells": [
               "Export quality",
               "WAV and MP3 downloads",
-              "WAV and MP3 downloads"
+              "WAV and MP3 downloads",
+              "Lossless WAV export"
             ],
             "status": "working",
             "recordKey": "cmp-wav",
@@ -136,14 +141,14 @@
             "cells": [
               "Priority processing",
               "—",
+              "Yes",
               "Yes"
             ],
             "status": "working",
             "recordKey": "cmp-priority",
             "observedAt": "2026-11-30T07:26:22.917Z"
           }
-        ],
-        "lastCheckedAt": "2026-12-05"
+        ]
       }
     },
     {

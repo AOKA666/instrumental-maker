@@ -1,54 +1,172 @@
-// The words the site's own code writes, in every language the site serves.
-//
-// Page copy lives in content/*.json. Everything else a visitor reads comes
-// from here: a tool's labels, buttons, placeholders, progress and result
-// states, error messages and their fixes, aria-labels, the header's and the
-// footer's own words. A component never writes a sentence inline.
-//
-// How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// Strings the site's own code shows a visitor (tool labels, states, errors,
+// chrome). Pages pass these to client tools as props; no string literal for a
+// visitor-facing word lives inside a component.
 
-/** Every string the site's code uses, in the primary language. */
-const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
-} satisfies Record<string, string>;
+export const uiStrings = {
+  brandHome: "Instrumental Maker",
+  skipToContent: "Skip to the splitter",
+  signIn: "Sign in",
+  signOut: "Sign out",
+  navAria: "Site navigation",
+  privacyHeading: "How the free split works",
+  privacyBody:
+    "Your browser downloads the open-source Demucs model once, then every split runs on this device — on the GPU when your browser offers WebGPU, on the CPU otherwise. The first song is the slowest.",
 
-export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string>;
+  tool: {
+    title: "Instrumental splitter",
+    accessibilityName: "Split a song into instrumental and vocal stems",
+    toolTitle: "Instrumental splitter",
+    privacyNote: "Runs right here in this tab — nothing is uploaded.",
+    songLabel: "Your song",
+    dropTitle: "Drop your song here",
+    dropHint: "or choose a file — MP3, WAV, FLAC or M4A",
+    choose: "Choose a file",
+    option2: "Instrumental + vocals (2 stems)",
+    option4: "4 stems — vocals, drums, bass, other",
+    laneVolume: "Volume for {stem}",
+    laneMute: "Mute {stem}",
+    laneSolo: "Solo {stem}",
+    errorTitle: "Something went wrong",
+    uploadLabel: "Choose an audio file",
+    uploadHint: "MP3, WAV, FLAC or M4A — or drop it here",
+    fileChosen: "Chosen file",
+    replaceFile: "Choose a different song",
+    stemsLabel: "What should come out?",
+    stemsTwo: "Vocals + instrumental",
+    stemsFour: "Four stems (vocals, drums, bass, other)",
+    previewSource: "Listen to the original",
+    primaryNotReady: "Choose an audio file first",
+    primaryReady: "Separate the stems",
+    primaryWorking: "Separating…",
+    stageDownload: "Fetching the AI model to your browser",
+    stageReading: "Reading the audio",
+    stageSeparating: "Separating",
+    segment: "segment {done} of {total}",
+    stageFinishing: "Assembling the stems",
+    stagesLabel: "Steps",
+    done: "Done",
+    resultTitle: "Your stems",
+    play: "Play",
+    pause: "Pause",
+    playLane: "Play {stem} alone",
+    mute: "Mute",
+    solo: "Solo",
+    volume: "Volume",
+    volumeFor: "Volume for {stem}",
+    downloadWav: "WAV",
+    downloadMp3: "MP3",
+    downloadInstrumental: "Download instrumental",
+    downloadLane: "Download {stem}",
+    encodingMp3: "Encoding MP3…",
+    wavLabel: "WAV",
+    mp3Label: "MP3",
+    sampleToggle: "Switch between the original and the split",
+    transportLabel: "Stem playback",
+    seek: "Seek",
+    mixLabel: "Play the full mix",
+    trySample: "Hear a finished split first",
+    sampleOriginal: "Original song",
+    sampleSplit: "After the split",
+    sampleCredit: "Sample: {credit}",
+    freeNote: "Free splits run on your own device. Your song never leaves this tab.",
+    hurryNote: "In a hurry? Paid plans run the same split in the cloud, in seconds.",
+    viewPricing: "See plans",
+    reset: "Split another song",
+    primaryStop: "Stop the split",
+    stoppedNote: "Split stopped. Your song is still chosen — press the button to start again.",
+    modelNote: "174 MB, first time only — then cached in your browser for future splits.",
+    etaNote: "about {minutes} min left",
+    progressLabel: "Split progress",
+    longFileWarn: "{minutes} min is past the free 10-minute limit — the split still runs right here, just slower. Paid plans move long files to the cloud instead.",
+    chipDownload: "Model",
+    chipReading: "Read",
+    chipSeparating: "Separate",
+    chipFinishing: "Assemble",
+    lanes: { vocals: "Vocals", drums: "Drums", bass: "Bass", other: "Other", instrumental: "Instrumental" },
+    waveformFor: "Waveform for {stem} — activate to seek",
+    muteFor: "Mute {stem}",
+    soloFor: "Solo {stem}",
+    samplePlay: "Play the sample split",
+    sampleStop: "Stop the sample",
+    sampleLoading: "Loading the sample…",
+    sampleUnavailable: "The sample is still preparing — try again shortly.",
+    sampleCreditValue: "Sample song by Sackjo22 — ccMixter, CC BY 3.0",
+  },
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
+  errors: {
+    notAudio:
+      "That isn't an audio file — choose an MP3, WAV, FLAC or M4A recording.",
+    decodeFailed:
+      "This file couldn't be opened as audio. It may be damaged or in a format your browser can't decode — try a WAV or MP3 export.",
+    tooShort: "This recording is under one second — there's nothing to split.",
+    modelFailed:
+      "The AI model didn't load correctly. Check your connection and try again — the file is still chosen, nothing was re-uploaded.",
+    modelSha:
+      "The downloaded model failed its integrity check. The split was cancelled — nothing left your device.",
+    runtime:
+      "The split ran into a problem part-way through. Your file is still here — press the button to try again.",
+    webgpuNote: "Your browser doesn't offer WebGPU, so the split runs on the CPU lanes — slower, but it finishes.",
+  },
+  pages: {
+    faqHeading: "Common questions",
+    checkedLine: "Checked {date}.",
+    nextTool: "Next: open the free instrumental maker",
+    pricing: {
+      toggleLabel: "Billing period",
+      monthly: "Monthly",
+      annual: "Annual",
+      mostPopular: "Most popular",
+      firstMonth: "for your first month",
+      thenNote: "then $9/mo",
+      perMonth: "/mo",
+      introPrice: "$4.50",
+      introWas: "$9.00",
+      fastAnnualFig: "$7.50",
+      fastAnnualBilled: "billed $90 yearly",
+      fastAnnualSave: "save 17%",
+      studioFig: "$19",
+      studioAnnualFig: "$15",
+      studioAnnualBilled: "billed $180 yearly",
+      studioAnnualSave: "save 21%",
+      freeFig: "$0",
+      comingSoon: "Coming soon",
+      chooseFree: "Start free instead",
+      chooseFast: "Get Fast",
+      chooseFastY: "Get Fast yearly",
+      chooseStudio: "Get Studio",
+      chooseStudioY: "Get Studio yearly",
+    },
+    contact: {
+      emailLabel: "Your email",
+      messageLabel: "Your message",
+      send: "Send the message",
+      sending: "Sending…",
+      ok: "Message stored — we usually reply within two business days.",
+      err: "The message didn't go through — please try again in a moment.",
+      notConnected: "The contact inbox isn't connected on this copy yet — please try again soon.",
+    },
+    account: {
+      loading: "Checking your account…",
+      signedOutBody:
+        "Signing in is for customers. It shows your plan, the cloud generations left this month, and your billing settings. The free tool needs no account.",
+      signInGoogle: "Sign in with Google",
+      planHeading: "Your plan",
+      cloudLeft: "{left} of {total} cloud generations left this month",
+      resetsOn: "Allowance resets on {date}",
+      manageBilling: "Manage billing",
+      notConnected:
+        "Sign-in isn't connected on this copy yet — the free tool still works without an account.",
+      seePlans: "See plans and pricing",
+    },
+  },
+} as const;
 
-/** The strings of one language, the primary text filling any key it lacks. */
-export function uiStringsFor(language: string): UiStrings {
-  const code = (language || "").trim().toLowerCase();
-  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
-  return { ...primary, ...own } as UiStrings;
+export type UiStrings = typeof uiStrings;
+
+export function uiStringsFor(_language?: string): UiStrings {
+  return uiStrings;
 }
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
-export function formatMessage(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
-}
-
-/** A number as this language writes it (1,234.5 or 1.234,5). */
-export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(language || "en", options).format(value);
-}
-
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
-export function formatPrice(amount: number, currency: string, language: string): string {
-  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
+export function format(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ""));
 }

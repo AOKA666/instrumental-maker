@@ -42,6 +42,18 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
+# The site's data: sessions, contact inbox, analytics events, cloud-split jobs
+# and metered usage. Preview has its own database and bucket so QA's rows and
+# QA's temp audio never touch production's.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "instrumental-maker-preview"
+database_id = "9b78c401-398c-469a-8005-fb7988b6c2c0"
+
+[[env.preview.r2_buckets]]
+binding = "R2"
+bucket_name = "instrumental-maker-preview"
+
 [env.production]
 name = "shipsite-site-prj-0876a3c2-9cb-instrumental-ma"
 workers_dev = true
@@ -61,3 +73,12 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "instrumental-maker"
+database_id = "006e59d0-af99-4fee-90fc-3a13268dcd56"
+
+[[env.production.r2_buckets]]
+binding = "R2"
+bucket_name = "instrumental-maker"
