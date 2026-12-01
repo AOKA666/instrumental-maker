@@ -383,6 +383,7 @@ export async function separate(
         ]
       : SOURCES_4.map((_, s) => ({ ei: s, complement: false }));
 
+  const t0 = performance.now();
   let runIdx = 0;
   const tick = async (frac: number) => {
     const elapsed = (performance.now() - t0) / 1000;
