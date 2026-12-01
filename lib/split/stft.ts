@@ -1,14 +1,19 @@
 /**
  * STFT / iSTFT exactly as the exported Spleeter U-Nets were trained to see:
- * periodic Hann window, n_fft 4096, hop 1024, center=false (frames start at
- * sample 0; the tail is zero-padded so every frame is complete). Mirrors
- * sherpa-onnx's offline-source-separation-spleeter-impl.h and the numpy
- * reference (node STFT vs numpy max abs diff 6.1e-05) — see
+ * periodic Hann window, n_fft 4096, hop 1024, front-padded with
+ * N_FFT − HOP = 3072 zeros per the model card's contract (frames read the
+ * signal shifted, so real audio never sits on the Hann ramp-in — unpadded,
+ * W² at sample 0 is ~1e-13 and the WOLA division there amplifies float
+ * noise; the card measures round-trip error 2.3 unpadded vs 1e-15 padded).
+ * The tail is zero-padded so every frame is complete. See
  * checks/verify-spleeter.mjs, which must pass before any engine change ships.
  */
 
 export const NFFT = 4096;
 export const HOP = 1024;
+/** Front pad: frame f is computed on the signal prefixed with PAD zeros,
+ *  i.e. frame f reads samples [f*HOP − PAD, f*HOP − PAD + NFFT). */
+export const PAD = NFFT - HOP;
 /** Modeled magnitude bins per frame: the first 1024 bins of the 2049-bin
  *  rfft (n_fft 4096) — the U-Nets see 1024 bins; bins 1024..2048 reuse the
  *  top modeled bin's mask. */
@@ -23,6 +28,8 @@ export const CH = 4;
 export const EPS = 1e-10;
 export const SR = 44100;
 
+/** Frames needed for `length` samples — the model card's n = ceil((PAD+len)
+ *  /HOP) minus its ≤3 trailing all-zero frames, which contribute nothing. */
 export function framesFor(length: number): number {
   return Math.ceil(length / HOP);
 }
@@ -122,10 +129,10 @@ export function stftInto(
     const x = c === 0 ? L : R;
     for (let i = 0; i < nFrames; i++) {
       const gf = f0 + i;
-      const start = gf * HOP;
+      const start = gf * HOP - PAD;
       for (let j = 0; j < NFFT; j++) {
         const s = start + j;
-        bRe[j] = s < total ? x[s] * win[j] : 0;
+        bRe[j] = s >= 0 && s < total ? x[s] * win[j] : 0;
         bIm[j] = 0;
       }
       fft(bRe, bIm, false);
@@ -156,7 +163,7 @@ export function istftInto(
   const win = hannWindow();
   const outLen = acc.length;
   for (let i = 0; i < nFrames; i++) {
-    const start = (f0 + i) * HOP;
+    const start = (f0 + i) * HOP - PAD;
     if (start >= outLen) break;
     for (let k = 0; k < NFB; k++) {
       bRe2[k] = specRe[i * NFB + k];
@@ -167,8 +174,9 @@ export function istftInto(
       bIm2[k] = -bIm2[NFFT - k];
     }
     fft(bRe2, bIm2, true);
+    const j0 = Math.max(0, -start);
     const lim = Math.min(NFFT, outLen - start);
-    for (let j = 0; j < lim; j++) acc[start + j] += bRe2[j] * win[j];
+    for (let j = j0; j < lim; j++) acc[start + j] += bRe2[j] * win[j];
   }
 }
 
@@ -181,10 +189,11 @@ export function envelopeFor(total: number, framesTotal: number): Float32Array {
   const win = hannWindow();
   const env = new Float32Array(total);
   for (let f = 0; f < framesTotal; f++) {
-    const start = f * HOP;
+    const start = f * HOP - PAD;
     if (start >= total) break;
+    const j0 = Math.max(0, -start);
     const lim = Math.min(NFFT, total - start);
-    for (let j = 0; j < lim; j++) env[start + j] += win[j] * win[j];
+    for (let j = j0; j < lim; j++) env[start + j] += win[j] * win[j];
   }
   return env;
 }

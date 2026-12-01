@@ -8,7 +8,8 @@
  * Recipe mirrors the validated numpy/onnxruntime reference (checks/
  * verify-spleeter.mjs — node STFT vs numpy 6.1e-05; masks vs the python CPU
  * runtime corr 1.00000 on the same tensors):
- * - STFT n_fft 4096, hop 1024, periodic Hann, center=false, tail zero-padded
+ * - STFT n_fft 4096, hop 1024, periodic Hann, front pad N_FFT−HOP = 3072
+ *   zeros (the model card's STFT contract), tail zero-padded
  * - magnitudes of the first 1024 bins packed channel-major [2, splits, 512, 1024]
  * - every stem's U-Net estimates its magnitude spectrogram e_s; the per-bin
  *   Wiener masks are (e_s² + ε/4) / (Σ_s e_s² + ε), ε = 1e-10 — the four
@@ -19,7 +20,9 @@
  *   claims (measured: vocals 0.72 / drums 0.02 / bass 0.01 / other 0.24)
  * - 2-stem mode = the same four estimates: vocals takes mask_v, instrumental
  *   takes 1 − mask_v (vocals + instrumental = mix exactly)
- * - bins 1024..2048 (the mirrored half) reuse the top modeled bin's mask
+ * - bins 1024..2048 extend each frame's mask by its mean over the 1024
+ *   modeled bins (the card's "average" band rule; the extended masks still
+ *   sum to 1, so the stems still add back to the mix exactly)
  * - iSTFT overlap-add divided by a WOLA envelope computed once for the whole
  *   output (per-stem accumulation was a 1/4-gain bug)
  * - processing in 4-split chunks is bit-identical to whole-track processing
@@ -433,6 +436,25 @@ export async function separate(
       }
     }
 
+    // Per-frame mean of each estimate's Wiener mask over the modeled bins —
+    // extends the mask to bins KEPT..NFB (the card's "average" band rule;
+    // the four extended masks still sum to 1 at every bin).
+    const meanMask = est.map((e) => {
+      const m = new Float32Array(2 * nF);
+      for (let c = 0; c < 2; c++) {
+        for (let lf = 0; lf < nF; lf++) {
+          const base = (c * nF + lf) * KEPT;
+          let s = 0;
+          for (let bin = 0; bin < KEPT; bin++) {
+            const v = e[base + bin];
+            s += (v * v + EPS / MODEL_FILES.length) / denomBuf[base + bin];
+          }
+          m[c * nF + lf] = s / KEPT;
+        }
+      }
+      return m;
+    });
+
     for (let li = 0; li < nOut; li++) {
       const { ei, complement } = lanes[li];
       for (let c = 0; c < 2; c++) {
@@ -447,15 +469,29 @@ export async function separate(
               scratchIm[dst + bin] = 0;
               continue;
             }
-            const mb = bin < KEPT ? bin : KEPT - 1;
-            const v = est[ei][mBase + mb];
-            let msk = (v * v + EPS / MODEL_FILES.length) / denomBuf[mBase + mb];
+            let msk: number;
+            if (bin < KEPT) {
+              const v = est[ei][mBase + bin];
+              msk = (v * v + EPS / MODEL_FILES.length) / denomBuf[mBase + bin];
+            } else {
+              msk = meanMask[ei][c * nF + (gf - f0)];
+            }
             if (complement) msk = 1 - msk;
             scratchRe[dst + bin] = re[src + bin] * msk;
             scratchIm[dst + bin] = im[src + bin] * msk;
           }
         }
-        istftInto(scratchRe, scratchIm, nF, f0, accs[li * 2 + c]);
+        // istftInto reads one channel's [nF][NFB] block, so hand it this
+        // channel's slice — an unoffset call read channel 0 for both, making
+        // every stem's R channel a copy of its L (rel(R−L)/rmsR ≈ 0.76 on
+        // the sample song; found against the card's recipe).
+        istftInto(
+          scratchRe.subarray(c * nF * NFB),
+          scratchIm.subarray(c * nF * NFB),
+          nF,
+          f0,
+          accs[li * 2 + c],
+        );
       }
     }
 
