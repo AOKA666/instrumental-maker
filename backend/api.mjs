@@ -4,6 +4,7 @@
 // them on the way out).
 
 import { json } from "./util.mjs";
+import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
 import { handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
 import { handlePayPlan, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
@@ -12,8 +13,11 @@ import { handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud
 export async function handleApi(request, env, ctx) {
   // A handler that throws used to escape as a 500 handler_error with no body
   // (QA read that as the route hanging). Every refusal now answers JSON: the
-  // handlers' own 400/422 validations below, and this net for anything else.
+  // handlers' own 400/422 validations below, and this net for anything else —
+  // including ensureSchema: a D1 hiccup while creating the tables must
+  // answer storage JSON too, never a raw throw.
   try {
+    await ensureSchema(env);
     return await routeApi(request, env, ctx);
   } catch (error) {
     console.warn(`api-handler-error:${new URL(request.url).pathname}: ${error?.message ?? error}`);

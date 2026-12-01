@@ -10,7 +10,7 @@ export const uiStrings = {
   navAria: "Site navigation",
   privacyHeading: "How the free split works",
   privacyBody:
-    "Your browser downloads the open-source Demucs model once, then every split runs on this device — on the GPU when your browser offers WebGPU, on the CPU otherwise. The first song is the slowest.",
+    "Your browser downloads the open-source Spleeter models once (79 MB in total), then every split runs on this device, in this tab — on the CPU. The first song is the slowest.",
 
   tool: {
     title: "Instrumental splitter",
@@ -74,7 +74,7 @@ export const uiStrings = {
     reset: "Split another song",
     primaryStop: "Stop the split",
     stoppedNote: "Split stopped. Your song is still chosen — press the button to start again.",
-    modelNote: "174 MB, first time only — then cached in your browser for future splits.",
+    modelNote: "79 MB, first time only — then cached in your browser for future splits.",
     etaNote: "about {minutes} min left",
     progressLabel: "Split progress",
     longFileWarn: "{minutes} min is past the free 10-minute limit — the split still runs right here, just slower. Paid plans move long files to the cloud instead.",
@@ -105,7 +105,6 @@ export const uiStrings = {
       "The downloaded model failed its integrity check. The split was cancelled — nothing left your device.",
     runtime:
       "The split ran into a problem part-way through. Your file is still here — press the button to try again.",
-    webgpuNote: "Your browser doesn't offer WebGPU, so the split runs on the CPU lanes — slower, but it finishes.",
   },
   pages: {
     faqHeading: "Common questions",

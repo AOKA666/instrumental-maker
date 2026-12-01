@@ -257,6 +257,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
       const result: SeparatedStems = await separate(decoded.left, decoded.right, {
+        stems: mode,
         onProgress: (p: ProgressInfo) => {
           touch();
           setStage(p.stage as MyStage);
@@ -274,12 +275,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       });
       // build the lanes the visitor sees, encode WAV previews as we go
       const ch = result.channels;
-      const instLanes = mode === "2" ? inst0(result) : null;
+      // Mode 2: the engine returns the instrumental as the exact Wiener
+      // complement (1 − vocals mask), so vocals + instrumental = mix. The old
+      // code summed channels here and leaked vocals into the instrumental's
+      // right channel — the result sounded like the original song.
       const built: Lane[] =
         mode === "2"
           ? [
-              { key: "instrumental", left: instLanes![0], right: instLanes![1] },
-              { key: "vocals", left: ch[0], right: ch[1] },
+              { key: "instrumental", left: ch[0], right: ch[1] },
+              { key: "vocals", left: ch[2], right: ch[3] },
             ]
           : [
               { key: "vocals", left: ch[0], right: ch[1] },
@@ -342,23 +346,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       abortRef.current = null;
     }
   }, [file, stems, longWarnMin, t.stoppedNote, trackUrl]);
-
-  // sum of drums+bass+other for 2-stem mode (avoid encoding the sum twice)
-  function inst0(result: SeparatedStems): [Float32Array, Float32Array] {
-    const ch = result.channels;
-    const n = result.length;
-    const L = new Float32Array(n);
-    const R = new Float32Array(n);
-    for (let s = 1; s < 8; s += 2) {
-      const src = ch[s];
-      for (let i = 0; i < n; i++) R[i] += src[i];
-    }
-    for (let s = 2; s < 8; s += 2) {
-      const src = ch[s];
-      for (let i = 0; i < n; i++) L[i] += src[i];
-    }
-    return [L, R];
-  }
 
   const resetAll = useCallback(() => {
     abortRef.current?.abort();

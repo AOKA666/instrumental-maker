@@ -199,20 +199,38 @@ export async function handleSplitCreate(request, env, ctx) {
   )
     .bind(id, session.user_sub, stems, inputKey, idempotencyKey, createdAt, expiresAt)
     .run();
-  // hand Replicate a short-lived signed URL it can read without an account
+  // hand Replicate a short-lived signed URL it can read without an account.
+  // An upstream failure reports its HTTP status with the stable error code —
+  // never a thrown error (that used to escape as a bare 500).
   const exp = Date.now() + 3_600_000;
   const sig = await signedToken(env, id, "input", exp);
   const origin = new URL(request.url).origin;
-  const prediction = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
-  })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
-  if (!prediction?.id) {
+  let prediction = null;
+  let upstreamStatus = 0;
+  try {
+    const res = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, "content-type": "application/json" },
+      body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
+    });
+    upstreamStatus = res.status;
+    if (res.ok) {
+      const body = await res.json();
+      if (body?.id) prediction = body;
+    }
+  } catch {
+    upstreamStatus = 0;
+  }
+  if (!prediction) {
     await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(id).run();
-    return json({ error: "replicate_failed", detail: "The cloud separation could not be started." }, 502);
+    return json(
+      {
+        error: "replicate_failed",
+        upstream_status: upstreamStatus,
+        detail: "The cloud separation could not be started.",
+      },
+      502,
+    );
   }
   await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'running', prediction_id = ? WHERE id = ?")
     .bind(prediction.id, id)

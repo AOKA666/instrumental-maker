@@ -20,7 +20,6 @@
 // script-src is sent for that response, with a console note so the gap is
 // observable.
 import { handleApi } from "./backend/api.mjs";
-import { ensureSchema } from "./backend/schema.mjs";
 
 const cspManifestCache = new WeakMap();
 
@@ -109,8 +108,14 @@ export function permanentRedirectStatus(status) {
 //   view re-checked every script and stylesheet. Hashed files are cached for
 //   a year, on a 304 too, since a revalidation answer replaces the cached
 //   headers.
-export function cacheControlFor(pathname, status) {
-  return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
+export function cacheControlFor(pathname: string, status: number): string | null {
+  // /runtime/ files are versioned by directory (ort/<version>, model/<name>),
+  // so they never change under their URL and cache like hashed assets.
+  const immutable =
+    pathname.startsWith("/_next/static/") ||
+    pathname.startsWith("/__shipsite/static/") ||
+    pathname.startsWith("/runtime/");
+  return (status === 200 || status === 304) && immutable ? "public, max-age=31536000, immutable" : null;
 }
 
 export default {
@@ -125,9 +130,10 @@ export default {
     // The site's /api routes (backend contract): contact, events, sign-in,
     // payments and the paid cloud split lane. API paths are never
     // slash-redirected and never cached; they still carry the security
-    // headers and the preview noindex tag.
+    // headers and the preview noindex tag. ensureSchema runs inside
+    // handleApi's try/catch (api.mjs): a D1 hiccup must answer JSON, never
+    // escape as a raw 500 handler_error.
     if (new URL(request.url).pathname.startsWith("/api/")) {
-      await ensureSchema(env);
       const apiResponse = await handleApi(request, env, ctx);
       const apiHeaders = new Headers(apiResponse.headers);
       apiHeaders.set("X-Content-Type-Options", "nosniff");
@@ -145,8 +151,15 @@ export default {
     // mismatch` — which reads like a serving bug and buried a propagation
     // 404 behind a MIME mystery (run_2873ca24-9c0-infra, 2026-08-12). A body
     // without a declared type is served as plain text, so the block message
-    // names an honest type and the 404 stays diagnosable as a 404.
-    if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
+    // names an honest type and the 404 stays diagnosable as a 404. The
+    // runtime files get their real types: .wasm must stream as
+    // application/wasm, the models are opaque binaries.
+    if (!headers.has("Content-Type")) {
+      const pathname = new URL(request.url).pathname;
+      if (pathname.endsWith(".wasm")) headers.set("Content-Type", "application/wasm");
+      else if (pathname.endsWith(".onnx") || pathname.endsWith(".part")) headers.set("Content-Type", "application/octet-stream");
+      else headers.set("Content-Type", "text/plain; charset=utf-8");
+    }
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
     // A preview stays out of search: noindex on every response, redirects included.
     if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");

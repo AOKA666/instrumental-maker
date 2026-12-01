@@ -1,145 +1,190 @@
 /**
- * STFT / iSTFT matching the exported Demucs graph's conventions exactly
- * (validated against torch: stft windowed-rfft x STFT_SCALE, roundtrip 1.3e-15):
- * - torch.stft(..., hann_periodic(4096), hop 1024, normalized=True, center=True, pad_mode="reflect")
- *   then the Nyquist bin is dropped -> 2048 bins.
- * - torch.istft(..., normalized=True, center=True, length): zero Nyquist restored,
- *   window-overlap-add, divided by the w^2 envelope, cropped to `length`,
- *   scaled back up.
+ * STFT / iSTFT exactly as the exported Spleeter U-Nets were trained to see:
+ * periodic Hann window, n_fft 4096, hop 1024, center=false (frames start at
+ * sample 0; the tail is zero-padded so every frame is complete). Mirrors
+ * sherpa-onnx's offline-source-separation-spleeter-impl.h and the numpy
+ * reference (node STFT vs numpy max abs diff 6.1e-05) — see
+ * checks/verify-spleeter.mjs, which must pass before any engine change ships.
  */
-import { fft } from "./fft";
 
 export const NFFT = 4096;
 export const HOP = 1024;
-export const PAD = NFFT / 2;
-export const STFT_SCALE = 1 / 64;
-export const ISTFT_SCALE = 64;
+/** Modeled magnitude bins per frame: the first 1024 bins of the 2049-bin
+ *  rfft (n_fft 4096) — the U-Nets see 1024 bins; bins 1024..2048 reuse the
+ *  top modeled bin's mask. */
+export const KEPT = NFFT / 4;
+/** rfft bin count including Nyquist. */
+export const NFB = NFFT / 2 + 1;
+/** Frame rows per model input. */
+export const SPLIT = 512;
+/** Splits packed into one session run. */
+export const CH = 4;
+/** Wiener-mask epsilon (sherpa impl.h). */
+export const EPS = 1e-10;
+export const SR = 44100;
 
-let windowCache: Float32Array | null = null;
+export function framesFor(length: number): number {
+  return Math.ceil(length / HOP);
+}
 
-/** Hann window, periodic — exactly torch.hann_window(n). */
-export function hannPeriodic(n = NFFT): Float32Array {
-  if (windowCache && windowCache.length === n) return windowCache;
-  const w = new Float32Array(n);
-  for (let i = 0; i < n; i++) w[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / n));
-  windowCache = w;
+const twiddleCache = new Map<string, { cos: Float32Array; sin: Float32Array }>();
+function twiddles(n: number, inverse: boolean) {
+  const key = (inverse ? "i" : "f") + n;
+  let t = twiddleCache.get(key);
+  if (!t) {
+    const cos = new Float32Array(n / 2);
+    const sin = new Float32Array(n / 2);
+    for (let i = 0; i < n / 2; i++) {
+      const a = ((inverse ? 2 : -2) * Math.PI * i) / n;
+      cos[i] = Math.cos(a);
+      sin[i] = Math.sin(a);
+    }
+    t = { cos, sin };
+    twiddleCache.set(key, t);
+  }
+  return t;
+}
+
+export function fft(re: Float32Array, im: Float32Array, inverse = false) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      const tRe = re[i];
+      re[i] = re[j];
+      re[j] = tRe;
+      const tIm = im[i];
+      im[i] = im[j];
+      im[j] = tIm;
+    }
+  }
+  const { cos, sin } = twiddles(n, inverse);
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1;
+    const step = n / len;
+    for (let base = 0; base < n; base += len) {
+      for (let k = 0; k < half; k++) {
+        const tw = k * step;
+        const wRe = cos[tw];
+        const wIm = sin[tw];
+        const a = base + k;
+        const b = a + half;
+        const vRe = re[b] * wRe - im[b] * wIm;
+        const vIm = re[b] * wIm + im[b] * wRe;
+        re[b] = re[a] - vRe;
+        im[b] = im[a] - vIm;
+        re[a] += vRe;
+        im[a] += vIm;
+      }
+    }
+  }
+  if (inverse) {
+    const inv = 1 / n;
+    for (let i = 0; i < n; i++) {
+      re[i] *= inv;
+      im[i] *= inv;
+    }
+  }
+}
+
+const winCache = new Map<number, Float32Array>();
+export function hannWindow(n = NFFT): Float32Array {
+  let w = winCache.get(n);
+  if (!w) {
+    w = new Float32Array(n);
+    for (let i = 0; i < n; i++) w[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / n));
+    winCache.set(n, w);
+  }
   return w;
 }
 
-export function framesFor(length: number): number {
-  return 1 + Math.floor(length / HOP);
-}
-
-/** Reflect padding, torch pad_mode="reflect" (edge sample not repeated, period 2(n-1)). */
-export function reflectPad(x: Float32Array, pad: number): Float32Array {
-  const n = x.length;
-  const out = new Float32Array(n + 2 * pad);
-  const p = 2 * (n - 1);
-  for (let i = -pad; i < n + pad; i++) {
-    let m = i % p;
-    if (m < 0) m += p;
-    if (m >= n) m = p - m;
-    out[i + pad] = x[m];
-  }
-  return out;
-}
-
-export type Tick = (frac: number) => Promise<void>;
-
 /**
- * Magnitude input for the graph: Float32Array laid out [1, 4, 2048, frames]
- * with (c*2 + ri) on axis 1 (re then im per channel), k over 2048 kept bins,
- * f over frames. `channels` = [left, right], each exactly `length` samples.
+ * STFT frames [f0, f0+nFrames) of both channels into re/im laid out
+ * [channel][frame][bin] over framesTotal frames. Samples beyond the signal
+ * length read as silence, so the padded tail frames transform to zeros.
  */
-export async function stftMag(
-  channels: [Float32Array, Float32Array],
-  length: number,
-  tick?: Tick,
-): Promise<Float32Array> {
-  const frames = framesFor(length);
-  const win = hannPeriodic();
-  const out = new Float32Array(4 * 2048 * frames);
-  const bufRe = new Float32Array(NFFT);
-  const bufIm = new Float32Array(NFFT);
+export function stftInto(
+  L: Float32Array,
+  R: Float32Array,
+  f0: number,
+  nFrames: number,
+  framesTotal: number,
+  re: Float32Array,
+  im: Float32Array,
+): void {
+  const win = hannWindow();
+  const total = L.length;
+  const bRe = new Float32Array(NFFT);
+  const bIm = new Float32Array(NFFT);
   for (let c = 0; c < 2; c++) {
-    const padded = reflectPad(channels[c], PAD);
-    for (let f = 0; f < frames; f++) {
-      const start = f * HOP;
-      for (let i = 0; i < NFFT; i++) {
-        bufRe[i] = padded[start + i] * win[i];
-        bufIm[i] = 0;
+    const x = c === 0 ? L : R;
+    for (let i = 0; i < nFrames; i++) {
+      const gf = f0 + i;
+      const start = gf * HOP;
+      for (let j = 0; j < NFFT; j++) {
+        const s = start + j;
+        bRe[j] = s < total ? x[s] * win[j] : 0;
+        bIm[j] = 0;
       }
-      fft(bufRe, bufIm, false);
-      const reBase = c * 2 * 2048 * frames;
-      const imBase = (c * 2 + 1) * 2048 * frames;
-      for (let k = 0; k < 2048; k++) {
-        out[reBase + k * frames + f] = bufRe[k] * STFT_SCALE;
-        out[imBase + k * frames + f] = bufIm[k] * STFT_SCALE;
+      fft(bRe, bIm, false);
+      const base = (c * framesTotal + gf) * NFB;
+      for (let k = 0; k < NFB; k++) {
+        re[base + k] = bRe[k];
+        im[base + k] = bIm[k];
       }
-      if (tick && f % 56 === 55) await tick((c * frames + f + 1) / (2 * frames));
     }
   }
-  return out;
+}
+
+const bRe2 = new Float32Array(NFFT);
+const bIm2 = new Float32Array(NFFT);
+
+/**
+ * Inverse transform of frames [f0, f0+nFrames) of one channel's complex
+ * spectrogram, overlap-added into acc. The caller divides by the WOLA
+ * envelope once, after all frames of all stems are accumulated.
+ */
+export function istftInto(
+  specRe: Float32Array,
+  specIm: Float32Array,
+  nFrames: number,
+  f0: number,
+  acc: Float32Array,
+): void {
+  const win = hannWindow();
+  const outLen = acc.length;
+  for (let i = 0; i < nFrames; i++) {
+    const start = (f0 + i) * HOP;
+    if (start >= outLen) break;
+    for (let k = 0; k < NFB; k++) {
+      bRe2[k] = specRe[i * NFB + k];
+      bIm2[k] = specIm[i * NFB + k];
+    }
+    for (let k = NFB; k < NFFT; k++) {
+      bRe2[k] = bRe2[NFFT - k];
+      bIm2[k] = -bIm2[NFFT - k];
+    }
+    fft(bRe2, bIm2, true);
+    const lim = Math.min(NFFT, outLen - start);
+    for (let j = 0; j < lim; j++) acc[start + j] += bRe2[j] * win[j];
+  }
 }
 
 /**
- * Inverse spectro domain -> time domain: Float32Array [stems*2*length],
- * (s*2 + ch)*length + t. `zc` laid out [stems, 2, 2, 2048, frames]:
- * (((s*2+ch)*2+ri)*2048 + k)*frames + f.
+ * WOLA envelope over framesTotal frames — computed ONCE for the whole output,
+ * never accumulated per stem (a shared accumulator multiplied by the stem
+ * count was a 1/4-gain bug in the first draft of this pipeline).
  */
-export async function ispec(
-  zc: Float32Array,
-  stems: number,
-  frames: number,
-  length: number,
-  outBuf?: Float32Array,
-  tick?: Tick,
-): Promise<Float32Array> {
-  const win = hannPeriodic();
-  const total = length + 2 * PAD;
-  const out = outBuf && outBuf.length === stems * 2 * length ? outBuf : new Float32Array(stems * 2 * length);
-  out.fill(0);
-  // w^2 envelope (identical for every stem/channel)
-  let env = envelopeCache.get(frames);
-  if (!env) {
-    env = new Float32Array(total);
-    for (let f = 0; f < frames; f++) {
-      const start = f * HOP;
-      for (let i = 0; i < NFFT; i++) env[start + i] += win[i] * win[i];
-    }
-    envelopeCache.set(frames, env);
+export function envelopeFor(total: number, framesTotal: number): Float32Array {
+  const win = hannWindow();
+  const env = new Float32Array(total);
+  for (let f = 0; f < framesTotal; f++) {
+    const start = f * HOP;
+    if (start >= total) break;
+    const lim = Math.min(NFFT, total - start);
+    for (let j = 0; j < lim; j++) env[start + j] += win[j] * win[j];
   }
-  const bufRe = new Float32Array(NFFT);
-  const bufIm = new Float32Array(NFFT);
-  for (let s = 0; s < stems; s++) {
-    for (let ch = 0; ch < 2; ch++) {
-      const acc = new Float32Array(total);
-      const base = (s * 2 + ch) * 2 * 2048 * frames;
-      const imBase = base + 2048 * frames;
-      for (let f = 0; f < frames; f++) {
-        const start = f * HOP;
-        for (let k = 0; k < 2048; k++) {
-          bufRe[k] = zc[base + k * frames + f];
-          bufIm[k] = zc[imBase + k * frames + f];
-        }
-        bufRe[2048] = 0;
-        bufIm[2048] = 0;
-        for (let k = 2049; k < NFFT; k++) {
-          bufRe[k] = bufRe[NFFT - k];
-          bufIm[k] = -bufIm[NFFT - k];
-        }
-        fft(bufRe, bufIm, true);
-        for (let i = 0; i < NFFT; i++) acc[start + i] += bufRe[i] * win[i];
-        if (tick && f % 56 === 55) await tick(f / frames);
-      }
-      const oBase = (s * 2 + ch) * length;
-      for (let t = 0; t < length; t++) {
-        const e = env[PAD + t];
-        out[oBase + t] = e > 1e-8 ? (acc[PAD + t] / e) * ISTFT_SCALE : 0;
-      }
-    }
-  }
-  return out;
+  return env;
 }
-
-const envelopeCache = new Map<number, Float32Array>();
