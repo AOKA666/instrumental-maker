@@ -108,6 +108,7 @@ export const uiStrings = {
   pages: {
     faqHeading: "Common questions",
     checkedLine: "Checked {date}.",
+    updatedLine: "Last updated {date}.",
     nextTool: "Next: open the free instrumental maker",
     pricing: {
       toggleLabel: "Billing period",

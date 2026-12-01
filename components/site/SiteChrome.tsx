@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import type { SiteConfig } from "@/lib/site-config";
 import { trackPageView } from "@/lib/track";
+import { uiStringsFor } from "@/lib/ui-strings";
 
 /**
  * The site's own chrome, rendered from the stored site config.
@@ -55,7 +56,26 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   );
 }
 
-export function SiteFooter({ config }: { config: SiteConfig }) {
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function formatDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+}
+
+function UpdatedStamp({ iso }: { iso: string }) {
+  const [before, after = ""] = uiStringsFor("en").pages.updatedLine.split("{date}");
+  return (
+    <>
+      {before}
+      <time dateTime={iso}>{formatDate(iso)}</time>
+      {after}
+    </>
+  );
+}
+
+export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUpdated?: string }) {
   return (
     <footer className="site-footer">
       <div className="cols">
@@ -72,6 +92,11 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           </div>
         ))}
         {config.footerNote ? <p className="footer-note">{config.footerNote}</p> : null}
+        {lastUpdated ? (
+          <p className="footer-updated">
+            <UpdatedStamp iso={lastUpdated} />
+          </p>
+        ) : null}
       </div>
     </footer>
   );

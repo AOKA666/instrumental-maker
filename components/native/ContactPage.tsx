@@ -84,7 +84,7 @@ export default function ContactPage() {
           ) : null}
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={siteConfig} lastUpdated={contact.lastCheckedAt} />
     </>
   );
 }

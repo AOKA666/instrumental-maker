@@ -116,7 +116,7 @@ export default function PricingPage() {
           ) : null}
         </div>
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={siteConfig} lastUpdated={pricing.lastCheckedAt} />
     </>
   );
 }

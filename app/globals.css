@@ -872,6 +872,7 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 }
 .table-wrap tbody th { font-weight: 600; color: var(--text, #eef2ec); }
 .checked-line { color: var(--text-faint, #7e9188); font-size: 13px; margin: 10px 0 0; }
+.footer-updated { color: var(--text-faint, #7e9188); font-size: 13px; margin: 18px 0 0; }
 
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; margin-top: 34px; }
 /* account page: one reading column — panel, then the account notes */

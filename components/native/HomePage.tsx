@@ -157,7 +157,7 @@ export default function HomePage() {
           );
         })}
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={siteConfig} lastUpdated={home.lastCheckedAt} />
     </>
   );
 }
