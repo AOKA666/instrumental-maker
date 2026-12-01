@@ -13,12 +13,23 @@
  * - every stem's U-Net estimates its magnitude spectrogram e_s; the per-bin
  *   Wiener masks are (e_s² + ε/4) / (Σ_s e_s² + ε), ε = 1e-10 — the four
  *   masks sum to 1, so the stems add back to the mix exactly
- * - ALL FOUR models run in both modes: the vocals U-Net alone claims ~96% of
- *   a vocal song's energy, so a vocals-only residual mask collapses to the
- *   original sound; the differentiated split only exists across the four
- *   claims (measured: vocals 0.72 / drums 0.02 / bass 0.01 / other 0.24)
- * - 2-stem mode = the same four estimates: vocals takes mask_v, instrumental
- *   takes 1 − mask_v (vocals + instrumental = mix exactly)
+ * - mode-aware model sets: 2-stem runs the sherpa-onnx Spleeter 2-stem pair
+ *   (vocals + accompaniment U-Nets, ~39 MB fetched once); 4-stem runs the
+ *   Best-Practice quartet (~79 MB) — half the download and half the compute
+ *   for the default 2-stem split
+ * - magnitudes are SCALED before the U-Nets (python reference on the credited
+ *   sample): 1/2048 for the 2-stem pair, 1/4096 for the quartet. UNSCALED FFT
+ *   magnitudes make the vocals mask ≈ 1 everywhere — the "split" returns the
+ *   original sound, the owner-reported defect; scaled, the 2-stem vocals
+ *   mask averages ≈ 0.12 with accompaniment ≈ 0.88 (a real karaoke split)
+ * - Wiener over the mode's own estimate set: (e_s² + ε/n) / (Σ e_s² + ε),
+ *   n = U-Nets in the set — for the 2-stem pair this is exactly sherpa's
+ *   reference Wiener (ε/2 numerators over a shared ε denominator)
+ * - threads: 2 pthread workers when the page is cross-origin isolated
+ *   (COOP/COEP), 1 otherwise — a stalled threaded session create falls back
+ *   to 1 instead of hanging
+ * - every run ends in a result or a RunTimeoutError (default 200 s, inside
+ *   the ~220 s acceptance window) — never a silent hang
  * - bins 1024..2048 (the mirrored half) reuse the top modeled bin's mask
  * - iSTFT overlap-add divided by a WOLA envelope computed once for the whole
  *   output (per-stem accumulation was a 1/4-gain bug)
@@ -175,6 +186,12 @@ const browserIo: EngineIo = {
     // (~0.3 s vs 0.5–8 s for the 4-thread path, which collapses under load),
     // needs no pthread workers or cross-origin isolation, and removes the
     // stalled-worker failure class entirely.
+    // Base thread count; buildEngine re-sets it per session-build attempt
+    // (2 pthread workers when the page is cross-origin isolated — measured
+    // 1.6 s vs 3.1 s per U-Net pass on the 55 s example — falling back to 1
+    // if that stalls, and 1 whenever isolation is missing, e.g. WebKit
+    // without SharedArrayBuffer: single-thread still finishes well inside
+    // the acceptance window).
     ort.env.wasm.numThreads = 1;
     return ort;
   },
@@ -366,7 +383,6 @@ export async function separate(
         ]
       : SOURCES_4.map((_, s) => ({ ei: s, complement: false }));
 
-  const t0 = performance.now();
   let runIdx = 0;
   const tick = async (frac: number) => {
     const elapsed = (performance.now() - t0) / 1000;
