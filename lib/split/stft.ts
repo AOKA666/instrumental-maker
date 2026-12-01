@@ -1,12 +1,13 @@
 /**
- * STFT / iSTFT exactly as the exported Spleeter U-Nets were trained to see:
- * periodic Hann window, n_fft 4096, hop 1024, front-padded with
- * N_FFT − HOP = 3072 zeros per the model card's contract (frames read the
- * signal shifted, so real audio never sits on the Hann ramp-in — unpadded,
- * W² at sample 0 is ~1e-13 and the WOLA division there amplifies float
- * noise; the card measures round-trip error 2.3 unpadded vs 1e-15 padded).
- * The tail is zero-padded so every frame is complete. See
- * checks/verify-spleeter.mjs, which must pass before any engine change ships.
+ * STFT / iSTFT contract for the on-device split engine: periodic Hann
+ * window, n_fft 4096, hop 1024, front-padded with N_FFT − HOP = 3072 zeros
+ * (frames read the signal shifted, so real audio never sits on the Hann
+ * ramp-in — unpadded, W² at sample 0 is ~1e-13 and the WOLA division there
+ * amplifies float noise; the round-trip error measures 2.3 unpadded vs
+ * 1e-15 padded). The tail is zero-padded so every frame is complete. The
+ * inverse FFT divides by n, so an STFT→iSTFT round trip is unity gain and
+ * masks that sum to 1 reproduce the mix exactly. checks/verify-split.mjs
+ * must pass before any engine change ships.
  */
 
 export const NFFT = 4096;
@@ -137,6 +138,42 @@ export function stftInto(
       }
       fft(bRe, bIm, false);
       const base = (c * framesTotal + gf) * NFB;
+      for (let k = 0; k < NFB; k++) {
+        re[base + k] = bRe[k];
+        im[base + k] = bIm[k];
+      }
+    }
+  }
+}
+
+/** Chunked STFT: frames [f0, f0+nFrames) of both channels into re/im laid
+ *  out [channel][localFrame][bin] — the destination is indexed by the local
+ *  frame, so the caller feeds a small chunk buffer (istftInto is already
+ *  local-indexed). Samples beyond the signal length read as silence. */
+export function stftChunkInto(
+  L: Float32Array,
+  R: Float32Array,
+  f0: number,
+  nFrames: number,
+  re: Float32Array,
+  im: Float32Array,
+): void {
+  const win = hannWindow();
+  const total = L.length;
+  const bRe = new Float32Array(NFFT);
+  const bIm = new Float32Array(NFFT);
+  for (let c = 0; c < 2; c++) {
+    const x = c === 0 ? L : R;
+    for (let i = 0; i < nFrames; i++) {
+      const gf = f0 + i;
+      const start = gf * HOP - PAD;
+      for (let j = 0; j < NFFT; j++) {
+        const s = start + j;
+        bRe[j] = s >= 0 && s < total ? x[s] * win[j] : 0;
+        bIm[j] = 0;
+      }
+      fft(bRe, bIm, false);
+      const base = (c * nFrames + i) * NFB;
       for (let k = 0; k < NFB; k++) {
         re[base + k] = bRe[k];
         im[base + k] = bIm[k];

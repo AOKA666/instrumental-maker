@@ -2,7 +2,7 @@
   "title": "Privacy Policy — Instrumental Maker",
   "description": "Privacy Policy for Instrumental Maker: free stem separation runs in your browser and uploads nothing; what cloud generations and payments send is explained here.",
   "h1": "Privacy Policy",
-  "heroText": "The short answer: when you use the free tool, your song never leaves your browser. The whole stem separation — vocals, drums, bass and the rest — runs on your own device with the Demucs model loaded in the page, so there is nothing of yours to store or leak. This page explains what does travel, and when.",
+  "heroText": "The short answer: when you use the free tool, your song never leaves your browser. The whole stem separation — vocals, drums, bass and the rest — runs entirely in your browser, on your own device, so there is nothing of yours to store or leak. This page explains what does travel, and when.",
   "ctas": [
     {
       "label": "Read the cookie policy",
@@ -35,7 +35,7 @@
   "faq": [
     {
       "question": "Does the free version upload my song anywhere?",
-      "answer": "No. The free tool loads the Demucs model into your browser and splits the song on your own device. Nothing is sent to a server, and the downloaded files come straight from your browser."
+      "answer": "No. The free tool splits the song entirely in your browser, on your own device. Nothing is sent to a server, and the downloaded files come straight from your browser."
     },
     {
       "question": "What happens to audio I send for a cloud generation?",

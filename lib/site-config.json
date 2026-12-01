@@ -914,7 +914,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "The open-source Demucs htdemucs model is loaded into the page and runs on the visitor's own device; the audio file is never sent anywhere on the free path. The paid cloud lane sends the file to the si"
+      "privacyNote": "The whole split runs in the visitor's own browser, on their own device; the audio file is never sent anywhere on the free path. The paid cloud lane sends the file to the si"
     }
   ],
   "runtimeRequirements": {

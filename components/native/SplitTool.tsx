@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
-  MODEL_BYTES,
   NotAudioError,
   StopError,
   decodeAudio,
@@ -53,21 +52,19 @@ function sampleCreditLine(t: UiStrings["tool"]) {
 
 type Phase = "idle" | "ready" | "working" | "success" | "error";
 type LaneKey = "instrumental" | "vocals" | "drums" | "bass" | "other";
-type MyStage = "model" | "reading" | "separating" | "finishing";
+type MyStage = "reading" | "separating" | "finishing";
 
 type Lane = { key: LaneKey; left: Float32Array; right: Float32Array };
 
 const TWO_MODE: LaneKey[] = ["instrumental", "vocals"];
 const FOUR_MODE: LaneKey[] = ["vocals", "drums", "bass", "other"];
 const SR = 44100;
-const STAGES: MyStage[] = ["reading", "model", "separating", "finishing"];
+const STAGES: MyStage[] = ["reading", "separating", "finishing"];
 const SPAN: Record<MyStage, [number, number]> = {
   reading: [0, 0.06],
-  model: [0.06, 0.3],
-  separating: [0.3, 0.97],
-  finishing: [0.97, 1],
+  separating: [0.06, 0.985],
+  finishing: [0.985, 1],
 };
-const MB_TOTAL = Math.round(MODEL_BYTES / 1e6);
 
 function fmtTime(s: number): string {
   const t = Math.max(0, Math.floor(s));
@@ -262,16 +259,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           touch();
           setStage(p.stage as MyStage);
           setFrac(p.frac);
-          setSegInfo(p.segs ? { seg: p.seg ?? 0, segs: p.segs } : null);
           setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
         },
-        onModelProgress: (f: number) => {
-          touch();
-          setStage("model");
-          setFrac(f);
-        },
         shouldStop: () => ac.signal.aborted,
-        signal: ac.signal,
       });
       // build the lanes the visitor sees, encode WAV previews as we go
       const ch = result.channels;
@@ -593,15 +583,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const primaryCls = phase === "success" ? "btn btn-secondary" : "btn btn-primary";
 
   const chipLabel = (st: MyStage) =>
-    st === "reading" ? t.chipReading : st === "model" ? t.chipDownload : st === "separating" ? t.chipSeparating : t.chipFinishing;
+    st === "reading" ? t.chipReading : st === "separating" ? t.chipSeparating : t.chipFinishing;
   const stageLineLabel =
     stage === "reading"
       ? t.stageReading
-      : stage === "model"
-        ? t.stageDownload
-        : stage === "separating"
-          ? t.stageSeparating
-          : t.stageFinishing;
+      : stage === "separating"
+        ? t.stageSeparating
+        : t.stageFinishing;
 
   return (
     <section
@@ -747,11 +735,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 <span>{format(t.etaNote, { minutes: String(Math.max(1, Math.ceil(etaSec / 60))) })}</span>
               )}
             </p>
-            {stage === "model" && (
-              <p className="stage-sub">
-                {t.modelNote} <span className="model-count">{Math.round(frac * MB_TOTAL)} / {MB_TOTAL} MB</span>
-              </p>
-            )}
           </div>
         )}
 

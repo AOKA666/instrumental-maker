@@ -10,13 +10,13 @@ export const uiStrings = {
   navAria: "Site navigation",
   privacyHeading: "How the free split works",
   privacyBody:
-    "Your browser downloads the open-source Spleeter models once (79 MB in total), then every split runs on this device, in this tab — on the CPU. The first song is the slowest.",
+    "Every split runs on this device, in this tab — on your own CPU, with no upload and no account. Your audio file is never sent anywhere.",
 
   tool: {
     title: "Instrumental splitter",
     accessibilityName: "Split a song into instrumental and vocal stems",
     toolTitle: "Instrumental splitter",
-    privacyNote: "Runs right here in this tab — nothing is uploaded.",
+    privacyNote: "Runs in this tab, on your device — your song never leaves it.",
     songLabel: "Your song",
     dropTitle: "Drop your song here",
     dropHint: "or choose a file — MP3, WAV, FLAC or M4A",
@@ -74,7 +74,6 @@ export const uiStrings = {
     reset: "Split another song",
     primaryStop: "Stop the split",
     stoppedNote: "Split stopped. Your song is still chosen — press the button to start again.",
-    modelNote: "79 MB, first time only — then cached in your browser for future splits.",
     etaNote: "about {minutes} min left",
     progressLabel: "Split progress",
     longFileWarn: "{minutes} min is past the free 10-minute limit — the split still runs right here, just slower. Paid plans move long files to the cloud instead.",
