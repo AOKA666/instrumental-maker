@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { warmEngine } from "@/lib/split/engine";
 import {
   MODEL_BYTES,
   NotAudioError,
@@ -152,7 +151,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
-  const decodeWarmRef = useRef<{ file: File; promise: Promise<Awaited<ReturnType<typeof decodeAudio>>> } | null>(null);
 
   const laneKeys = useMemo(() => (stems === "2" ? TWO_MODE : FOUR_MODE), [stems]);
   const duration = lanes[0] ? lanes[0].left.length / SR : 0;
@@ -254,10 +252,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setSegInfo(null);
     setEtaSec(null);
     try {
-      // Reuse the decode started when the visitor picked the file, if it is
-      // the same file: the click then only starts the model passes.
-      const warm = decodeWarmRef.current;
-      const decoded = await (warm && warm.file === source ? warm.promise : decodeAudio(source));
+      const decoded = await decodeAudio(source);
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
