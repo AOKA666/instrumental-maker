@@ -75,6 +75,7 @@ export const uiStrings = {
     reset: "Split another song",
     primaryStop: "Stop the split",
     stoppedNote: "Split stopped. Your song is still chosen — press the button to start again.",
+    retryLabel: "Try again",
     etaNote: "about {minutes} min left",
     progressLabel: "Split progress",
     longFileWarn: "{minutes} min is past the free 10-minute limit — the split still runs right here, just slower. Paid plans move long files to the cloud instead.",

@@ -73,10 +73,10 @@ export interface DecodedAudio {
  * visible error inside the acceptance window, never a silent hang. */
 const DECODE_TIMEOUT_MS = 20_000;
 
-/** Stereo planes at SR from whatever buffer the decoder returned. Decoding
- * goes through an OfflineAudioContext's decodeAudioData, which resamples to
- * SR natively; a browser that still hands back another rate is resampled here
- * in JS, so no native rendering call is ever needed on this path. */
+/** Stereo planes at SR from whatever buffer the decoder returned. A live
+ * AudioContext usually decodes straight at (or near) SR; a browser that
+ * still hands back another rate is resampled here in JS, so no native
+ * rendering call is ever needed on this path. */
 function resamplePlanes(decoded: AudioBuffer): { left: Float32Array; right: Float32Array } {
   const l0 = decoded.getChannelData(0);
   const r0 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : l0;
@@ -100,25 +100,27 @@ function resamplePlanes(decoded: AudioBuffer): { left: Float32Array; right: Floa
 }
 
 /** Decode any browser-supported audio file to stereo 44.1 kHz (the engine's
- * rate). The previous path opened a live AudioContext and, whenever its rate
- * or channel count did not match, finished with OfflineAudioContext
- * .startRendering() — which never resolves on WebKit builds whose audio
- * backend cannot render, so the whole run hung before any progress tick
- * (QA's WebKit-only failure). Decoding now uses only
- * OfflineAudioContext.decodeAudioData — no device context, no close(), no
- * native rendering — and the decode itself is raced against a deadline. */
+ * rate). Decoding goes through a live AudioContext's decodeAudioData — the
+ * exact path the rounds that measured ~5.5 s for the 55 s sample used on the
+ * same ordinary-hardware browsers. Routing the decode through an
+ * OfflineAudioContext (the round-8 patch) crawled past the deadline on those
+ * same browsers, and the older OfflineAudioContext.startRendering() resample
+ * never resolves on WebKit builds whose audio backend cannot render — so
+ * this path never renders: a browser that decodes at another rate is
+ * resampled in JS (resamplePlanes), and the decode itself is raced against a
+ * deadline. */
 export async function decodeAudio(file: File): Promise<DecodedAudio> {
   const ab = await file.arrayBuffer();
-  const OAC: typeof OfflineAudioContext =
-    window.OfflineAudioContext ||
-    (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext })
-      .webkitOfflineAudioContext;
-  if (!OAC) throw new NotAudioError("This browser cannot decode audio.");
-  let decoded: AudioBuffer;
+  const AC: typeof AudioContext | undefined =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) throw new NotAudioError("This browser cannot decode audio.");
+  let ctx: AudioContext | null = null;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
-    decoded = await Promise.race([
-      new OAC(2, 1, SR).decodeAudioData(ab),
+    ctx = new AC();
+    const decoded = await Promise.race([
+      ctx.decodeAudioData(ab),
       new Promise<never>((_, rej) => {
         deadline = setTimeout(
           () => rej(new NotAudioError("Decoding this file took too long and was stopped.")),
@@ -126,22 +128,33 @@ export async function decodeAudio(file: File): Promise<DecodedAudio> {
         );
       }),
     ]);
+    if (decoded.duration < 0.05 || decoded.numberOfChannels < 1) {
+      throw new NotAudioError("This file has no audible audio.");
+    }
+    const { left, right } = resamplePlanes(decoded);
+    return {
+      left,
+      right,
+      sampleRate: SR,
+      duration: left.length / SR,
+    };
   } catch (err) {
     if (err instanceof NotAudioError) throw err;
     throw new NotAudioError("This file could not be decoded as audio.");
   } finally {
     if (deadline !== undefined) clearTimeout(deadline);
+    // Fire-and-forget, never awaited: the decode has settled and the planes
+    // are ours, so a slow or wedged close() must not hold the result back —
+    // an awaited audio promise is exactly the never-resolving kind the
+    // WebKit hang taught this pipeline to avoid.
+    if (ctx && typeof ctx.close === "function") {
+      try {
+        void ctx.close().catch(() => {});
+      } catch {
+        /* close is best-effort only */
+      }
+    }
   }
-  if (decoded.duration < 0.05 || decoded.numberOfChannels < 1) {
-    throw new NotAudioError("This file has no audible audio.");
-  }
-  const { left, right } = resamplePlanes(decoded);
-  return {
-    left,
-    right,
-    sampleRate: SR,
-    duration: left.length / SR,
-  };
 }
 
 export type Stage = "separating" | "finishing";
@@ -163,7 +176,24 @@ export interface SeparatedStems {
   length: number;
 }
 
-const yieldToUi = () => new Promise<void>((r) => setTimeout(r, 0));
+// Yields between chunks without touching the timer queues: setTimeout is
+// clamped to >=1 s (and to once a minute after five minutes) in hidden or
+// heavily shared pages — exactly where the split crawled for QA — while a
+// MessageChannel macrotask always runs at full speed, in every engine.
+const yieldToUi = (): Promise<void> => {
+  if (typeof MessageChannel === "function") {
+    return new Promise<void>((resolve) => {
+      const ch = new MessageChannel();
+      ch.port1.onmessage = () => {
+        ch.port1.close();
+        ch.port2.close();
+        resolve();
+      };
+      ch.port2.postMessage(0);
+    });
+  }
+  return new Promise<void>((r) => setTimeout(r, 0));
+};
 
 const CHUNK = 256; // frames per yielded chunk
 const EPSM = 1e-12; // Wiener floor: keeps masks finite in near-silence

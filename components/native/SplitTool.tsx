@@ -33,6 +33,13 @@ const EXAMPLE_FILE_NAME = "goodbar-good-night-thespinwires-ccmixter.mp3";
 const STALL_TIMEOUT_MS = 60_000;
 const STALL_NOTE =
   "The split stalled — the processing engine made no progress for over a minute, so this run was stopped. Your song is still chosen and stays on your device; press the button below to try again.";
+// A run that keeps ticking progress but crawls past this cap is never going
+// to finish on this device: stop it in a visible error inside a normal
+// acceptance window instead of a silent wait (the stall watchdog above only
+// fires when progress stops altogether).
+const ABS_MAX_MS = 100_000;
+const SLOW_NOTE =
+  "This device could not finish the split in about a minute and a half, so this run was stopped. Your song is still chosen and stays on your device; press Try again to give it another go.";
 // The credited example track served from public/audio/sample/: "Goodbar Good
 // night" by Thespinwires on ccMixter, CC BY 3.0 — a short (~55 s) excerpt, so
 // the one-press example split completes inside a normal browser acceptance
@@ -134,10 +141,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [vols, setVols] = useState<Partial<Record<LaneKey, number>>>({});
   const [dragOver, setDragOver] = useState(false);
   const [stalled, setStalled] = useState(false);
+  const [slowStop, setSlowStop] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const stalledRef = useRef(false);
+  const slowRef = useRef(false);
   // True for the whole duration of a split. The primary button (form submit)
   // and the example both land in runSplit; a second entry while one run holds
   // these refs is what used to kill the start path seconds in, before any
@@ -223,7 +232,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setErrorKey("runtime");
     setNote("");
     stalledRef.current = false;
+    slowRef.current = false;
     setStalled(false);
+    setSlowStop(false);
     const ac = new AbortController();
     abortRef.current = ac;
     runningRef.current = true;
@@ -233,12 +244,20 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     // stage arrives within two minutes, abort the run and surface a visible
     // error with a retry — the bar must never hang without an outcome.
     let lastTick = Date.now();
+    const runStart = Date.now();
     const touch = () => {
       lastTick = Date.now();
     };
     const stallTimer = window.setInterval(() => {
       if (Date.now() - lastTick > STALL_TIMEOUT_MS) {
         stalledRef.current = true;
+        ac.abort();
+        return;
+      }
+      // Slow but ticking runs never trip the stall check; the absolute cap
+      // ends them in a visible error instead of a silent wait.
+      if (Date.now() - runStart > ABS_MAX_MS) {
+        slowRef.current = true;
         ac.abort();
       }
     }, 5000);
@@ -289,6 +308,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         const url = URL.createObjectURL(encodeWav16([built[i].left, built[i].right], SR));
         trackUrl(url);
         nextUrls[built[i].key] = url;
+        touch();
         setUrls({ ...nextUrls });
         const [a, b] = SPAN.finishing;
         setFrac(a + ((i + 1) / (built.length + 1)) * (b - a));
@@ -311,6 +331,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     } catch (err) {
       if (stalledRef.current) {
         setStalled(true);
+        setErrorKey("runtime");
+        setPhase("error");
+      } else if (slowRef.current) {
+        setSlowStop(true);
         setErrorKey("runtime");
         setPhase("error");
       } else if (ac.signal.aborted || err instanceof StopError) {
@@ -892,7 +916,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         {phase === "error" && (
           <div className="tool-error" role="alert">
             <p className="tool-error-title">{t.errorTitle}</p>
-            <p>{stalled ? STALL_NOTE : strings.errors[errorKey]}</p>
+            <p>{stalled ? STALL_NOTE : slowStop ? SLOW_NOTE : strings.errors[errorKey]}</p>
+            {file && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-shipsite-retry
+                onClick={() => void runSplit()}
+              >
+                {t.retryLabel}
+              </button>
+            )}
           </div>
         )}
       </div>
