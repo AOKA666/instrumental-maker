@@ -6,7 +6,7 @@
  * amplifies float noise; the round-trip error measures 2.3 unpadded vs
  * 1e-15 padded). The tail is zero-padded so every frame is complete. The
  * inverse FFT divides by n, so an STFT→iSTFT round trip is unity gain and
- * masks that sum to 1 reproduce the mix exactly. checks/verify-split.mjs
+ * masks that sum to 1 reproduce the mix exactly. checks/verify-split.mts
  * must pass before any engine change ships.
  */
 
@@ -29,10 +29,16 @@ export const CH = 4;
 export const EPS = 1e-10;
 export const SR = 44100;
 
-/** Frames needed for `length` samples — the model card's n = ceil((PAD+len)
- *  /HOP) minus its ≤3 trailing all-zero frames, which contribute nothing. */
+/** Frames needed for `length` samples: n = ceil((PAD + length) / HOP) — the
+ *  model card's formula INCLUDING its ≤3 trailing frames. Those frames do
+ *  contribute: without them the last ~HOP samples sit on a single frame
+ *  whose Hann value falls toward 0, and the WOLA division there (divide by
+ *  win² ≈ 1e-8) amplifies the FFT's absolute float noise to ~1e-3 — the
+ *  measured "stems add back" error lived at sample length−2. With them the
+ *  tail gets the interior envelope (Σ win² = 1.5) and the round trip holds
+ *  ~1e-7, same as the padded front. */
 export function framesFor(length: number): number {
-  return Math.ceil(length / HOP);
+  return Math.ceil((length + PAD) / HOP);
 }
 
 const twiddleCache = new Map<string, { cos: Float32Array; sin: Float32Array }>();

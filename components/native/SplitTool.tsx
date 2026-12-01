@@ -30,9 +30,9 @@ const EXAMPLE_CTA = "Try the split on a sample song";
 const EXAMPLE_FILE_NAME = "goodbar-good-night-thespinwires-ccmixter.mp3";
 // Shown when the run makes no progress for STALL_TIMEOUT_MS (the watchdog in
 // runSplit): a visible error with a retry, never a bar pinned forever.
-const STALL_TIMEOUT_MS = 120_000;
+const STALL_TIMEOUT_MS = 60_000;
 const STALL_NOTE =
-  "The split stalled — the processing engine made no progress for over two minutes, so this run was stopped. Your song is still chosen and stays on your device; press the button below to try again.";
+  "The split stalled — the processing engine made no progress for over a minute, so this run was stopped. Your song is still chosen and stays on your device; press the button below to try again.";
 // The credited example track served from public/audio/sample/: "Goodbar Good
 // night" by Thespinwires on ccMixter, CC BY 3.0 — a short (~55 s) excerpt, so
 // the one-press example split completes inside a normal browser acceptance
@@ -792,7 +792,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         className="icon-btn"
                         onClick={() => toggleLanePlay(lane.key)}
                         aria-pressed={lanePlaying(lane.key)}
-                        aria-label={lanePlaying(lane.key) ? t.pause : format(t.playLane, { stem })}
+                        aria-label={lanePlaying(lane.key) ? format(t.pauseLane, { stem }) : format(t.playLane, { stem })}
                       >
                         {lanePlaying(lane.key) ? <PauseIcon /> : <PlayIcon />}
                       </button>
@@ -871,11 +871,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 );
               })}
             </ul>
-            <div className="result-foot">
-              <button type="button" className="quiet-link" onClick={resetAll}>
-                {t.reset}
-              </button>
-            </div>
             {lanes.map((lane, i) =>
               urls[lane.key] ? (
                 <audio

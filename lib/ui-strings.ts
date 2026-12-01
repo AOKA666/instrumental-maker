@@ -49,6 +49,7 @@ export const uiStrings = {
     play: "Play",
     pause: "Pause",
     playLane: "Play {stem} alone",
+  pauseLane: "Pause {stem} alone",
     mute: "Mute",
     solo: "Solo",
     volume: "Volume",

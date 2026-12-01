@@ -1,42 +1,8 @@
-// Audio decoding, resampling and export helpers for the on-device splitter.
+// Export helpers for the on-device splitter: WAV encoding, download naming
+// and audio sniffing. Decoding and resampling live in lib/split/engine.ts,
+// which never calls a native rendering API (see its decodeAudio note).
 // Everything here runs in the visitor's browser; no audio leaves the device.
 export const TARGET_RATE = 44100;
-
-export type DecodedSong = {
-  left: Float32Array;
-  right: Float32Array;
-  sampleRate: number;
-  duration: number;
-  name: string;
-};
-
-/** Decode any browser-supported audio file to 44.1 kHz stereo Float32 planes. */
-export async function decodeToStereo44k(file: File): Promise<DecodedSong> {
-  const ctx = new AudioContext();
-  try {
-    const raw = await file.arrayBuffer();
-    const decoded = await ctx.decodeAudioData(raw);
-    const frames = Math.max(1, Math.ceil(decoded.duration * TARGET_RATE));
-    const offline = new OfflineAudioContext(2, frames, TARGET_RATE);
-    const src = offline.createBufferSource();
-    src.buffer = decoded;
-    src.connect(offline.destination);
-    src.start();
-    const rendered = await offline.startRendering();
-    const left = new Float32Array(rendered.getChannelData(0));
-    const rightRaw = rendered.getChannelData(1);
-    const right = new Float32Array(rightRaw);
-    return {
-      left,
-      right,
-      sampleRate: TARGET_RATE,
-      duration: frames / TARGET_RATE,
-      name: file.name,
-    };
-  } finally {
-    void ctx.close();
-  }
-}
 
 export const AUDIO_EXTENSIONS = [
   ".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".aiff", ".aif", ".wma", ".alac",

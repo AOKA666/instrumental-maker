@@ -6,7 +6,7 @@
  * of fp16 weights, fetched them on first use and never finished on ordinary
  * hardware — it is gone; see .shipsite/memory.md.)
  *
- * Method, measured by checks/verify-split.mjs (must pass before any engine
+ * Method, measured by checks/verify-split.mts (must pass before any engine
  * change ships):
  *  - STFT as lib/split/stft.ts: periodic Hann, n_fft 4096, hop 1024, front
  *    pad 3072 zeros, tail zero-padded. The mid channel (L+R)/2 magnitude
@@ -25,7 +25,7 @@
  *    split by a soft low-band window into bass and other.
  *  - Wiener-style soft masks built from those estimates are applied to the
  *    STEREO spectra; the masks sum to 1 at every bin, so the stems add back
- *    to the input song exactly (verified samplewise in verify-split.mjs) —
+ *    to the input song exactly (verified samplewise in verify-split.mts) —
  *    a real separation, not a near-silent residual. Masks multiply both
  *    channels of a bin alike, so each stem keeps the mix's stereo image.
  *  - iSTFT overlap-add divided once by a WOLA envelope (see envelopeFor).
@@ -69,45 +69,78 @@ export interface DecodedAudio {
   duration: number;
 }
 
-/** Decode any browser-supported audio file to stereo 44.1 kHz (the engine's rate). */
+/** Deadline for the native decode: a decoder that never answers must end in a
+ * visible error inside the acceptance window, never a silent hang. */
+const DECODE_TIMEOUT_MS = 20_000;
+
+/** Stereo planes at SR from whatever buffer the decoder returned. Decoding
+ * goes through an OfflineAudioContext's decodeAudioData, which resamples to
+ * SR natively; a browser that still hands back another rate is resampled here
+ * in JS, so no native rendering call is ever needed on this path. */
+function resamplePlanes(decoded: AudioBuffer): { left: Float32Array; right: Float32Array } {
+  const l0 = decoded.getChannelData(0);
+  const r0 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : l0;
+  if (decoded.sampleRate === SR) {
+    return { left: Float32Array.from(l0), right: Float32Array.from(r0) };
+  }
+  const n = Math.max(1, Math.ceil((decoded.length * SR) / decoded.sampleRate));
+  const left = new Float32Array(n);
+  const right = new Float32Array(n);
+  const ratio = decoded.sampleRate / SR;
+  const m = l0.length;
+  for (let i = 0; i < n; i++) {
+    const pos = i * ratio;
+    const i0 = Math.min(m - 1, pos | 0);
+    const f = pos - i0;
+    const i1 = i0 + 1 < m ? i0 + 1 : i0;
+    left[i] = l0[i0] + (l0[i1] - l0[i0]) * f;
+    right[i] = r0[i0] + (r0[i1] - r0[i0]) * f;
+  }
+  return { left, right };
+}
+
+/** Decode any browser-supported audio file to stereo 44.1 kHz (the engine's
+ * rate). The previous path opened a live AudioContext and, whenever its rate
+ * or channel count did not match, finished with OfflineAudioContext
+ * .startRendering() — which never resolves on WebKit builds whose audio
+ * backend cannot render, so the whole run hung before any progress tick
+ * (QA's WebKit-only failure). Decoding now uses only
+ * OfflineAudioContext.decodeAudioData — no device context, no close(), no
+ * native rendering — and the decode itself is raced against a deadline. */
 export async function decodeAudio(file: File): Promise<DecodedAudio> {
   const ab = await file.arrayBuffer();
-  const AC: typeof AudioContext =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AC) throw new NotAudioError("This browser cannot decode audio.");
-  const ctx = new AC();
+  const OAC: typeof OfflineAudioContext =
+    window.OfflineAudioContext ||
+    (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext })
+      .webkitOfflineAudioContext;
+  if (!OAC) throw new NotAudioError("This browser cannot decode audio.");
   let decoded: AudioBuffer;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
-    decoded = await ctx.decodeAudioData(ab);
-  } catch {
-    await ctx.close();
+    decoded = await Promise.race([
+      new OAC(2, 1, SR).decodeAudioData(ab),
+      new Promise<never>((_, rej) => {
+        deadline = setTimeout(
+          () => rej(new NotAudioError("Decoding this file took too long and was stopped.")),
+          DECODE_TIMEOUT_MS,
+        );
+      }),
+    ]);
+  } catch (err) {
+    if (err instanceof NotAudioError) throw err;
     throw new NotAudioError("This file could not be decoded as audio.");
+  } finally {
+    if (deadline !== undefined) clearTimeout(deadline);
   }
-  await ctx.close();
   if (decoded.duration < 0.05 || decoded.numberOfChannels < 1) {
     throw new NotAudioError("This file has no audible audio.");
   }
-  if (decoded.sampleRate === SR && decoded.numberOfChannels === 2) {
-    return {
-      left: decoded.getChannelData(0),
-      right: decoded.getChannelData(1),
-      sampleRate: SR,
-      duration: decoded.duration,
-    };
-  }
-  const frames = Math.max(1, Math.ceil((decoded.duration * SR) | 0));
-  const off = new OfflineAudioContext(2, frames, SR);
-  const src = off.createBufferSource();
-  src.buffer = decoded;
-  src.connect(off.destination);
-  src.start();
-  const rendered = await off.startRendering();
+  const { left, right } = resamplePlanes(decoded);
   return {
-    left: rendered.getChannelData(0),
-    right: rendered.getChannelData(1),
+    left,
+    right,
     sampleRate: SR,
-    duration: rendered.duration,
+    duration: left.length / SR,
   };
 }
 

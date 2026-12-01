@@ -2,7 +2,7 @@
  * Verifies the on-device split engine (lib/split/engine.ts) on synthetic
  * input with a known answer. Must pass before any engine change ships.
  *
- *   npx tsx checks/verify-split.mjs
+ *   npx tsx checks/verify-split.mts
  *
  * What it holds the engine to (the owner's complaints, as invariants):
  *  - the stems add back to the input song exactly (a separation, not a
@@ -27,7 +27,15 @@ const vocal = new Float32Array(n);
 
 // Repeating backing, period 4 s (8 beats @ 120 bpm): bass line, chord pad,
 // kick and hi-hat — the parts a split should hold in the instrumental.
+// Seeded PRNG for every random draw in the fixture (hi-hat noise, vocal note
+// order): the gate must give the same numbers on every run — an unseeded
+// draw made this check pass or fail on the luck of one noise sample.
 const bassNotes = [55, 65.41, 73.42, 55];
+let seed = 7;
+const rand = () => {
+  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+  return seed / 0x7fffffff;
+};
 for (let i = 0; i < n; i++) {
   const t = i / SR;
   const lp = t % 4; // position in the repeating loop
@@ -45,7 +53,7 @@ for (let i = 0; i < n; i++) {
   const kp = (t % 0.5) / 0.5;
   const kick = Math.sin(2 * Math.PI * (55 - 25 * kp) * (t % 0.5)) * Math.exp(-kp * 14) * 0.42;
   const hp = ((t + 0.25) % 0.5) / 0.5;
-  const hat = (Math.random() * 2 - 1) * Math.exp(-hp * 26) * 0.11;
+  const hat = (rand() * 2 - 1) * Math.exp(-hp * 26) * 0.11;
   const mono = bass + pad + kick + hat;
   instL[i] = mono * (1 + 0.06 * Math.sin(2 * Math.PI * 0.35 * t));
   instR[i] = mono * (1 - 0.06 * Math.sin(2 * Math.PI * 0.35 * t));
@@ -55,11 +63,6 @@ for (let i = 0; i < n; i++) {
 // 0.7 s notes (never aligned with the 4 s backing loop), vibrato, and a
 // consonant burst at each onset.
 const pent = [523.25, 587.33, 659.25, 783.99, 880];
-let seed = 7;
-const rand = () => {
-  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-  return seed / 0x7fffffff;
-};
 const noteDur = 0.7;
 const nNotes = Math.ceil(DUR / noteDur);
 const noteSeq = [];

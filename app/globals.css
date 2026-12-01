@@ -722,7 +722,6 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .result-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: var(--space-related, 20px); }
 .result-title { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 20px; }
 .result-duration { color: var(--text-muted, rgba(232, 241, 236, 0.66)); font-size: 15px; font-variant-numeric: tabular-nums; }
-.result-foot { margin-top: var(--space-related, 20px); display: flex; justify-content: flex-end; }
 .lane-main { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; }
 .wave { position: relative; border: none; background: none; padding: 0; cursor: pointer; flex: 1 1 180px; min-width: 140px; border-radius: 6px; }
 .wave:focus-visible { outline: 3px solid var(--accent, #f2b34c); outline-offset: 2px; }
