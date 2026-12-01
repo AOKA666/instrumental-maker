@@ -108,7 +108,7 @@ export function permanentRedirectStatus(status) {
 //   view re-checked every script and stylesheet. Hashed files are cached for
 //   a year, on a 304 too, since a revalidation answer replaces the cached
 //   headers.
-export function cacheControlFor(pathname: string, status: number): string | null {
+export function cacheControlFor(pathname, status) {
   // /runtime/ files are versioned by directory (ort/<version>, model/<name>),
   // so they never change under their URL and cache like hashed assets.
   const immutable =

@@ -171,8 +171,11 @@ const browserIo: EngineIo = {
     // root-relative path cannot be resolved from inside a blob module
     // worker — that import dies silently and the job never starts.
     ort.env.wasm.wasmPaths = `${location.origin}/runtime/ort/${ORT_VERSION}/`;
-    const hc = (navigator.hardwareConcurrency || 4) | 0;
-    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(8, hc)) : 1;
+    // Single-threaded WASM: measured faster per run on the preview runtime
+    // (~0.3 s vs 0.5–8 s for the 4-thread path, which collapses under load),
+    // needs no pthread workers or cross-origin isolation, and removes the
+    // stalled-worker failure class entirely.
+    ort.env.wasm.numThreads = 1;
     return ort;
   },
 };
@@ -215,24 +218,30 @@ export function getEngine(
   if (!enginePromise) {
     const loader = io ?? browserIo;
     enginePromise = (async () => {
-      const buffers: Uint8Array[] = [];
+      // All four files download in parallel; progress is the share of total
+      // bytes arrived so far.
+      const ortPromise = loader.loadOrt();
+      const counts = new Array<number>(MODEL_FILES.length).fill(0);
+      const buffers = await Promise.all(
+        MODEL_FILES.map((def, i) =>
+          loader.loadModelBytes(def, (received) => {
+            if (signal?.aborted) throw new StopError();
+            counts[i] = received;
+            let got = 0;
+            for (const c of counts) got += c;
+            onModelProgress?.(got / MODEL_BYTES);
+          }),
+        ),
+      );
       let done = 0;
-      for (const def of MODEL_FILES) {
-        if (signal?.aborted) throw new StopError();
-        const before = done;
-        const bytes = await loader.loadModelBytes(def, (received) => {
-          onModelProgress?.((before + received) / MODEL_BYTES);
-        });
-        done = before + bytes.length;
-        buffers.push(bytes);
-        onModelProgress?.(done / MODEL_BYTES);
-      }
+      for (const bytes of buffers) done += bytes.length;
       if (done !== MODEL_BYTES) throw new Error("model-size");
-      const ort = await loader.loadOrt();
+      if (signal?.aborted) throw new StopError();
+      const ort = await ortPromise;
       if (io) ort.env.wasm.numThreads = 1;
       ort.env.logLevel = "error";
-      const sessions: OrtAny[] = [];
-      for (const bytes of buffers) sessions.push(await createSession(ort, bytes));
+      // Sessions in parallel too (each still guarded by its own timeout).
+      const sessions: OrtAny[] = await Promise.all(buffers.map((bytes) => createSession(ort, bytes)));
       return { ort, sessions };
     })();
     enginePromise.catch(() => {
