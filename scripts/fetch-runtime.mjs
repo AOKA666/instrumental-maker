@@ -7,7 +7,7 @@
 // dist/runtime/model/spleeter-v1/ — 4 fp16 ONNX models (each <= 25 MB)
 // dist/runtime/ort/1.23.2         — the onnxruntime-web wasm + loader files
 import { createHash } from "node:crypto";
-import { mkdirSync, copyFileSync, existsSync, readFileSync, statSync, rmSync } from "node:fs";
+import { mkdirSync, copyFileSync, writeFileSync, existsSync, readFileSync, statSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const MODEL_BASE =
