@@ -112,18 +112,32 @@ export function getEngine(onModelProgress?: (frac: number) => void, signal?: Abo
       // worker — that import dies silently and the job never starts.
       ort.env.wasm.wasmPaths = `${location.origin}/runtime/ort/1.23.2/`;
       const hc = (navigator.hardwareConcurrency || 4) | 0;
-      ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, hc)) : 1;
+      ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(8, hc)) : 1;
+      // A session create that never resolves (its pthread workers were blocked
+      // from starting) must fail loudly instead of hanging the Model stage
+      // forever; getEngine resets enginePromise on rejection so a retry works.
+      const create = (eps: string[]) =>
+        new Promise<OrtAny>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("engine load timed out")), 120_000);
+          ort.InferenceSession.create(joined, {
+            executionProviders: eps,
+            graphOptimizationLevel: "all",
+          }).then(
+            (s: OrtAny) => {
+              clearTimeout(timer);
+              resolve(s);
+            },
+            (e: unknown) => {
+              clearTimeout(timer);
+              reject(e);
+            },
+          );
+        });
       let session: OrtAny;
       try {
-        session = await ort.InferenceSession.create(joined, {
-          executionProviders: ["webgpu", "wasm"],
-          graphOptimizationLevel: "all",
-        });
+        session = await create(["webgpu", "wasm"]);
       } catch {
-        session = await ort.InferenceSession.create(joined, {
-          executionProviders: ["wasm"],
-          graphOptimizationLevel: "all",
-        });
+        session = await create(["wasm"]);
       }
       const lanes = 4;
       return {

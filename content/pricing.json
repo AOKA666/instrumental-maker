@@ -7,39 +7,12 @@
     {
       "label": "Start free instead",
       "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See what the paid plans will include",
+      "href": "/pricing/#plans",
       "primary": false
-    },
-    {
-      "label": "Get Fast",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "fast",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Fast yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "fast-annual",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get Studio yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-annual",
-      "provider": "stripe"
     }
   ],
   "sections": [

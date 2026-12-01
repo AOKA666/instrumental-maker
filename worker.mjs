@@ -159,6 +159,21 @@ export default {
       headers.set("Cross-Origin-Opener-Policy", "same-origin");
       headers.set("Cross-Origin-Embedder-Policy", "credentialless");
     }
+    // The page above is crossOriginIsolated (COOP/COEP credentialless), which
+    // the split engine needs for SharedArrayBuffer threading. onnxruntime-web
+    // starts its pthread workers by loading its own wasm glue as a module
+    // worker script — `new Worker(new URL(import.meta.url), { type: "module" })`
+    // inside ort-wasm-simd-threaded.jsep.mjs. A worker inherits its creator's
+    // COEP, and Chromium rejects a worker-script response that does not carry
+    // a compatible COEP with net::ERR_BLOCKED_BY_RESPONSE (3x in the console),
+    // so the threads never start and InferenceSession.create never resolves —
+    // the split sat pinned at 30/100 in the Model stage forever. Mirror the
+    // document's embedder policy on everything under /runtime/ (the ort glue,
+    // its .wasm and the model parts) and mark them same-origin resources.
+    if (new URL(request.url).pathname.startsWith("/runtime/")) {
+      headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+      headers.set("Cross-Origin-Resource-Policy", "same-origin");
+    }
     headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");

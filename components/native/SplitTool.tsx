@@ -29,6 +29,11 @@ function format(template: string, vars: Record<string, string | number>): string
 // and runs the real on-device split to a result.
 const EXAMPLE_CTA = "Try the split on a sample song";
 const EXAMPLE_FILE_NAME = "goodbar-good-night-thespinwires-ccmixter.mp3";
+// Shown when the run makes no progress for STALL_TIMEOUT_MS (the watchdog in
+// runSplit): a visible error with a retry, never a bar pinned forever.
+const STALL_TIMEOUT_MS = 120_000;
+const STALL_NOTE =
+  "The split stalled — the processing engine made no progress for over two minutes, so this run was stopped. Your song is still chosen and stays on your device; press the button below to try again.";
 // The credited example track served from public/audio/sample/: "Goodbar Good
 // night" by Thespinwires on ccMixter, CC BY 3.0 — a short (~55 s) excerpt, so
 // the one-press example split completes inside a normal browser acceptance
@@ -131,9 +136,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [solos, setSolos] = useState<Partial<Record<LaneKey, boolean>>>({});
   const [vols, setVols] = useState<Partial<Record<LaneKey, number>>>({});
   const [dragOver, setDragOver] = useState(false);
+  const [stalled, setStalled] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const stalledRef = useRef(false);
   // True for the whole duration of a split. The primary button (form submit)
   // and the example both land in runSplit; a second entry while one run holds
   // these refs is what used to kill the start path seconds in, before any
@@ -218,10 +225,26 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     const mode = stemsArg ?? stems;
     setErrorKey("runtime");
     setNote("");
+    stalledRef.current = false;
+    setStalled(false);
     const ac = new AbortController();
     abortRef.current = ac;
     runningRef.current = true;
     autoPlayedRef.current = false;
+    // Stall watchdog: QA saw the bar pinned at 30/100 in the Model stage for
+    // 6+ minutes when the engine could not start. If no progress tick of any
+    // stage arrives within two minutes, abort the run and surface a visible
+    // error with a retry — the bar must never hang without an outcome.
+    let lastTick = Date.now();
+    const touch = () => {
+      lastTick = Date.now();
+    };
+    const stallTimer = window.setInterval(() => {
+      if (Date.now() - lastTick > STALL_TIMEOUT_MS) {
+        stalledRef.current = true;
+        ac.abort();
+      }
+    }, 5000);
     setPhase("working");
     setStage("reading");
     track("task_start", { stems: mode });
@@ -235,12 +258,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       }
       const result: SeparatedStems = await separate(decoded.left, decoded.right, {
         onProgress: (p: ProgressInfo) => {
+          touch();
           setStage(p.stage as MyStage);
           setFrac(p.frac);
           setSegInfo(p.segs ? { seg: p.seg ?? 0, segs: p.segs } : null);
           setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
         },
         onModelProgress: (f: number) => {
+          touch();
           setStage("model");
           setFrac(f);
         },
@@ -290,7 +315,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setPlaying(false);
       setPhase("success");
     } catch (err) {
-      if (ac.signal.aborted || err instanceof StopError) {
+      if (stalledRef.current) {
+        setStalled(true);
+        setErrorKey("runtime");
+        setPhase("error");
+      } else if (ac.signal.aborted || err instanceof StopError) {
         setNote(t.stoppedNote);
         setPhase("ready");
       } else if (err instanceof NotAudioError) {
@@ -308,6 +337,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setPhase("error");
       }
     } finally {
+      window.clearInterval(stallTimer);
       runningRef.current = false;
       abortRef.current = null;
     }
@@ -897,7 +927,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         {phase === "error" && (
           <div className="tool-error" role="alert">
             <p className="tool-error-title">{t.errorTitle}</p>
-            <p>{strings.errors[errorKey]}</p>
+            <p>{stalled ? STALL_NOTE : strings.errors[errorKey]}</p>
           </div>
         )}
       </div>
