@@ -212,7 +212,10 @@ function createSession(ort: OrtAny, bytes: Uint8Array): Promise<OrtAny> {
     const timer = setTimeout(() => reject(new Error("engine load timed out")), 120_000);
     ort.InferenceSession.create(bytes, {
       executionProviders: ["wasm"],
-      graphOptimizationLevel: "all",
+      // Measured on this U-Net (onnxruntime-web 1.23.2, wasm, one thread):
+      // "all" spends ~1.35 s compiling each session, "basic" ~65 ms, and a
+      // pass is only ~4% slower — several seconds saved on every first run.
+      graphOptimizationLevel: "basic",
     }).then(
       (s: OrtAny) => {
         clearTimeout(timer);
@@ -224,6 +227,15 @@ function createSession(ort: OrtAny, bytes: Uint8Array): Promise<OrtAny> {
       },
     );
   });
+}
+
+/** Progress subscribers of the engine load now in flight. A run that arrives
+ * while a warm-up load (which has no caller of its own) is still downloading
+ * must still see ticks, so the run's onModelProgress subscribes here. */
+const modelProgressListeners = new Set<(frac: number) => void>();
+
+function reportModelProgress(frac: number) {
+  for (const listener of modelProgressListeners) listener(frac);
 }
 
 /** Download all model files (once) and create the four U-Net sessions. */
@@ -246,7 +258,7 @@ export function getEngine(
             counts[i] = received;
             let got = 0;
             for (const c of counts) got += c;
-            onModelProgress?.(got / MODEL_BYTES);
+            reportModelProgress(got / MODEL_BYTES);
           }),
         ),
       );
