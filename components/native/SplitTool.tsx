@@ -12,6 +12,7 @@ import {
 } from "@/lib/split/engine";
 import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
+import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
 
@@ -132,7 +133,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [urls, setUrls] = useState<Partial<Record<LaneKey, string>>>({});
   const [instUrl, setInstUrl] = useState("");
-  const [mp3Busy, setMp3Busy] = useState<string | null>(null);
+  const [mp3Urls, setMp3Urls] = useState<Partial<Record<string, string>>>({});
   const [exampleBusy, setExampleBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
@@ -195,6 +196,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       audioRefs.current = [];
       setLanes([]);
       setUrls({});
+      mp3UrlRef.current = {};
+      mp3BlobRef.current = {};
+      setMp3Urls({});
       setInstUrl("");
       setFile(f);
       setPhase("ready");
@@ -235,6 +239,18 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     slowRef.current = false;
     setStalled(false);
     setSlowStop(false);
+    // A new run owns its lanes and their MP3s: drop every blob, URL and waiter
+    // a previous run left, so its download links can never bleed into this
+    // run's result.
+    releaseUrls();
+    for (const list of Object.values(mp3WaitersRef.current)) {
+      for (const w of list) w.rej(new Error("split-restarted"));
+    }
+    mp3UrlRef.current = {};
+    mp3BlobRef.current = {};
+    mp3WaitersRef.current = {};
+    mp3FallbackStartedRef.current = {};
+    setMp3Urls({});
     const ac = new AbortController();
     abortRef.current = ac;
     runningRef.current = true;
@@ -272,16 +288,60 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
-      const result: SeparatedStems = await separate(decoded.left, decoded.right, {
-        stems: mode,
-        onProgress: (p: ProgressInfo) => {
-          touch();
-          setStage(p.stage as MyStage);
-          setFrac(p.frac);
-          setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
-        },
-        shouldStop: () => ac.signal.aborted,
-      });
+      // The split runs on its own thread whenever Workers are available: the
+      // job cannot be starved by everything else the tab is doing, and the
+      // page keeps painting. The in-tab path stays as the fallback.
+      const splitWorker = createSplitWorker();
+      let result: SeparatedStems & { wavs?: Map<string, Blob> };
+      if (splitWorker) {
+        try {
+          const handle = runSplitJob(splitWorker, decoded.left, decoded.right, mode, {
+            onProgress: (p: ProgressInfo) => {
+              touch();
+              setStage(p.stage as MyStage);
+              setFrac(p.frac);
+              setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
+            },
+          });
+          const onAbort = () => handle.stop();
+          ac.signal.addEventListener("abort", onAbort, { once: true });
+          try {
+            result = await handle.done;
+          } finally {
+            ac.signal.removeEventListener("abort", onAbort);
+            splitWorker.terminate();
+          }
+        } catch (err) {
+          splitWorker.terminate();
+          if (ac.signal.aborted || err instanceof StopError) throw err;
+          // The worker could not start or died mid-job: its message planes are
+          // transferred, so the page's arrays left with it. Decode again and
+          // run the in-tab engine so the visitor still gets their split
+          // instead of an error.
+          const redone = await decodeAudio(source);
+          result = await separate(redone.left, redone.right, {
+            stems: mode,
+            onProgress: (p: ProgressInfo) => {
+              touch();
+              setStage(p.stage as MyStage);
+              setFrac(p.frac);
+              setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
+            },
+            shouldStop: () => ac.signal.aborted,
+          });
+        }
+      } else {
+        result = await separate(decoded.left, decoded.right, {
+          stems: mode,
+          onProgress: (p: ProgressInfo) => {
+            touch();
+            setStage(p.stage as MyStage);
+            setFrac(p.frac);
+            setEtaSec(typeof p.etaSec === "number" ? p.etaSec : null);
+          },
+          shouldStop: () => ac.signal.aborted,
+        });
+      }
       // build the lanes the visitor sees, encode WAV previews as we go
       const ch = result.channels;
       // Mode 2: the engine returns the instrumental as the exact Wiener
@@ -305,14 +365,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setLanes(built);
       const nextUrls: Partial<Record<LaneKey, string>> = {};
       for (let i = 0; i < built.length; i++) {
-        const url = URL.createObjectURL(encodeWav16([built[i].left, built[i].right], SR));
+        const prebuilt = result.wavs?.get(built[i].key);
+        const url = URL.createObjectURL(prebuilt ?? encodeWav16([built[i].left, built[i].right], SR));
         trackUrl(url);
         nextUrls[built[i].key] = url;
         touch();
         setUrls({ ...nextUrls });
         const [a, b] = SPAN.finishing;
         setFrac(a + ((i + 1) / (built.length + 1)) * (b - a));
-        await new Promise((r) => setTimeout(r, 0));
+        if (!prebuilt) await new Promise((r) => setTimeout(r, 0));
       }
       if (mode === "4") {
         const inst = instrumentalOf(result);
@@ -374,6 +435,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     releaseUrls();
     setLanes([]);
     setUrls({});
+    for (const list of Object.values(mp3WaitersRef.current)) {
+      for (const w of list) w.rej(new Error("split-reset"));
+    }
+    mp3UrlRef.current = {};
+    mp3BlobRef.current = {};
+    mp3WaitersRef.current = {};
+    mp3FallbackStartedRef.current = {};
+    setMp3Urls({});
     setInstUrl("");
     setFile(null);
     setPhase("idle");
@@ -581,20 +650,81 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [trackUrl],
   );
 
-  const downloadMp3 = useCallback(
-    async (key: LaneKey) => {
-      const lane = lanes.find((l) => l.key === key);
-      if (!lane || mp3Busy) return;
-      setMp3Busy(key);
-      try {
-        const blob = await encodeMp3([lane.left, lane.right], SR, 192);
-        saveBlob(blob, stemFileName(file?.name ?? "song", laneLabel(key), "mp3"));
-      } finally {
-        setMp3Busy(null);
-      }
+  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
+  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
+  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
+  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
+
+  // Lands each lane's finished MP3 blob: create its object URL and wake any
+  // visitor waiting on that lane's download link.
+  const receiveMp3 = useCallback(
+    (key: string, blob: Blob) => {
+      mp3BlobRef.current[key] = blob;
+      const waiters = mp3WaitersRef.current[key] ?? [];
+      mp3WaitersRef.current[key] = [];
+      for (const w of waiters) w.res(blob);
+      const url = URL.createObjectURL(blob);
+      trackUrl(url);
+      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
+      setMp3Urls(mp3UrlRef.current);
     },
-    [lanes, mp3Busy, saveBlob, file, laneLabel],
+    [trackUrl],
   );
+  const ensureMp3 = useCallback(
+    async (key: LaneKey): Promise<string> => {
+      const ready = mp3UrlRef.current[key];
+      if (ready) return ready;
+      const blob = await new Promise<Blob>((res, rej) => {
+        const list = mp3WaitersRef.current[key] ?? [];
+        mp3WaitersRef.current[key] = list;
+        list.push({ res, rej });
+        // Nothing pending: encode on this thread. lamejs misbehaves inside
+        // the split worker (header-only files), so MP3 always encodes here —
+        // MessageChannel-yielded, so the page keeps painting meanwhile.
+        if (!mp3FallbackStartedRef.current[key]) {
+          mp3FallbackStartedRef.current[key] = true;
+          const lane = lanes.find((l) => l.key === key);
+          if (!lane) {
+            mp3FallbackStartedRef.current[key] = false;
+            rej(new Error("missing-lane"));
+            return;
+          }
+          encodeMp3([lane.left, lane.right], SR, 192)
+            .then((b) => receiveMp3(key, b))
+            .catch((e) => {
+              const waiting = mp3WaitersRef.current[key] ?? [];
+              mp3WaitersRef.current[key] = [];
+              mp3FallbackStartedRef.current[key] = false;
+              for (const w of waiting) w.rej(e);
+            });
+        }
+      });
+      return mp3UrlRef.current[key] ?? URL.createObjectURL(blob);
+    },
+    [lanes, receiveMp3],
+  );
+
+  // MP3 encodes run on the page once the result is up (see ensureMp3): the
+  // lane's pending note swaps to a real <a download> as each blob lands.
+  // Lanes that already have their MP3 are skipped.
+  useEffect(() => {
+    if (phase !== "success" || lanes.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      for (const lane of lanes) {
+        if (cancelled) return;
+        if (mp3UrlRef.current[lane.key]) continue;
+        try {
+          await ensureMp3(lane.key);
+        } catch {
+          /* leave the pending note; the next split retries */
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, lanes, ensureMp3]);
 
   const waveSeek = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -887,13 +1017,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           </a>
                         )
                       )}
-                      <button
-                        type="button"
-                        className="quiet-link"
-                        onClick={() => void downloadMp3(lane.key)}
-                      >
-                        {mp3Busy === lane.key ? t.encodingMp3 : t.mp3Label}
-                      </button>
+                      {mp3Urls[lane.key] ? (
+                        <a
+                          className="quiet-link"
+                          href={mp3Urls[lane.key]}
+                          download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
+                        >
+                          {t.mp3Label}
+                        </a>
+                      ) : (
+                        <span className="dl-pending">{t.encodingMp3}</span>
+                      )}
                     </span>
                   </li>
                 );

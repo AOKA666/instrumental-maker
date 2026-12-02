@@ -50,8 +50,16 @@ export async function encodeMp3(
     if (encoded.length > 0) parts.push(new Uint8Array(encoded.buffer.slice(0, encoded.length)));
     if ((i / chunk) % 8 === 0) {
       onProgress?.(i / left.length);
-      // yield so the page stays responsive
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      // yield so the page stays responsive; MessageChannel is not throttled
+      // the way timers are in hidden or loaded pages
+      await new Promise<void>((resolve) => {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => {
+          ch.port1.close();
+          resolve();
+        };
+        ch.port2.postMessage(0);
+      });
     }
   }
   const tail = encoder.flush();

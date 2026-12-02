@@ -25,8 +25,8 @@ _(none yet)_
 - 2026-11-30 · 隐私事实的表述规则：免费 on-device 分离"音频文件从不发送到任何地方"；只有付费 cloud 分流才把文件发到站点服务器。每页只写这一个值，不许写裸的 "nothing is uploaded" 这种与付费分流冲突的平句。 — why: 事实表（tool-specs.json privacyNote）是唯一来源；QA 以 site-fact-conflict 挡过 / 与 /pricing/ 因两种说法并存。 (from run_3f5a4fe4-b69-infra-qa)
 
 ## Open issues
-- 2026-12-02 · QA keeps finding: real-use-download:on-device-split:mp3: the result is described as MP3 but no MP3 download was offered, in Chromium — why: it blocked 5 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 5×] (from run_3703968f-cf6-infra-qa)
-- 2026-12-02 · QA keeps finding: real-use-example:on-device-split:try-the-split-on-a-sample-song: 用示例跑不出结果，展示不了工具的价值: running the tool with the example "Try the split on a sample song" gave no result (nothing came back 213 s after the  — why: it blocked 5 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 5×] (from run_3703968f-cf6-infra-qa)
+- 2026-12-02 · QA keeps finding: real-use-download:on-device-split:mp3: the result is described as MP3 but no MP3 download was offered, in Chromium — why: it blocked 6 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 6×] (from run_5ad44922-713)
+- 2026-12-02 · QA keeps finding: real-use-example:on-device-split:try-the-split-on-a-sample-song: 用示例跑不出结果，展示不了工具的价值: running the tool with the example "Try the split on a sample song" gave no result (nothing came back 213 s after the  — why: it blocked 6 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 6×] (from run_5ad44922-713)
 - 2026-11-30 · Instrumental Maker 设计阶段首屏未画成：render_draft 8 次均被 site_browser_busy:no_free_browser 拒绝（站主 Cloudflare 浏览器配额饱和，跨两个回合持续） — why: 草稿已通过 self_check_draft（四态齐备、播放键含 Pause 切换），问题在平台渲染通道而非草稿；施工/QA 首屏对照 first_screen_brief、composition_ast 与 Components 控件表实现并自行核验 (from run_d1ba0bd9-f0d-design)
 
 ## Lessons
