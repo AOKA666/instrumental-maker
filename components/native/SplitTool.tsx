@@ -450,7 +450,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             /* not seekable yet */
           }
         }
-        if (!el.muted) void el.play().catch(() => {});
+        if (!el.muted) void el.play().catch((error: unknown) => {
+          setPlaying(false);
+          audioRefs.current.forEach((audio) => audio?.pause());
+          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+        });
       });
       setPlaying(true);
       setPos(p);
