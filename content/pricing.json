@@ -1,0 +1,205 @@
+{
+  "lastCheckedAt": "2026-12-01",
+  "title": "Instrumental Maker pricing — free and paid plans",
+  "description": "Instrumental Maker pricing: free on-device separation, and paid plans that add fast cloud processing with longer files and batch work. Cancel anytime.",
+  "h1": "Instrumental Maker pricing",
+  "heroText": "The free tool covers most practice and karaoke jobs. These plans are for people who need more: longer files, faster results, or many songs at once. Pick a plan, change or cancel it whenever you like.",
+  "ctas": [
+    {
+      "label": "Start free instead",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See what the paid plans will include",
+      "href": "/pricing/#plans",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Every plan keeps the same core split. Paid plans add cloud processing that runs in seconds.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. On-device separation into vocals and instrumental or four stems. Playback and WAV/MP3 downloads, no signup. Files up to 10 minutes."
+        },
+        {
+          "title": "Fast",
+          "body": "$4.50 for your first month, then $9/mo. 60 cloud splits a month, results in seconds, files up to 20 minutes, four-stem splits, priority processing. For weekly practising and covers."
+        },
+        {
+          "title": "Fast yearly",
+          "body": "$7.50/mo equivalent, save 17%, billed $90 once a year. The same Fast plan for people who prefer one payment instead of twelve."
+        },
+        {
+          "title": "Studio",
+          "body": "$19/mo. Everything in Fast plus: 120 cloud splits a month, files up to 60 minutes, batches of up to 10 files, six-stem splits with guitar and piano, lossless WAV export. For producers working through a sample library."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "$15/mo equivalent, save 21%, billed $180 once a year — a full season of work paid in one go."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "",
+      "table": {
+        "caption": "Differences between the free tool and the paid plans",
+        "columns": [
+          "Free",
+          "Fast",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Cloud splits a month",
+              "None — runs on your device",
+              "60",
+              "120"
+            ],
+            "status": "working",
+            "recordKey": "cmp-cloud",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          },
+          {
+            "cells": [
+              "Max file length",
+              "10 minutes",
+              "20 minutes",
+              "60 minutes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-length",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          },
+          {
+            "cells": [
+              "Stems per split",
+              "2 or 4",
+              "4",
+              "6 — includes guitar and piano"
+            ],
+            "status": "working",
+            "recordKey": "cmp-stems",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          },
+          {
+            "cells": [
+              "Batch processing",
+              "—",
+              "—",
+              "Up to 10 files"
+            ],
+            "status": "working",
+            "recordKey": "cmp-batch",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          },
+          {
+            "cells": [
+              "Export quality",
+              "WAV and MP3 downloads",
+              "WAV and MP3 downloads",
+              "Lossless WAV export"
+            ],
+            "status": "working",
+            "recordKey": "cmp-wav",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          },
+          {
+            "cells": [
+              "Priority processing",
+              "—",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-priority",
+            "observedAt": "2026-11-30T07:26:22.917Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Anything about a specific charge is easiest to answer with your purchase date included."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I cancel whenever I want?",
+      "answer": "Yes. Cancel from your account page and the plan simply stops at the end of the period you have already paid for. Nothing renews after that."
+    },
+    {
+      "question": "What is your refund policy?",
+      "answer": "Refunds and cancellations follow the terms set out on the [refund policy page](/refund-policy/). If a purchase went wrong in a way that page does not cover, write to us through the [contact form](/contact/) and we will look at it."
+    },
+    {
+      "question": "What happens to my files and account if I cancel?",
+      "answer": "Your plan ends and the cloud processing closes, but the free on-device tool keeps working exactly as before, with no signup. Anything you already downloaded is yours to keep."
+    },
+    {
+      "question": "Do I get the first-month price again if I come back?",
+      "answer": "No. The introductory first-month price is for new customers on their first purchase only. If you cancel and subscribe again later, the regular price applies."
+    },
+    {
+      "question": "How do payments run?",
+      "answer": "Checkout is handled by Stripe with card payment. You sign in as part of buying a plan; there is no account to create just to use the free tool."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Instrumental Maker",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Fast",
+            "price": "9",
+            "priceCurrency": "USD",
+            "description": "60 cloud splits a month, files up to 20 minutes"
+          },
+          {
+            "@type": "Offer",
+            "name": "Fast yearly",
+            "price": "90",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "19",
+            "priceCurrency": "USD",
+            "description": "120 cloud splits a month, files up to 60 minutes, batch of 10"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio yearly",
+            "price": "180",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "Organization",
+        "name": "Instrumental Maker"
+      }
+    ]
+  }
+}

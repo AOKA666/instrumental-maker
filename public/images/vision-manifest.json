@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-30T09:45:55.799Z",
+  "assets": {
+    "/images/account-speakers.jpg": {
+      "path": "/images/account-speakers.jpg",
+      "width": 865,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Black studio monitor speakers on a wooden desk beside a computer monitor, audio interface, headphones, and keyboard, against acoustic foam wall panels in dim light.",
+      "subjectTags": [
+        "speakers",
+        "studio",
+        "audio equipment",
+        "desk",
+        "monitors",
+        "music production"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "a730d461d0d1bacfbc89a442899cb253"
+    },
+    "/images/contact-desk.jpg": {
+      "path": "/images/contact-desk.jpg",
+      "width": 868,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A person's hands typing on a laptop keyboard at a white desk, with a mug nearby and a blurred indoor background with other people.",
+      "subjectTags": [
+        "laptop",
+        "typing",
+        "desk",
+        "hands",
+        "workspace",
+        "person"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "atmospheric-background",
+        "hero-subject"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "348f871dae3265659cb5cfe6aae3bb79"
+    },
+    "/images/hero-practice-room.jpg": {
+      "path": "/images/hero-practice-room.jpg",
+      "width": 1880,
+      "height": 1058,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A bearded man wearing headphones sits cross-legged on a white bed playing an electric guitar, with a bright window and greenery behind him and a tablet nearby.",
+      "subjectTags": [
+        "guitar",
+        "headphones",
+        "home",
+        "musician",
+        "practising",
+        "daylight"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "d9ed216ef443f22becf8aae78c4c36eb"
+    },
+    "/images/limits-mixer.jpg": {
+      "path": "/images/limits-mixer.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Close-up of mixing desk faders and numbered channel strips, shot with shallow depth of field so most controls appear blurred against a dark background.",
+      "subjectTags": [
+        "mixing-desk",
+        "faders",
+        "audio",
+        "studio",
+        "close-up",
+        "shallow-focus"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "some",
+      "qualityScore": 62,
+      "suitableRoles": [
+        "section-media",
+        "atmospheric-background",
+        "decorative-texture"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "c07b0268c9d3aaffdd411c03380bd9c5"
+    },
+    "/images/pricing-headphones.jpg": {
+      "path": "/images/pricing-headphones.jpg",
+      "width": 736,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Orange and black over-ear headphones on a black stand on a wooden desk, surrounded by studio gear including a keyboard, audio mixer, and patch bay cables.",
+      "subjectTags": [
+        "headphones",
+        "studio",
+        "audio equipment",
+        "desk",
+        "music production"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "be51be0e82c74fceeeeee09c1b1199eb"
+    },
+    "/images/privacy-laptop.jpg": {
+      "path": "/images/privacy-laptop.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Black over-ear headphones hang on the screen of an open laptop showing red artwork, beside a white vase of small flowers and a pen on a light desk.",
+      "subjectTags": [
+        "laptop",
+        "headphones",
+        "desk",
+        "flowers",
+        "home",
+        "still-life"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "section-media",
+        "atmospheric-background",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "b67afe141d479794132a3c469bf531ae"
+    },
+    "/images/uses-drummer.jpg": {
+      "path": "/images/uses-drummer.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A drummer wearing headphones sits behind a drum kit in a dark rehearsal room holding sticks, with an amplifier, guitar, and microphones around him.",
+      "subjectTags": [
+        "drums",
+        "drummer",
+        "headphones",
+        "rehearsal-room",
+        "amplifier",
+        "studio"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T09:45:55.799Z",
+      "sourceEtag": "95e4c22c7a2ad8b884754b9e18127062"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-11-30T09:45:55.799Z"
+  }
+}

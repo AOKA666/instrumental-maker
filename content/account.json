@@ -1,0 +1,35 @@
+{
+  "title": "Your Account — Instrumental Maker",
+  "description": "Sign in to see your plan, your remaining cloud generations this month, and your billing settings.",
+  "h1": "Your Account",
+  "heroText": "This page is for signed-in customers. It shows your current plan, how many of this month's cloud generations you have left, and your billing settings. The free tool needs no account: it runs in your browser without one.",
+  "ctas": [
+    {
+      "label": "Open the free tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Compare plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-see",
+      "title": "What you see here",
+      "body": "After signing in with the email you bought your plan with, this page shows your subscription state, the cloud generations remaining in the current month, and links to change billing details or cancel. Signing in is for customers only — if you have not bought a plan, there is nothing to sign in to."
+    },
+    {
+      "id": "billing-changes",
+      "title": "Changing or cancelling",
+      "body": "Plan changes take effect from the next billing period. Cancellation follows the refund policy: it stops future renewals and keeps your allowance until the period you paid for ends."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Your Account — Instrumental Maker"
+  }
+}
