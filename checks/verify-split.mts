@@ -12,8 +12,17 @@
  *  - the vocal content lands in the vocals lane and the backing in the
  *    instrumental (checked by correlation against the known sources);
  *  - the whole job is fast: the engine is pure DSP, so the sample run
- *    should finish in seconds, not minutes.
+ *    should finish in seconds, not minutes;
+ *  - on the credited real sample (public/audio/sample/original.mp3, the
+ *    file the tool itself offers) the vocals lane is NOT the mix again —
+ *    the owner's complaint "the generated result is still the original
+ *    sound" — and the real run stays inside the acceptance window.
+ *
+ * Prints one SHIPSITE_ACCEPTANCE line; package.json's postbuild runs this
+ * gate, so a build whose engine fails it fails the build.
  */
+import { readFileSync } from "node:fs";
+import decode from "audio-decode";
 import { separate } from "../lib/split/engine";
 
 const SR = 44100;
@@ -182,6 +191,83 @@ for (const stems of ["2", "4"]) {
     check("fast enough for the sample window", dt < 30, `${dt.toFixed(2)} s wall time`);
   }
 }
+
+// ---- real sample: the split must truly separate real music (P25) ---------
+// The synthetic fixture proves routing against known sources; the credited
+// ccMixter sample proves the owner's complaint ("the generated result is
+// still the original sound") stays fixed on real music. Before the
+// REPET-SIM background, the vocals lane held 92% of the mix's RMS at
+// corr(vocals, mix) 0.976 — the result was the original sound again.
+const metrics: Record<string, number> = {
+  vocals_to_mix_corr: 1,
+  vocals_rms_ratio: 1,
+  instrumental_rms_ratio: 0,
+  real_sample_s: 0,
+};
+try {
+  const raw = readFileSync(new URL("../public/audio/sample/original.mp3", import.meta.url));
+  const ab = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+  const dec = (await decode(ab)) as unknown as {
+    sampleRate: number;
+    channelData: Float32Array[];
+  };
+  let L = dec.channelData[0];
+  let R = dec.channelData[1];
+  if (dec.sampleRate !== SR) {
+    const nR = Math.max(1, Math.ceil((L.length * SR) / dec.sampleRate));
+    const L2 = new Float32Array(nR);
+    const R2 = new Float32Array(nR);
+    const step = dec.sampleRate / SR;
+    for (let i = 0; i < nR; i++) {
+      const i0 = Math.min(L.length - 1, (i * step) | 0);
+      L2[i] = L[i0];
+      R2[i] = R[i0];
+    }
+    L = L2;
+    R = R2;
+  }
+  const t0r = Date.now();
+  const outR = await separate(L, R, { stems: "2" });
+  const dtR = (Date.now() - t0r) / 1000;
+  const instR = outR.channels[0];
+  const vocR = outR.channels[2];
+  const mixRms = rms(L);
+  const vocRatio = rms(vocR) / mixRms;
+  const instRatio = rms(instR) / mixRms;
+  const corrVocMix = corr(vocR, L);
+  const corrInstMix = corr(instR, L);
+  check(
+    "real sample: the vocals lane is not the mix again (P25)",
+    corrVocMix <= 0.85,
+    `corr(vocals, mix) ${corrVocMix.toFixed(3)} — was 0.976 before the REPET-SIM background`,
+  );
+  check(
+    "real sample: vocals lane holds vocal energy, not the whole mix",
+    vocRatio <= 0.62,
+    `vocals ${vocRatio.toFixed(3)}x of mix RMS — was 0.921 before`,
+  );
+  check(
+    "real sample: instrumental keeps the accompaniment",
+    instRatio >= 0.5,
+    `instrumental ${instRatio.toFixed(3)}x of mix RMS`,
+  );
+  check(
+    "real sample: fast enough",
+    dtR < 15,
+    `${dtR.toFixed(2)} s wall time for ${(L.length / SR).toFixed(0)} s of audio`,
+  );
+  metrics.vocals_to_mix_corr = Math.round(corrVocMix * 1000) / 1000;
+  metrics.vocals_rms_ratio = Math.round(vocRatio * 1000) / 1000;
+  metrics.instrumental_rms_ratio = Math.round(instRatio * 1000) / 1000;
+  metrics.real_sample_s = Math.round(dtR * 100) / 100;
+} catch (err) {
+  metrics.vocals_to_mix_corr = 1;
+  check("real sample: gate ran", false, String(err));
+}
+
+console.log(
+  `SHIPSITE_ACCEPTANCE ${JSON.stringify({ measured: true, pass: failures === 0, values: metrics })}`,
+);
 
 console.log(failures === 0 ? "\nverify-split: ALL PASS" : `\nverify-split: ${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

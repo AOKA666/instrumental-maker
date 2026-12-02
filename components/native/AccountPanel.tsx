@@ -141,9 +141,14 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
         <p className="ent-line">{format(s.cloudLeft, { left: remaining, total })}</p>
       ) : null}
       {plan?.resets_at ? <p>{format(s.resetsOn, { date: plan.resets_at })}</p> : null}
-      <a className="btn btn-secondary" href="/api/pay/portal">
-        {s.manageBilling}
-      </a>
+      {/* Free-first launch: no /api/pay entry point. The billing link only
+          exists once a paid tier is actually held — with sign-in off nobody
+          reaches the signed-in state, so no visitor sees this link now. */}
+      {plan?.tier && plan.tier !== "free" ? (
+        <a className="btn btn-secondary" href="/api/pay/portal">
+          {s.manageBilling}
+        </a>
+      ) : null}
       <button type="button" className="quiet-link" onClick={signOut}>
         {strings.signOut}
       </button>

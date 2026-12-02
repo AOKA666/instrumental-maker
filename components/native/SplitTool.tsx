@@ -468,6 +468,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       return;
     }
     if (!file) {
+      setNote(t.primaryNotReady);
       fileInputRef.current?.click();
       return;
     }
@@ -737,7 +738,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   /* ---------- render ---------- */
 
   const primaryLabel =
-    phase === "idle" ? t.primaryNotReady : phase === "working" ? t.primaryStop : phase === "success" ? t.reset : t.primaryReady;
+    phase === "idle" ? t.primaryReady : phase === "working" ? t.primaryStop : phase === "success" ? t.reset : t.primaryReady;
   const primaryCls = phase === "success" ? "btn btn-secondary" : "btn btn-primary";
 
   const chipLabel = (st: MyStage) =>
@@ -964,6 +965,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           aria-hidden="true"
                         />
                       </button>
+                      <div className="lane-side">
                       <label className="vol">
                         <span className="visually-hidden">{format(t.laneVolume, { stem })}</span>
                         <input
@@ -996,6 +998,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                       >
                         {t.solo}
                       </button>
+                      </div>
                     </div>
                     <span className="lane-downloads">
                       {urls[lane.key] && isInstPromo ? (

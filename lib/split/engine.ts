@@ -13,10 +13,15 @@
  *    spectrogram is the analysis signal.
  *  - Repeating background (REPET, Liutkus et al., IEEE/ACM TASLP 2014): a
  *    beat spectrum over log-spaced bands finds the repeating period; the
- *    background B is the per-bin median across the repeats of each period
- *    phase. Without a clear repetition the background falls back to a
- *    coarse phase-median grid (period clamped to frames/3), a long-term
- *    steady-state estimate.
+ *    phase-median background is the per-bin median across the repeats of
+ *    each period phase. Music that never loops cleanly gets REPET-SIM
+ *    (same paper): per frame, the K most band-similar frames within ±12 s
+ *    estimate the background per bin by their median. The engine keeps
+ *    whichever background explains more of the mix's magnitude — on real
+ *    music the phase median alone collapses (92% of the credited sample's
+ *    RMS landed in the vocals lane: the "result is still the original
+ *    sound" the owner reported), while REPET-SIM keeps tracking the
+ *    accompaniment under the lead. Measured by checks/verify-split.mts.
  *  - Foreground F = max(0, mid − B): what does not repeat — lead vocals,
  *    foreground hooks — band-weighted to the vocal range.
  *  - Four-stem mode splits the accompaniment with a percussive/harmonic
@@ -198,6 +203,7 @@ const yieldToUi = (): Promise<void> => {
 const CHUNK = 256; // frames per yielded chunk
 const EPSM = 1e-12; // Wiener floor: keeps masks finite in near-silence
 const NBAND = 40; // beat-spectrum bands
+const SIMB = 128; // finer log bands for the REPET-SIM similarity search
 const PERC_HALF = 15; // HPSS median-across-frequency half-window (31 bins ≈ 334 Hz)
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
@@ -244,11 +250,11 @@ function medianOf(buf: Float32Array, n: number): number {
 }
 
 /** Sorted sliding window across frequency: percussive (HPSS) estimate of one frame row. */
-function percussiveRow(row: number, out: Float32Array, wbuf: Float32Array): void {
+function percussiveRow(src: Float32Array, row: number, out: Float32Array, wbuf: Float32Array): void {
   const wsize = 2 * PERC_HALF + 1;
   const at = (k: number) => {
     const idx = k < 0 ? 0 : k >= NFB ? NFB - 1 : k;
-    return B[row + idx];
+    return src[row + idx];
   };
   for (let j = 0; j < wsize; j++) wbuf[j] = at(j - PERC_HALF);
   wbuf.sort();
@@ -332,6 +338,9 @@ export async function separate(
 
   // ---- pass 2a: repeating period from a band-grouped beat spectrum -------
   const FPS = SR / HOP;
+  // log-spaced band energies per frame for the beat spectrum; the
+  // similarity search builds its own finer projection in pass 2c
+  const bandMag = new Float32Array(frames * NBAND);
   let period: number;
   {
     const edges = new Int32Array(NFB);
@@ -339,7 +348,6 @@ export async function separate(
       const b = Math.min(NBAND - 1, Math.floor((NBAND * Math.log(k / 2)) / Math.log(750)));
       edges[k] = b;
     }
-    const bandMag = new Float32Array(frames * NBAND);
     const bandCnt = new Float32Array(NBAND);
     for (let f = 0; f < frames; f++) {
       const row = f * NFB;
@@ -380,7 +388,7 @@ export async function separate(
       fft(bre, bim, true);
       for (let l = 0; l < beat.length; l++) beat[l] += bre[l];
     }
-    let lagMin = Math.round(0.8 * FPS);
+    let lagMin = Math.round(1.5 * FPS);
     let lagMax = Math.min(Math.round(8 * FPS), Math.floor(frames / 3));
     if (lagMax < lagMin + 4) {
       lagMin = Math.max(2, Math.floor(frames / 6));
@@ -390,19 +398,27 @@ export async function separate(
       period = Math.max(1, Math.floor(frames / 3));
     } else {
       let best = lagMin;
-      let bestV = Infinity;
+      let bestV = -Infinity;
       let sum = 0;
       for (let l = lagMin; l <= lagMax; l++) {
-        const v = beat[l];
-        if (v < bestV) {
+        // normalize by the overlap: the raw autocorrelation decays with the
+        // lag, so an unnormalized search would always favour short lags
+        const v = beat[l] / Math.max(1, frames - l);
+        if (v > bestV) {
           bestV = v;
           best = l;
         }
         sum += v;
       }
       const meanV = sum / (lagMax - lagMin + 1);
-      // a real repetition shows as a clear valley in the beat spectrum
-      period = bestV < 0.82 * meanV ? best : Math.max(lagMin, Math.round(4 * FPS));
+      // a real repetition shows as a clear PEAK in the beat spectrum (the
+      // band series self-correlate at the period). The old valley search
+      // picked anti-phase lags on real music; the phase-median background
+      // then collapsed, and on the credited sample 92% of the mix's RMS
+      // landed in the vocals lane — the "result is still the original
+      // sound" the owner reported (P25). Measured on the sample by
+      // checks/verify-split.mts.
+      period = bestV > 1.12 * meanV ? best : Math.max(lagMin, Math.round(4 * FPS));
       if (period > Math.floor(frames / 3)) period = Math.max(1, Math.floor(frames / 3));
     }
   }
@@ -425,6 +441,111 @@ export async function separate(
         for (let f = r; f < frames; f += period) B[f * NFB + bin] = med;
       }
     }
+  }
+  // ---- pass 2c: similarity background (REPET-SIM, Liutkus et al. 2014) ---
+  // The phase median collapses on music that never loops cleanly: measured
+  // on the credited sample, ~92% of the mix's RMS stayed in the vocals lane
+  // (the owner's "the result is still the original sound"). REPET-SIM: per
+  // frame, the K most band-similar frames in a ±12 s window estimate the
+  // background per bin by their median — the accompaniment repeats under
+  // the lead vocal, the lead does not.
+  {
+    const Bsim = new Float32Array(frames * NFB);
+    const K = 4; // neighbours per frame
+    const halfWin = Math.min(Math.round(12 * FPS), frames >> 1); // ±12 s: where the accompaniment repeats locally
+    const guard = Math.min(Math.round(1.5 * FPS), frames >> 2); // adjacent frames share the lead's own note
+    // finer log-band projection for the similarity search: at the beat
+    // spectrum's 40 bands the nearest frames blur (measured: the vocals
+    // lane held ~60% of the mix instead of ~55%), at 128 they track the
+    // accompaniment under the lead closely
+    const simMag = new Float32Array(frames * SIMB);
+    {
+      const sEdges = new Int32Array(NFB);
+      const sCnt = new Float32Array(SIMB);
+      for (let k = 2; k < NFB && k < 1500; k++) {
+        sEdges[k] = Math.min(SIMB - 1, Math.floor((SIMB * Math.log(k / 2)) / Math.log(750)));
+      }
+      for (let f = 0; f < frames; f++) {
+        const mrow = f * NFB;
+        const brow = f * SIMB;
+        for (let k = 2; k < NFB && k < 1500; k++) {
+          simMag[brow + sEdges[k]] += M[mrow + k];
+          sCnt[sEdges[k]] += 1;
+        }
+      }
+      for (let b = 0; b < SIMB; b++) {
+        const c = sCnt[b];
+        if (c === 0) continue;
+        for (let f = 0; f < frames; f++) simMag[f * SIMB + b] /= c;
+      }
+    }
+    const candSim = new Float32Array(2 * halfWin + 1);
+    const candIdx = new Int32Array(2 * halfWin + 1);
+    const med = new Float32Array(K);
+    for (let t = 0; t < frames; t++) {
+      if ((t & 63) === 0) {
+        if (stopped()) throw new StopError();
+        report(0.4 + 0.12 * (t / frames));
+        await yieldToUi();
+      }
+      const bt = t * SIMB;
+      let nT = 0;
+      for (let b = 0; b < SIMB; b++) nT += simMag[bt + b] * simMag[bt + b];
+      if (nT <= 1e-20) continue; // silence here: the row keeps the phase median
+      const lo = Math.max(0, t - halfWin);
+      const hi = Math.min(frames - 1, t + halfWin);
+      let kN = 0;
+      for (let t2 = lo; t2 <= hi; t2++) {
+        const d = t2 - t;
+        if (d <= guard && d >= -guard) continue;
+        const bb = t2 * SIMB;
+        let dot = 0;
+        let n2 = 0;
+        for (let b = 0; b < SIMB; b++) {
+          const v = simMag[bb + b];
+          dot += v * simMag[bt + b];
+          n2 += v * v;
+        }
+        const s = dot / Math.sqrt(nT * n2 + 1e-30);
+        // keep the K most similar frames (a small ascending list)
+        if (kN < K) {
+          let j = kN++;
+          candSim[j] = s;
+          candIdx[j] = t2;
+          while (j > 0 && candSim[j - 1] > candSim[j]) {
+            const ts = candSim[j]; candSim[j] = candSim[j - 1]; candSim[j - 1] = ts;
+            const ti = candIdx[j]; candIdx[j] = candIdx[j - 1]; candIdx[j - 1] = ti;
+            j--;
+          }
+        } else if (s > candSim[0]) {
+          candSim[0] = s;
+          candIdx[0] = t2;
+          let j = 0;
+          while (j < K - 1 && candSim[j + 1] < candSim[j]) {
+            const ts = candSim[j]; candSim[j] = candSim[j + 1]; candSim[j + 1] = ts;
+            const ti = candIdx[j]; candIdx[j] = candIdx[j + 1]; candIdx[j + 1] = ti;
+            j++;
+          }
+        }
+      }
+      if (kN === 0) continue;
+      const row = t * NFB;
+      for (let k = 0; k < NFB; k++) {
+        for (let j = 0; j < kN; j++) med[j] = M[candIdx[j] * NFB + k];
+        Bsim[row + k] = medianOf(med, kN);
+      }
+    }
+    // whichever background explains more of the mix is the better repeating
+    // model (F = max(0, mid − B) is what remains on top of it) — but with a
+    // margin: on a near-perfect loop the phase median is already exact and
+    // SIM explains only noise more there, so the proven one stays
+    let sumPhase = 0;
+    let sumSim = 0;
+    for (let i = 0; i < B.length; i++) {
+      sumPhase += B[i];
+      sumSim += Bsim[i];
+    }
+    if (sumSim > 1.4 * sumPhase) B = Bsim;
   }
   // foreground: what the background cannot explain
   for (let i = 0; i < M.length; i++) {
@@ -461,15 +582,18 @@ export async function separate(
     stftChunk(left, right, f0, nF, re, im);
     for (let i = 0; i < nF; i++) {
       const row = (f0 + i) * NFB;
-      if (nOut === 4) percussiveRow(row, percScratch, percWin);
+      if (nOut === 4) percussiveRow(B, row, percScratch, percWin);
       const li = i * NFB;
       for (let k = 0; k < NFB; k++) {
-        const fv = F[row + k] * wVoc[k];
         const bv = B[row + k];
-        const eV = fv * fv;
+        const fh = F[row + k];
+        const vw = fh * wVoc[k];
+        const eV = vw * vw;
         if (nOut === 2) {
-          const denom = eV + bv * bv + EPSM;
-          maskRows[0][li + k] = 1 - (eV + 0.5 * EPSM) / denom; // instrumental
+          const bk = bv + fh - vw;
+          const eI = bk * bk;
+          const denom = eV + eI + EPSM;
+          maskRows[0][li + k] = (eI + 0.5 * EPSM) / denom; // instrumental
           maskRows[1][li + k] = (eV + 0.5 * EPSM) / denom; // vocals
         } else {
           const pv = percScratch[k];
@@ -502,7 +626,7 @@ export async function separate(
     const p = (f0 + nF) / frames;
     const elapsedC = (Date.now() - tC) / 1000;
     const eta = p > 0.15 ? elapsedC * (1 - p) / p : undefined;
-    report(0.4 + 0.6 * p, eta);
+    report(0.52 + 0.48 * p, eta);
     await yieldToUi();
   }
 
