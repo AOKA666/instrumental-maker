@@ -139,6 +139,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [pos, setPos] = useState(0);
   const [mutes, setMutes] = useState<Partial<Record<LaneKey, boolean>>>({});
   const [solos, setSolos] = useState<Partial<Record<LaneKey, boolean>>>({});
+  // The lane a "Play X alone" button is auditioning right now. Kept as its
+  // own state instead of derived from solos: a derived flag is what let a
+  // lane button's icon and pressed state stick while its lane played.
+  const [audition, setAudition] = useState<LaneKey | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
   const [vols, setVols] = useState<Partial<Record<LaneKey, number>>>({});
   const [dragOver, setDragOver] = useState(false);
   const [stalled, setStalled] = useState(false);
@@ -206,6 +211,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setNote("");
       setLongWarnMin(null);
       setPlaying(false);
+      setAudition(null);
       setPos(0);
       // cheap metadata probe: warn about long files before any work starts
       const probeUrl = URL.createObjectURL(f);
@@ -384,6 +390,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setFrac(1);
       setMutes({});
       setSolos({});
+      setAudition(null);
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
@@ -451,6 +458,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setLongWarnMin(null);
     setPos(0);
     setPlaying(false);
+    setAudition(null);
     setStage("reading");
     setFrac(0);
     setSegInfo(null);
@@ -476,7 +484,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   }, [phase, file, runSplit, resetAll]);
 
   // The one-press example: load the shipped sample song, fill the tool with
-  // it (song + 2-stem mode) and run the real split to a result.
+  // it (song + the stems mode the visitor picked) and run the real split.
   const runExample = useCallback(async () => {
     if (runningRef.current || exampleBusy) return;
     setNote("");
@@ -488,21 +496,35 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       // the shipped sample is the credited ccMixter excerpt (~55 s, 192 kbps
       // MP3), not the synthesized demo
       const sampleFile = new File([blob], EXAMPLE_FILE_NAME, { type: "audio/mpeg" });
-      setStems("2");
+      // Honor the visitor's stems choice: "Separate the stems" (4) must run
+      // the sample in 4-stem too — no silent fallback to 2 that also resets
+      // the select behind the visitor's back.
       onPickFile(sampleFile);
-      await runSplit(sampleFile, "2");
+      await runSplit(sampleFile, stems);
     } catch {
       setNote(t.sampleUnavailable);
     } finally {
       setExampleBusy(false);
     }
-  }, [exampleBusy, onPickFile, runSplit, t.sampleUnavailable]);
+  }, [exampleBusy, onPickFile, runSplit, stems, t.sampleUnavailable]);
+
+  // The result renders below the fold — the form fills the first screen on
+  // desktop and phone alike — and without this the finished split looks like
+  // nothing happened. Bring the result to where the visitor already is.
+  useEffect(() => {
+    if (phase !== "success") return;
+    const id = window.requestAnimationFrame(() => {
+      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [phase]);
 
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
   const pauseAll = useCallback(() => {
     audioRefs.current.forEach((el) => el?.pause());
     setPlaying(false);
+    setAudition(null);
   }, []);
 
   const startAt = useCallback(
@@ -520,10 +542,18 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             /* not seekable yet */
           }
         }
-        if (!el.muted) void el.play().catch((error: unknown) => {
+        // Play every element, including the muted ones: a lane that starts
+        // muted and is un-muted or soloed mid-playback must sound at once,
+        // not stay paused and silent until the next Play press.
+        void el.play().catch((error: unknown) => {
           setPlaying(false);
           audioRefs.current.forEach((audio) => audio?.pause());
-          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+          // An autoplay-policy rejection (the auto-preview can outlive the
+          // click that started a long split) stays quiet: the Play button is
+          // right there; no scary error for a policy, only for real failures.
+          if (!(error instanceof DOMException && error.name === "NotAllowedError")) {
+            setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+          }
         });
       });
       setPlaying(true);
@@ -553,24 +583,26 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       pauseAll();
       return;
     }
+    // Transport play means the whole result again, not a lane audition left
+    // over from before the pause; a lane's Solo button keeps its own state.
+    setAudition(null);
     startAt(pos >= duration - 0.05 ? 0 : pos);
   }, [playing, pos, duration, pauseAll, startAt]);
 
-  const isLaneAudition = useCallback(
-    (key: LaneKey) => !!solos[key] && laneKeys.every((k) => (k === key ? true : !solos[k])),
-    [solos, laneKeys],
-  );
-
   const toggleLanePlay = useCallback(
     (key: LaneKey) => {
-      if (playing && isLaneAudition(key)) {
+      if (playing && audition === key) {
         pauseAll();
         return;
       }
+      // Audition this lane alone: solo it (so Mute/Solo stay truthful) and,
+      // while playback is already running, only re-apply which lanes are
+      // muted — no restart, the song keeps its position.
       setSolos(Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<Record<LaneKey, boolean>>);
+      setAudition(key);
       if (!playing) startAt(pos >= duration - 0.05 ? 0 : pos);
     },
-    [playing, isLaneAudition, pauseAll, laneKeys, startAt, pos, duration],
+    [playing, audition, pauseAll, laneKeys, startAt, pos, duration],
   );
 
   // position ticker + end-of-song
@@ -621,10 +653,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   const laneLabel = useCallback((key: LaneKey) => t.lanes[key] ?? key, [t]);
 
-  const lanePlaying = useCallback(
-    (key: LaneKey) => playing && isLaneAudition(key),
-    [playing, isLaneAudition],
-  );
+  const lanePlaying = useCallback((key: LaneKey) => playing && audition === key, [playing, audition]);
 
   const toggleMute = useCallback((key: LaneKey) => {
     setMutes((m) => ({ ...m, [key]: !m[key] }));
@@ -861,7 +890,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output ref={outputRef}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">

@@ -642,6 +642,45 @@ export async function separate(
       acc[i] = e > 0 ? acc[i] / e : 0;
     }
   }
+  // ---- self-check: a split that hands back the original mix is a failure --
+  // Waveform/energy comparison of every lane against the source mix. If the
+  // separation degenerated (a mask that keeps everything), the lanes come out
+  // near-identical to the source — that is thrown, never returned dressed up
+  // as stems. With Wiener-complement masks the lanes sum back to the mix
+  // exactly, so at most one lane can legitimately approach the mix; two or
+  // more near-identical lanes is the returned-original signature.
+  {
+    const step = Math.max(1, Math.floor(total / 262144));
+    const nStems = accs.length / 2;
+    const dot = new Float64Array(nStems);
+    const energy = new Float64Array(nStems);
+    let mixEnergy = 0;
+    let count = 0;
+    for (let i = 0; i < total; i += step) {
+      const m = (left[i] + right[i]) / 2;
+      mixEnergy += m * m;
+      for (let s = 0; s < nStems; s++) {
+        const c = (accs[s * 2][i] + accs[s * 2 + 1][i]) / 2;
+        dot[s] += c * m;
+        energy[s] += c * c;
+      }
+      count++;
+    }
+    if (mixEnergy > 0 && count > 0) {
+      const mixRms = Math.sqrt(mixEnergy / count);
+      let nearMixLanes = 0;
+      for (let s = 0; s < nStems; s++) {
+        const corr = energy[s] > 0 ? Math.abs(dot[s]) / Math.sqrt(energy[s] * mixEnergy) : 0;
+        const laneRms = Math.sqrt(energy[s] / count);
+        if (corr > 0.995 && laneRms > 0.9 * mixRms) nearMixLanes++;
+      }
+      if (nearMixLanes >= 2) {
+        throw new Error(
+          "separation-selfcheck: lanes are near-identical to the source mix — refusing to return the original as stems",
+        );
+      }
+    }
+  }
   opts.onProgress?.({ stage: "finishing", frac: 1 });
   return {
     sampleRate: SR,
