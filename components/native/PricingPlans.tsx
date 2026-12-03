@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { type UiStrings } from "@/lib/ui-strings";
+import { track } from "@/lib/track";
 
 export type PlanData = {
   nameFree: string;
@@ -23,30 +24,24 @@ export type PlanData = {
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
   const [sellReady, setSellReady] = useState(true);
-  const [paidTier, setPaidTier] = useState<string | null>(null);
   const p = strings.pages.pricing;
 
   // Buying needs sign-in: while GET /api/auth/config says sign-in is not
   // connected, the paid plans show as coming soon with no buy control
-  // (owner-accounts.md). The billing-portal control appears once the
-  // visitor's own plan data has loaded and a paid plan is running.
+  // (owner-accounts.md). The pricing page showing its prices is the price_view
+  // moment of the funnel (owner-accounts.md, Analytics).
   useEffect(() => {
+    track("price_view", { where: "pricing" });
     let alive = true;
     fetch("/api/auth/config")
       .then((res) => (res.ok ? res.json() : null))
       .then((body: { sign_in_ready?: boolean } | null) => {
         if (alive && body && body.sign_in_ready === false) setSellReady(false);
       })
-      .catch(() => {});
-    fetch("/api/pay/plan")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body: { paid?: boolean; plan?: string } | null) => {
-        if (alive && body && body.paid) setPaidTier(typeof body.plan === "string" ? body.plan : "");
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
+      .catch(() => {})
+      .finally(() => {
+        alive = false;
+      });
   }, []);
   return (
     <>
@@ -108,25 +103,26 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           </div>
           <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
           {sellReady ? (
-            annual ? (
-              <a
-                className="btn btn-primary plan-cta"
-                data-shipsite-checkout
-                data-product="fast-annual"
-                href="/api/pay/checkout?plan=fast-annual&offer=fast-annual&variant=annual&moment=page"
-              >
-                {p.chooseFastY}
-              </a>
-            ) : (
+            <>
               <a
                 className="btn btn-primary plan-cta"
                 data-shipsite-checkout
                 data-product="fast"
                 href="/api/pay/checkout?plan=fast&offer=fast&variant=monthly&moment=page"
+                hidden={annual}
               >
                 {p.chooseFast}
               </a>
-            )
+              <a
+                className="btn btn-primary plan-cta"
+                data-shipsite-checkout
+                data-product="fast-annual"
+                href="/api/pay/checkout?plan=fast-annual&offer=fast-annual&variant=annual&moment=page"
+                hidden={!annual}
+              >
+                {p.chooseFastY}
+              </a>
+            </>
           ) : (
             <span className="plan-cta soon">{p.comingSoon}</span>
           )}
@@ -158,36 +154,38 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
           {sellReady ? (
-            annual ? (
-              <a
-                className="btn btn-primary plan-cta"
-                data-shipsite-checkout
-                data-product="studio-annual"
-                href="/api/pay/checkout?plan=studio-annual&offer=studio-annual&variant=annual&moment=page"
-              >
-                {p.chooseStudioY}
-              </a>
-            ) : (
+            <>
               <a
                 className="btn btn-primary plan-cta"
                 data-shipsite-checkout
                 data-product="studio"
                 href="/api/pay/checkout?plan=studio&offer=studio&variant=monthly&moment=page"
+                hidden={annual}
               >
                 {p.chooseStudio}
               </a>
-            )
+              <a
+                className="btn btn-primary plan-cta"
+                data-shipsite-checkout
+                data-product="studio-annual"
+                href="/api/pay/checkout?plan=studio-annual&offer=studio-annual&variant=annual&moment=page"
+                hidden={!annual}
+              >
+                {p.chooseStudioY}
+              </a>
+            </>
           ) : (
             <span className="plan-cta soon">{p.comingSoon}</span>
           )}
         </article>
       </div>
 
-      {paidTier !== null ? (
-        <a className="quiet-link billing-portal-link" data-shipsite-billing-portal href="/api/pay/portal">
-          {p.managePlan}
-        </a>
-      ) : null}
+      {/* Every selling page keeps a way to manage or cancel the running
+          subscription; signed-out visitors go through sign-in first (the
+          Worker redirects them there and back). */}
+      <a className="quiet-link billing-portal-link" data-shipsite-billing-portal href="/api/pay/portal">
+        {p.managePlan}
+      </a>
     </>
   );
 }
