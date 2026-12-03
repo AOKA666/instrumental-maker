@@ -66,14 +66,16 @@ export function track(name: string, props: EventProps = {}): void {
   forwardToPlatforms(name, props);
   const body = JSON.stringify({ name, path, props });
   try {
-    if (typeof navigator.sendBeacon === "function") {
+    const queued = typeof navigator.sendBeacon === "function" &&
       navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
-    } else {
+    if (!queued) {
       void fetch("/api/_site/events", {
         method: "POST",
         body,
         keepalive: true,
         headers: { "content-type": "application/json" },
+      }).then((response) => response.body?.cancel()).catch(() => {
+        // Analytics must never interrupt a split or a download.
       });
     }
   } catch {

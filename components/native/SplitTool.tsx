@@ -158,6 +158,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   // these refs is what used to kill the start path seconds in, before any
   // model load.
   const runningRef = useRef(false);
+  const attemptRef = useRef("");
   // one-shot auto-preview guard, reset at every split start and at reset
   const autoPlayedRef = useRef(false);
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
@@ -285,7 +286,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     }, 5000);
     setPhase("working");
     setStage("reading");
-    track("task_start", { stems: mode });
+    const retry = Boolean(attemptRef.current);
+    const attemptId = crypto.randomUUID();
+    attemptRef.current = attemptId;
+    track("task_start", { stems: mode, attempt_id: attemptId, ...(retry ? { retry: true } : {}) });
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
@@ -393,7 +397,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setAudition(null);
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
-      track("task_complete", { stems: mode });
+      track("task_complete", { stems: mode, attempt_id: attemptId });
       setPlaying(false);
       setPhase("success");
     } catch (err) {
@@ -665,20 +669,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setVols((old) => ({ ...old, [key]: v }));
   }, []);
 
-  const saveBlob = useCallback(
-    (blob: Blob, name: string) => {
-      track("export", { format: name.endsWith(".mp3") ? "mp3" : "wav" });
-      const url = URL.createObjectURL(blob);
-      trackUrl(url);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    },
-    [trackUrl],
-  );
+  const trackDownload = (format: "wav" | "mp3") => {
+    track("export", { format, attempt_id: attemptRef.current });
+  };
 
   const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
   const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
@@ -937,6 +930,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   className="btn btn-primary"
                   href={instUrl}
                   download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                  onClick={() => trackDownload("wav")}
                 >
                   {t.downloadInstrumental}
                 </a>
@@ -1035,6 +1029,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="btn btn-primary btn-dl"
                           href={urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                          onClick={() => trackDownload("wav")}
                         >
                           {t.downloadInstrumental}
                         </a>
@@ -1044,6 +1039,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                             className="quiet-link"
                             href={urls[lane.key]}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
+                            onClick={() => trackDownload("wav")}
                           >
                             {t.wavLabel}
                           </a>
@@ -1054,6 +1050,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="quiet-link"
                           href={mp3Urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
+                          onClick={() => trackDownload("mp3")}
                         >
                           {t.mp3Label}
                         </a>
