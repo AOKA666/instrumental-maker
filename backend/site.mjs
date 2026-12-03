@@ -68,6 +68,15 @@ export async function handleEvents(request, env, ctx) {
     if (!EVENT_NAME.test(name)) {
       return json({ error: "invalid_name", detail: "Event names are snake_case, 2-40 characters." }, 400);
     }
+    // The funnel's money events come only from the Worker's own payment code
+    // (owner-accounts.md): a payment the page reported is no payment, so these
+    // four names are refused here and nothing is stored.
+    if (name === "purchase" || name === "refund" || name === "checkout_started" || name === "checkout_completed") {
+      return json(
+        { error: "reserved_name", detail: "purchase, refund, checkout_started and checkout_completed come from the site's Worker only." },
+        400,
+      );
+    }
     const path = typeof item.path === "string" ? item.path.slice(0, 512) : "/";
     let props = item.props;
     if (props === undefined || props === null) props = {};

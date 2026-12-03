@@ -111,7 +111,9 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
     return (
       <div className="account-panel" data-account-state="signed-out">
         <p>{s.signedOutBody}</p>
-        <p>{s.notConnected}</p>
+        <a className="btn btn-primary" data-shipsite-google-login href="/api/auth/google/start?return=%2Faccount%2F">
+          {s.signInGoogle}
+        </a>
         <a className="quiet-link" href="/pricing/">{s.seePlans}</a>
       </div>
     );
@@ -123,7 +125,9 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
     return (
       <div className="account-panel" data-account-state="unavailable">
         <p>{s.signedOutBody}</p>
-        <p>{s.notConnected}</p>
+        <a className="btn btn-primary" data-shipsite-google-login href="/api/auth/google/start?return=%2Faccount%2F">
+          {s.signInGoogle}
+        </a>
         <a className="quiet-link" href="/pricing/">{s.seePlans}</a>
       </div>
     );
@@ -141,7 +145,7 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
         <p className="ent-line">{format(s.cloudLeft, { left: remaining, total })}</p>
       ) : null}
       {plan?.resets_at ? <p>{format(s.resetsOn, { date: plan.resets_at })}</p> : null}
-      <a className="btn btn-secondary" href="/api/pay/portal">
+      <a className="btn btn-secondary" data-shipsite-billing-portal href="/api/pay/portal">
         {s.manageBilling}
       </a>
       <button type="button" className="quiet-link" onClick={signOut}>

@@ -136,6 +136,7 @@ export const uiStrings = {
       chooseFastY: "Get Fast yearly",
       chooseStudio: "Get Studio",
       chooseStudioY: "Get Studio yearly",
+      managePlan: "Manage or cancel your plan",
     },
     contact: {
       emailLabel: "Your email",

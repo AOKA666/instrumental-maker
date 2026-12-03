@@ -41,6 +41,19 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+# Payments: the pricing contract sells on Waffo. The store, tier-product and
+# coupon ids are config, not secrets; test products here, live products in
+# production. The provider keys are Worker secrets (PAYMENT_TEST_* here,
+# PAYMENT_* live keys on production).
+PAYMENT_PROVIDER = "waffo"
+# Ids scripts/waffo-setup.mjs created in test mode for this store (preview:
+# PAYMENT_TEST_* keys). Production gets its own live ids with its live keys.
+WAFFO_STORE_ID = "STO_2HjOrPQNhlm0uuwJvBn5ws"
+WAFFO_PRODUCT_FAST = "PROD_1GEtt2oniDEpll4Yo5JtO4"
+WAFFO_PRODUCT_FAST_ANNUAL = "PROD_4P1sCUfsqJcUA9jHXcggx2"
+WAFFO_PRODUCT_STUDIO = "PROD_4hvDPVL25zYEXwgXBnUrw8"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_0xgxInMvemNe14xui3rKgI"
+WAFFO_COUPON_FAST_INTRO = "CPN_37Yq2c492Sn9jJcKCENeQu"
 
 # The site's data: sessions, contact inbox, analytics events, cloud-split jobs
 # and metered usage. Preview has its own database and bucket so QA's rows and
@@ -71,8 +84,9 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://instrumentalmaker.online"
 SHIPSITE_ENVIRONMENT = "production"
+PAYMENT_PROVIDER = "waffo"
 
 [[env.production.d1_databases]]
 binding = "DB"

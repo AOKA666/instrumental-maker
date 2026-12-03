@@ -7,12 +7,18 @@
 // flow answers 503 auth_not_connected (free-first launch: nothing on the pages
 // calls it).
 
-import { json, sha256Hex, randomHex, sessionId, sessionFor, sessionToken, SESSION_COOKIE, tierFor, withTimeout } from "./util.mjs";
+import { json, sha256Hex, randomHex, sessionId, sessionFor, sessionToken, SESSION_COOKIE, tierFor, withTimeout, isBrowserNavigation, safeReturn, b64urlEncode, b64urlDecode } from "./util.mjs";
 
 const SESSION_DAYS = 30;
 
 function googleConfigured(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+
+// GET /api/auth/config — the one flag pages and QA read to decide whether the
+// Google sign-in control is live. Exactly this body, nothing else.
+export async function handleAuthConfig(request, env) {
+  return json({ sign_in_ready: googleConfigured(env) });
 }
 
 async function hmacHex(secret, payload) {
@@ -43,11 +49,20 @@ export async function handleAuthMe(request, env) {
 }
 
 export async function handleAuthStart(request, env) {
-  if (!googleConfigured(env)) {
-    return json({ error: "auth_not_connected", detail: "Google sign-in isn't connected on this copy yet." }, 503);
-  }
   const url = new URL(request.url);
-  const payload = `${Date.now() + 600_000}.${randomHex(8)}`;
+  if (!googleConfigured(env)) {
+    // A browser opening this link gets a page of the site that explains
+    // itself; a script gets the machine answer with the exact contract body.
+    if (isBrowserNavigation(request)) {
+      return Response.redirect(`${url.origin}/account/?error=sign_in_unavailable`, 302);
+    }
+    return json({ error: "google_auth_not_configured" }, 409);
+  }
+  // Where to return to rides inside the signed state (a site-own path only):
+  // a signed-out buy comes back here straight on to checkout, nothing
+  // pressed twice.
+  const returnTo = safeReturn(url.searchParams.get("return")) ?? "/account/";
+  const payload = `${Date.now() + 600_000}.${randomHex(8)}.${b64urlEncode(returnTo)}`;
   const state = `${payload}.${await hmacHex(env.GOOGLE_CLIENT_SECRET, payload)}`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -72,7 +87,13 @@ export async function handleAuthCallback(request, env) {
   const dot = state.lastIndexOf(".");
   const payload = dot > 0 ? state.slice(0, dot) : "";
   const signature = dot > 0 ? state.slice(dot + 1) : "";
-  const [expRaw, nonce = ""] = payload.split(".");
+  // payload = exp.nonce.returnB64; states issued before the return rode
+  // along have two segments and still land on /account/.
+  const segments = payload.split(".");
+  const expRaw = segments[0] ?? "";
+  const nonce = segments[1] ?? "";
+  const returnTo =
+    segments.length > 2 ? (safeReturn(b64urlDecode(segments.slice(2).join("."))) ?? "/account/") : "/account/";
   const exp = Number(expRaw);
   const expected = await hmacHex(env.GOOGLE_CLIENT_SECRET, payload);
   if (!exp || exp < Date.now() || !nonce || signature !== expected) {
@@ -136,7 +157,7 @@ export async function handleAuthCallback(request, env) {
   } catch {
     return json({ error: "auth_storage_failed", detail: "The session could not be stored; sign-in did not complete." }, 503);
   }
-  const headers = new Headers({ location: `${url.origin}/account/`, "cache-control": "no-store" });
+  const headers = new Headers({ location: `${url.origin}${returnTo}`, "cache-control": "no-store" });
   headers.append(
     "set-cookie",
     `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86_400}`,

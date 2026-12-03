@@ -79,12 +79,56 @@ export function eventId() {
   return `evt_${randomHex(8)}`; // evt_ + 16 lowercase hex chars
 }
 
+/**
+ * Ids for the payment funnel rows the Worker itself writes (purchase, refund,
+ * checkout_started, checkout_completed): "evs_" + 16 lowercase hex chars
+ * (owner-accounts.md). ShipSite counts the owner's revenue only from evs_
+ * rows; browser events keep the evt_ prefix above.
+ */
+export function paymentEventId() {
+  return `evs_${randomHex(8)}`;
+}
+
 export function messageId() {
   return `msg_${randomHex(12)}`;
 }
 
 export function jobId() {
   return `job_${randomHex(12)}`;
+}
+
+/** A browser opening a link or page (navigation) vs a script calling an API. */
+export function isBrowserNavigation(request) {
+  if ((request.headers.get("sec-fetch-mode") ?? "") === "navigate") return true;
+  return (request.headers.get("accept") ?? "").includes("text/html");
+}
+
+export function b64urlEncode(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function b64urlDecode(value) {
+  const pad = value.length % 4 === 0 ? "" : "=".repeat(4 - (value.length % 4));
+  const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/") + pad);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/** Only a site-own absolute path may come back as a return address. */
+export function safeReturn(value) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    value.length > 512
+  ) {
+    return null;
+  }
+  return value;
 }
 
 /** What each tier is allowed (mirrors the pricing contract's entitlements). */
@@ -96,12 +140,21 @@ export const TIERS = {
 
 export async function tierFor(env, userSub) {
   if (!env.DB || !userSub) return "free";
-  const row = await env.DB.prepare("SELECT tier, status FROM shipsite_subscriptions WHERE user_sub = ?")
+  const row = await env.DB.prepare("SELECT tier, status, current_period_end FROM shipsite_subscriptions WHERE user_sub = ?")
     .bind(userSub)
     .first();
-  if (!row) return "free";
-  const active = row.status === "active" || row.status === "trialing";
-  return active && TIERS[row.tier] ? row.tier : "free";
+  if (!row || !TIERS[row.tier]) return "free";
+  if (row.status === "active" || row.status === "trialing") return row.tier;
+  // A canceled or past-due plan still runs to the end of the paid period
+  // (the contract: cancel keeps the plan until the period ends, then free).
+  if (
+    (row.status === "canceled" || row.status === "past_due" || row.status === "canceling") &&
+    row.current_period_end &&
+    row.current_period_end > nowIso()
+  ) {
+    return row.tier;
+  }
+  return "free";
 }
 
 export async function readJson(request, maxBytes = 100_000) {

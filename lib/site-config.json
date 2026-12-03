@@ -924,9 +924,9 @@
       "Split a song uploaded to the page on the visitor's own device into instrumental and vocal stems, or into four stems (vocals, drums, bass, other), with per-stem preview playback and free WAV/MP3 download — the file never leaves the browser."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1280,14 +1280,6 @@
   ],
   "footerNote": "Instrumental Maker is an independent site, not affiliated with BandLab, Moises, LALAL.AI or Suno. The free split runs in your own browser; results of songs you separate remain subject to the rights you hold in them.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",
