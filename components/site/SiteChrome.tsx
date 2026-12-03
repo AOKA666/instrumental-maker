@@ -31,7 +31,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
   return (
     <header className="site-header">
-      <div className="bar">
+      <div className="bar container">
         <a className="brand" href="/">
           {config.brandLogo ? (
             <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
@@ -78,7 +78,7 @@ function UpdatedStamp({ iso }: { iso: string }) {
 export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUpdated?: string }) {
   return (
     <footer className="site-footer">
-      <div className="cols">
+      <div className="cols container">
         {(config.footerGroups ?? []).map((group) => (
           <div className="footer-group" key={group.title}>
             <h3>{group.title}</h3>

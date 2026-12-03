@@ -412,6 +412,21 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 }
 .tool-actions { margin-top: var(--space-related); }
 
+/* the one-press example sits under the primary action with its own air —
+   the two actions must never read as one stuck block. */
+.example-row { margin-top: 14px; }
+
+/* the result lands where the visitor is looking: the auto-scroll on success
+   clears the sticky header. */
+[data-tool-output] { scroll-margin-top: 84px; }
+
+/* the page's closing hands the visitor back to the tool: one line, one action */
+.closing .btn { margin-top: 18px; }
+
+/* the native file button can't take :hover, so the box itself answers the
+   pointer — hovering anywhere in the upload area visibly lifts its border. */
+.upload:hover { border-color: var(--text); }
+
 /* working state */
 .progress {
   height: 8px;

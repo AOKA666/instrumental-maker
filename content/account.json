@@ -19,7 +19,7 @@
     {
       "id": "what-you-see",
       "title": "What you see here",
-      "body": "After signing in with the email you bought your plan with, this page shows your subscription state, the cloud generations remaining in the current month, and links to change billing details or cancel. Signing in is for customers only — if you have not bought a plan, there is nothing to sign in to."
+      "body": "After signing in, everything listed above goes live in one panel, ready to use. Signing in is for customers only — if you have not bought a plan, there is nothing to sign in to."
     },
     {
       "id": "billing-changes",

@@ -93,6 +93,12 @@
       "id": "faq",
       "title": "Questions people ask",
       "body": "If your question is not here, the contact page is the fastest way to ask it."
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Your song is the real test",
+      "body": "Everything above is the same loop the tool runs: one song in, stems out, nothing uploaded. Judge it on one of your own songs.",
+      "cta": { "label": "Choose an audio file first", "href": "#tool" }
     }
   ],
   "faq": [

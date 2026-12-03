@@ -8,7 +8,7 @@ import home from "@/content/home.json";
 
 type Step = { title: string; body: string };
 type Item = { title: string; body: string };
-type Section = { id: string; title: string; body?: string; steps?: Step[]; items?: Item[] };
+type Section = { id: string; title: string; body?: string; steps?: Step[]; items?: Item[]; cta?: { label: string; href: string } };
 type Faq = { question: string; answer: string };
 type HomeContent = {
   h1: string;
@@ -100,6 +100,17 @@ export default function HomePage() {
                     </details>
                   ))}
                 </div>
+              </section>
+            );
+          }
+          if (sec.id === "back-to-tool") {
+            // The page's closing: hand a visitor who read this far back to the
+            // tool with the tool's own verb (done-criteria, home).
+            return (
+              <section id={sec.id} className="home-sec container plain closing" key={sec.id}>
+                <h2>{sec.title}</h2>
+                {sec.body ? <p className="sec-lede">{rich(sec.body)}</p> : null}
+                <a className="btn btn-primary" href={sec.cta?.href ?? "#tool"}>{sec.cta?.label ?? "Choose an audio file first"}</a>
               </section>
             );
           }

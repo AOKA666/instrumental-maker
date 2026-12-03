@@ -157,6 +157,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const autoPlayedRef = useRef(false);
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
+  // The result region: the moment a split lands, the page hands this region
+  // back into view so the visitor uses the result where they already look (P4).
+  const outputRef = useRef<HTMLDivElement | null>(null);
   const urlPoolRef = useRef<string[]>([]);
 
   const laneKeys = useMemo(() => (stems === "2" ? TWO_MODE : FOUR_MODE), [stems]);
@@ -606,6 +609,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     if (phase !== "success" || lanes.length === 0 || autoPlayedRef.current) return;
     autoPlayedRef.current = true;
     startAt(0);
+    // The result appears where the visitor is looking: on the first screen the
+    // region's top sits under the fold, so the visitor would have to scroll to
+    // reach the transport. Hand it into view the moment the split lands
+    // (scroll-margin-top on the region clears the sticky header).
+    const el = outputRef.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6 || r.bottom > window.innerHeight - 12) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }, [phase, lanes, startAt]);
 
   // draw waveforms once lanes exist
@@ -860,7 +874,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output ref={outputRef}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">
