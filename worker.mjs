@@ -95,6 +95,41 @@ export function httpsRedirectStatus(method) {
   return method === "GET" || method === "HEAD" ? 301 : 308;
 }
 
+// - A production Worker keeps its workers.dev address after the site's own
+//   domain connects. Bookmarks and search results that still carry the
+//   workers.dev URL must land on the canonical host, so in production the
+//   Worker answers a request on its workers.dev host with a permanent
+//   redirect to the same path and query on NEXT_PUBLIC_SITE_URL whenever
+//   that is another host (the site's domain). A site with no domain yet has
+//   NEXT_PUBLIC_SITE_URL set to its own workers.dev address, the hosts match
+//   and nothing redirects — and a redirect only ever lands on the site's own
+//   domain, never back onto a platform host (workers.dev, shipsite-preview.dev),
+//   so a stale var cannot bounce production visitors to the preview. The
+//   preview (SHIPSITE_ENVIRONMENT=preview) never
+//   redirects — its workers.dev address is its own public address. Method
+//   follows the http->https rule (301 for GET/HEAD, 308 otherwise), so a
+//   webhook POST keeps its method and body. Local hosts never match the
+//   workers.dev check, so wrangler dev stays direct.
+export function workersDevRedirectFor(requestUrl, env) {
+  if (env?.SHIPSITE_ENVIRONMENT !== "production") return null;
+  const siteUrl = String(env?.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  if (!siteUrl) return null;
+  let url, site;
+  try {
+    url = new URL(requestUrl);
+    site = new URL(siteUrl);
+  } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  const onWorkersDev = host === "workers.dev" || host.endsWith(".workers.dev");
+  const target = site.host.toLowerCase();
+  const targetIsPlatformHost =
+    target === "workers.dev" || target.endsWith(".workers.dev") || target.endsWith(".shipsite-preview.dev");
+  if (!onWorkersDev || targetIsPlatformHost || target === url.host.toLowerCase()) return null;
+  url.protocol = site.protocol;
+  url.host = site.host;
+  return url.toString();
+}
+
 // - The asset layer's trailing-slash redirect (/pricing -> /pricing/) is a
 //   307, which says "temporary"; the slash URL is the canonical one for
 //   good, so the redirect says so (308 keeps the method like 307 does).
@@ -125,6 +160,16 @@ export default {
       const redirectHeaders = { Location: secureUrl, "Cache-Control": "public, max-age=3600" };
       if (env.SHIPSITE_ENVIRONMENT === "preview") redirectHeaders["X-Robots-Tag"] = "noindex, nofollow";
       return new Response(null, { status: httpsRedirectStatus(request.method), headers: redirectHeaders });
+    }
+
+    // A production request still on the workers.dev host moves to the site's
+    // own domain (same path and query) before anything else answers it.
+    const canonicalUrl = workersDevRedirectFor(request.url, env);
+    if (canonicalUrl) {
+      return new Response(null, {
+        status: httpsRedirectStatus(request.method),
+        headers: { Location: canonicalUrl, "Cache-Control": "public, max-age=3600" },
+      });
     }
 
     // The site's /api routes (backend contract): contact, events, sign-in,

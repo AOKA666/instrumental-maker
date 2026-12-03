@@ -71,7 +71,9 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
+# The domain serves: it is the site's public address, and the Worker
+# redirects its workers.dev host to it in production.
+NEXT_PUBLIC_SITE_URL = "https://instrumentalmaker.online"
 SHIPSITE_ENVIRONMENT = "production"
 
 [[env.production.d1_databases]]
