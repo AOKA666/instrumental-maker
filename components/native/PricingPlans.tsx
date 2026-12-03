@@ -76,12 +76,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.fastAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <p className="plan-cta plan-soon">{data.comingSoon}</p>
         </article>
 
         <article className="plan-card">
@@ -103,12 +98,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <p className="plan-cta plan-soon">{data.comingSoon}</p>
         </article>
       </div>
     </>

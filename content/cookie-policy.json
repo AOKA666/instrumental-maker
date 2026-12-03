@@ -1,6 +1,6 @@
 {
   "title": "Cookie Policy — Instrumental Maker",
-  "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
+  "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies. The paid plan is coming soon.",
   "h1": "Cookies",
   "heroText": "Instrumental Maker sets only the cookies it needs to run: keeping the site working during your visit and carrying your checkout session when you buy a plan. There are no advertising or tracking cookies, because the free tool shows no ads.",
   "ctas": [
@@ -36,15 +36,14 @@
           {
             "cells": [
               "checkout",
-              "Carries your Stripe checkout session during a purchase",
+              "Carries your checkout session while a purchase is in progress",
               "Hours"
             ],
             "status": "working",
             "recordKey": "cookie-checkout",
             "observedAt": "2026-11-30"
           }
-        ],
-        "lastCheckedAt": "2026-11-30"
+        ]
       }
     },
     {

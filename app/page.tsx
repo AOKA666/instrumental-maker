@@ -9,15 +9,13 @@ const homeRoute = findRoute("/") ?? siteConfig.routes[0];
 // characters and still carries the retired flat "nothing is uploaded" claim;
 // this names where the free split runs instead, matching the fact sheet,
 // until the copy lane's config patch supersedes it.
-const HOME_DESCRIPTION =
-  "Remove vocals from a song and download the instrumental free, right in your browser. No signup. The free split runs on your own device.";
-
 export async function generateMetadata(): Promise<Metadata> {
   const content = await loadPageContent(homeRoute.contentKey, homeRoute);
   return {
-    // The same chain PageRenderer uses for pageTitle/pageDescription.
+    // The same chain PageRenderer uses for pageTitle/pageDescription: the
+    // description comes from the approved copy in content/home.json.
     title: content.title || homeRoute.title || content.h1,
-    description: HOME_DESCRIPTION,
+    description: content.description || homeRoute.description || undefined,
     robots: isPreviewDeployment()
       ? { index: false, follow: false }
       : { index: homeRoute.index, follow: true },

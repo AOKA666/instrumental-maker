@@ -874,6 +874,7 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .plan-save { font-size: 13px; font-weight: 600; color: var(--ok, #8fce9d); }
 .plan-body { font-size: 15px; line-height: 1.55; color: var(--text-muted, #a9bab1); margin: 0; }
 .plan-cta { margin-top: 4px; }
+.plan-soon { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--text-faint, #7e9188); }
 .plan-alt { margin-top: 4px; }
 
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: 15px; }
@@ -930,6 +931,13 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .account-panel p { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0; font-size: 15px; }
 .account-panel .ent-line { font-size: 15px; color: var(--text, #eef2ec); }
 .ctas-row { display: flex; gap: 12px; flex-wrap: wrap; }
+/* The form card and account panel read as panels, but their inner text must
+   sit on the page's shared left edge (block-left-edge): at reading widths they
+   bleed over their own side padding so the text lines up with the sibling
+   blocks. Narrow screens keep the inset card (a bleed there would overflow). */
+@media (min-width: 600px) {
+  .contact-form, .account-panel { margin-inline: -24px; }
+}
 
 .legal { padding-top: 44px; }
 .legal h1 {

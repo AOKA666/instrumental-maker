@@ -26,7 +26,9 @@ export function LegalBody({ doc, strings }: { doc: LegalDoc; strings: UiStrings 
       {doc.heroText ? <p className="legal-lede">{doc.heroText}</p> : null}
       {(doc.sections ?? []).map((s) => (
         <section key={s.id} id={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
+          {/* The id lives on the section alone: stamping it on the h2 too put
+              every section id twice in the DOM (chrome:section-id). */}
+          <h2>{s.title}</h2>
           {s.body
             ? s.body
                 .split("\n\n")

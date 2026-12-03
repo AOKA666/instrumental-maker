@@ -92,6 +92,9 @@ export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUp
           </div>
         ))}
         {config.footerNote ? <p className="footer-note">{config.footerNote}</p> : null}
+        <p className="footer-note">
+          Made with <a href="https://shipsite.ai">ShipSite.ai</a>
+        </p>
         {lastUpdated ? (
           <p className="footer-updated">
             <UpdatedStamp iso={lastUpdated} />

@@ -261,6 +261,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     // error with a retry — the bar must never hang without an outcome.
     let lastTick = Date.now();
     const runStart = Date.now();
+    // in-memory id for this run's task_* events (owner-accounts.md, Events)
+    const attemptId = Math.random().toString(16).slice(2, 10);
     const touch = () => {
       lastTick = Date.now();
     };
@@ -279,12 +281,29 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     }, 5000);
     setPhase("working");
     setStage("reading");
-    track("task_start", { stems: mode });
+    // P4 / progress-feedback: the output area starts below the fold — bring it
+    // where the visitor is looking the moment the job starts, so the running
+    // stage chips and bar are on screen without a scroll hunt.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      outputRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    });
+    track("task_start", { stems: mode, attempt_id: attemptId });
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
+    let durS = 0;
+    let jobFmt = "audio";
+    let jobKbps = 0;
     try {
       const decoded = await decodeAudio(source);
+      durS = Math.round(decoded.duration * 10) / 10;
+      const srcFile: File | null = typeof File !== "undefined" && source instanceof File ? source : null;
+      jobFmt =
+        srcFile && srcFile.name.includes(".")
+          ? (srcFile.name.split(".").pop() ?? "audio").toLowerCase().slice(0, 8)
+          : "audio";
+      jobKbps = durS > 0 && srcFile !== null && srcFile.size > 0 ? Math.round((srcFile.size * 8) / 1000 / durS) : 0;
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
@@ -386,10 +405,43 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setSolos({});
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
-      track("task_complete", { stems: mode });
+      track("task_complete", { stems: mode, attempt_id: attemptId });
+      pendingJobRef.current = {
+        outcome: "ok",
+        ms: Date.now() - runStart,
+        lane: "device",
+        dur_s: durS,
+        fmt: jobFmt,
+        kbps: jobKbps,
+      };
       setPlaying(false);
       setPhase("success");
     } catch (err) {
+      // A job that failed — not one the visitor stopped — reports task_error
+      // with a short site code (never the error's text) plus the pending job.
+      const watchdogStop = stalledRef.current || slowRef.current;
+      const userStop = (ac.signal.aborted || err instanceof StopError) && !watchdogStop;
+      if (!userStop) {
+        const failReason = watchdogStop
+          ? "timeout"
+          : err instanceof NotAudioError
+            ? "not_audio"
+            : err instanceof Error && (err.message.startsWith("model-sha") || err.message.startsWith("model-checksum"))
+              ? "model_sha"
+              : err instanceof Error && err.message.startsWith("model")
+                ? "model_failed"
+                : "runtime";
+        track("task_error", { reason: failReason, attempt_id: attemptId });
+        pendingJobRef.current = {
+          outcome: "error",
+          reason: failReason,
+          ms: Date.now() - runStart,
+          lane: "device",
+          dur_s: durS,
+          fmt: jobFmt,
+          kbps: jobKbps,
+        };
+      }
       if (stalledRef.current) {
         setStalled(true);
         setErrorKey("runtime");
@@ -421,6 +473,44 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       abortRef.current = null;
     }
   }, [file, stems, longWarnMin, t.stoppedNote, trackUrl]);
+
+  // Tool-job telemetry (owner-accounts.md, "Events"): after each job ends the
+  // job's facts are held here and tool_job is reported once, at the visitor's
+  // first action afterwards (play | download | adjust | retry | another |
+  // leave — leave from pagehide via sendBeacon).
+  const pendingJobRef = useRef<{
+    outcome: "ok" | "error";
+    reason?: string;
+    ms: number;
+    lane: string;
+    dur_s: number;
+    fmt: string;
+    kbps: number;
+  } | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
+  const flushJob = useCallback((next: string) => {
+    const job = pendingJobRef.current;
+    if (!job) return;
+    pendingJobRef.current = null;
+    const props: Record<string, string | number | boolean> = {
+      next,
+      outcome: job.outcome,
+      ms: job.ms,
+      lane: job.lane,
+      dur_s: job.dur_s,
+      fmt: job.fmt,
+      kbps: job.kbps,
+    };
+    if (job.reason) props.reason = job.reason;
+    track("tool_job", props);
+  }, []);
+
+  // Leaving the page with an unreported job still reports it, once.
+  useEffect(() => {
+    const onHide = () => flushJob("leave");
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [flushJob]);
 
   const resetAll = useCallback(() => {
     abortRef.current?.abort();
@@ -552,6 +642,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       pauseAll();
       return;
     }
+    flushJob("play");
     startAt(pos >= duration - 0.05 ? 0 : pos);
   }, [playing, pos, duration, pauseAll, startAt]);
 
@@ -567,7 +658,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         return;
       }
       setSolos(Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<Record<LaneKey, boolean>>);
-      if (!playing) startAt(pos >= duration - 0.05 ? 0 : pos);
+      if (!playing) {
+        flushJob("play");
+        startAt(pos >= duration - 0.05 ? 0 : pos);
+      }
     },
     [playing, isLaneAudition, pauseAll, laneKeys, startAt, pos, duration],
   );
@@ -626,17 +720,21 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   );
 
   const toggleMute = useCallback((key: LaneKey) => {
+    flushJob("adjust");
     setMutes((m) => ({ ...m, [key]: !m[key] }));
   }, []);
   const toggleSolo = useCallback((key: LaneKey) => {
+    flushJob("adjust");
     setSolos((s) => ({ ...s, [key]: !s[key] }));
   }, []);
   const setVol = useCallback((key: LaneKey, v: number) => {
+    flushJob("adjust");
     setVols((old) => ({ ...old, [key]: v }));
   }, []);
 
   const saveBlob = useCallback(
     (blob: Blob, name: string) => {
+      flushJob("download");
       track("export", { format: name.endsWith(".mp3") ? "mp3" : "wav" });
       const url = URL.createObjectURL(blob);
       trackUrl(url);
@@ -860,7 +958,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output ref={outputRef}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">

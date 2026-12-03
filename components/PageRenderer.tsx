@@ -414,9 +414,12 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
       </head>
       <body data-composition="native-authored">
-        {/* Nothing is stamped around the page: the skip link, the preview
-            notice, sign-in, checkout, analytics and ads are the site's own
-            code (owner 2026-11-20); QA measures each outcome. */}
+        {/* Nothing is stamped around the page: the preview notice, sign-in,
+            checkout, analytics and ads are the site's own code (owner
+            2026-11-20); QA measures each outcome. The skip link IS the site's
+            own code: the first Tab focuses it and jumps to #main, which every
+            native page renders on <main>. */}
+        <a href="#main" className="skip-link">Skip to content</a>
         {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
       </body>
     </html>
