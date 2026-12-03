@@ -777,6 +777,8 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .hero-lede { max-width: 640px; margin-top: 12px; font-size: 17px; line-height: 1.6; color: rgba(232, 241, 236, 0.85); }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 14px; }
 .tool-row { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; margin-top: 24px; }
+/* about: the tool stands alone, no aside column */
+.tool-row.solo { grid-template-columns: minmax(0, 1fr); }
 .tool-aside { display: grid; gap: 14px; padding: 20px; background: var(--surface-alt, rgba(255, 255, 255, 0.05)); border-radius: 14px; font-size: 15px; }
 .aside-title { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 19px; margin: 0; }
 .tool-aside-note { color: var(--text-muted, rgba(232, 241, 236, 0.66)); font-size: 14px; }
@@ -797,6 +799,12 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .points li { display: grid; gap: 6px; line-height: 1.5; }
 .points strong { font-size: 16px; }
 .points span { color: var(--text-muted, rgba(232, 241, 236, 0.66)); font-size: 15px; }
+/* about page: numbered how-it-works steps, same voice as .points */
+ol.about-steps { display: grid; gap: 14px; margin-top: 18px; max-width: 72ch; list-style: none; padding-left: 0; counter-reset: step; }
+ol.about-steps li { position: relative; padding-left: 32px; line-height: 1.5; counter-increment: step; }
+ol.about-steps li::before { content: counter(step) "."; position: absolute; left: 0; font-weight: 700; color: var(--accent, #f2b34c); }
+ol.about-steps strong { font-size: 16px; }
+ol.about-steps span { display: block; color: var(--text-muted, rgba(232, 241, 236, 0.66)); font-size: 15px; }
 .sec-plate { position: relative; min-height: 340px; }
 .sec-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 980px) {
@@ -942,6 +950,9 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .legal section p { color: var(--text-muted, #a9bab1); line-height: 1.6; margin: 0 0 12px; }
 .legal .table-wrap { margin: 14px 0 6px; }
 .legal a, .page-sec a, .faq a { color: var(--secondary, #f2b34c); }
+/* links inside prose are underlined so they don't rely on colour alone
+   (axe link-in-text-block); buttons are not inside p and stay as they are */
+main p a { text-decoration: underline; text-underline-offset: 2px; }
 .next-tool { margin-top: 36px; }
 
 @media (max-width: 980px) {

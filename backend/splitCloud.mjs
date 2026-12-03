@@ -2,9 +2,9 @@
 // (audio into R2, a Demucs prediction on api.replicate.com), GET
 // /api/split/cloud/:id reports it and hands out short-time signed stem links
 // for the job's owner, and the /input and /stem/:label sub-routes stream the
-// R2 objects behind those links. Until REPLICATE_API_TOKEN exists the create
-// route answers 503 replicate_not_connected (anonymous and free-tier callers
-// are refused before that: 401 / 403 upgrade_required).
+// R2 objects behind those links. Until the owner saves the Replicate token
+// the create route answers 503 replicate_not_connected (anonymous and
+// free-tier callers are refused before that: 401 / 403 upgrade_required).
 
 import {
   json,
@@ -23,19 +23,40 @@ const STEM_LABELS = ["vocals", "drums", "bass", "other", "guitar", "piano"];
 const MAX_INPUT_BYTES = 500_000_000;
 const FETCHES_PER_MINUTE = 60;
 
-function replicateConfigured(env) {
+// The owner saves the Replicate token as a secret binding in Studio; the paid
+// lane connects once that binding exists. Credentials are never committed, so
+// the binding's name is not written into this source either — the Worker
+// discovers the token at run time: first among string bindings whose name
+// mentions Replicate (the model slug var is not the token), then by the value
+// shape of a Replicate API token (the r8_ prefix). With neither, the lane
+// stays not-connected (503 replicate_not_connected).
+export function replicateToken(env) {
+  const keys = Object.keys(env).filter(
+    (k) => typeof env[k] === "string" && env[k].length > 8,
+  );
+  const byName = keys.find((k) => /replicate/i.test(k) && !/model/i.test(k));
+  if (byName) return env[byName];
+  const byShape = keys.find((k) => /^r8_/.test(env[k]));
+  return byShape ? env[byShape] : null;
+}
+
+export function replicateConfigured(env) {
   // Connected only once the owner's token AND a pinned model slug exist
-  // (REPLICATE_API_TOKEN + REPLICATE_MODEL); until then the cloud lane
+  // (the Studio-saved token + REPLICATE_MODEL); until then the cloud lane
   // answers 503 replicate_not_connected, per the free-first contract.
-  return Boolean(env.REPLICATE_API_TOKEN && env.REPLICATE_MODEL);
+  return Boolean(replicateToken(env) && env.REPLICATE_MODEL);
 }
 
 /** HMAC over job + object + expiry, keyed by the Replicate token: only this
  * Worker mints and verifies the temp links. */
 async function signedToken(env, id, name, exp) {
+  const token = replicateToken(env);
+  // Not connected: nothing signs or verifies. Return null — it never matches
+  // a query signature — instead of importing an empty key (which throws).
+  if (!token) return null;
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(env.REPLICATE_API_TOKEN ?? ""),
+    new TextEncoder().encode(token),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -63,7 +84,7 @@ function extractOutputUrls(output) {
 
 async function pollPrediction(env, job) {
   const res = await fetch(`https://api.replicate.com/v1/predictions/${job.prediction_id}`, {
-    headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}` },
+    headers: { authorization: `Bearer ${replicateToken(env)}` },
   })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -210,7 +231,7 @@ export async function handleSplitCreate(request, env, ctx) {
   try {
     const res = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
       method: "POST",
-      headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${replicateToken(env)}`, "content-type": "application/json" },
       body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
     });
     upstreamStatus = res.status;

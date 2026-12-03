@@ -1,0 +1,70 @@
+{
+  "title": "About Instrumental Maker — Who We Are & How It Works",
+  "description": "Meet Instrumental Maker: a free, no-signup browser tool that turns any song into an instrumental or stems. See real results and try it on your own track.",
+  "h1": "About Instrumental Maker",
+  "heroText": "Instrumental Maker is a free browser tool that pulls the vocals out of a song — or splits it into stems — with no signup and nothing to install. The tool is right here on this page: drop a song in and you'll be listening to the instrumental in a few minutes, with the file never leaving your device.",
+  "ctas": [
+    {
+      "label": "See the paid plans",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps, and none of them involve an account.",
+      "items": [
+        {
+          "title": "Drop in a song",
+          "body": "Open this page and drop an audio file onto the tool. That's the whole onboarding."
+        },
+        {
+          "title": "The separation runs in your browser",
+          "body": "No account, no upload: the model runs on your own device, so your file never leaves it. You'll see progress while it works — the free tier doesn't promise speed, just a friendly wait with an estimate."
+        },
+        {
+          "title": "Listen and download",
+          "body": "Solo each stem to hear exactly what came out, then download the instrumental. Exports are WAV or MP3."
+        }
+      ]
+    },
+    {
+      "id": "hear-it-yourself",
+      "title": "Hear it, don't take our word for it",
+      "body": "Below the tool you'll find a real before/after from this site: a full commercial mix on one side, and the instrumental our own separator produced from that exact file on the other. Play them back to back — the vocal is gone, the drums and bass are intact, and you can judge the residue around where the voice used to be for yourself. Every claim on this page is checkable the same way: run your own song through and compare."
+    },
+    {
+      "id": "who-it-serves",
+      "title": "Who it's for, and who's behind it",
+      "body": "Instrumental Maker is built for hobbyist and semi-pro musicians: the guitarist learning a part by looping the instrumental, the cover singer who needs a backing track, the karaoke night that starts with someone's MP3, the producer pulling drums or bass out of a track to sample. If you have a song and want its instrumental without signing up for anything, you're the visitor we had in mind. The site is run by a small independent team, and the free tier costs us nothing to run on your device — which is why it costs you nothing either."
+    },
+    {
+      "id": "where-free-stops",
+      "title": "Where the free tier ends",
+      "body": "The free tier does the whole core job — split, listen, download — on your device. What it doesn't give you is speed or headroom: it caps file length, and because the work happens on your machine, long or heavy tracks simply take as long as they take. When you outgrow that, the paid plans add cloud processing that finishes in seconds, longer files, and batch work — every price is listed on the [pricing page](/pricing/) rather than buried here. If something about the free tier blocked you, tell us through the [contact page](/contact/) — it's how we decide what to fix next."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What exactly is Instrumental Maker?",
+      "answer": "A browser tool that separates a song into an instrumental and vocals, or into stems. It runs the separation model on your own device, so there's no app to install and no account to create."
+    },
+    {
+      "question": "Is it really free, with no signup?",
+      "answer": "Yes. You can go from dropping in a file to downloading an instrumental without ever entering an email or payment details. The paid plans exist for people who need cloud speed and bigger files — the free tool is not a trial that cuts you off."
+    },
+    {
+      "question": "What happens to my audio file?",
+      "answer": "On the free tier, nothing leaves your device — the file is processed in your browser and never uploaded anywhere. We couldn't lose your audio even if we wanted to."
+    },
+    {
+      "question": "What formats can I export?",
+      "answer": "Instrumentals and stems download as WAV or MP3 files."
+    },
+    {
+      "question": "How good is the separation, honestly?",
+      "answer": "Very good on typical full mixes, and imperfect at the edges: you may hear faint traces where loud or heavily reverbed vocals sat, and heavily processed or live recordings separate less cleanly than studio tracks. The before/after samples on this page are there precisely so you can judge that before spending time on your own file."
+    }
+  ]
+}

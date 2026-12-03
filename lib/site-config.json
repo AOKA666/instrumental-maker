@@ -245,6 +245,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-30"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "role": "tool_variant",
+      "title": "About Instrumental Maker — Who We Are & How It Works",
+      "description": "Meet Instrumental Maker: a free, no-signup browser tool that turns any song into an instrumental or stems. See real results and try it on your own track.",
+      "index": true,
+      "navLabel": "About",
+      "lastModified": "2026-12-03",
+      "canonical": "/about/"
     }
   ],
   "nav": [
@@ -255,6 +266,10 @@
     {
       "label": "Account",
       "href": "/account/"
+    },
+    {
+      "label": "About",
+      "href": "/about/"
     }
   ],
   "navGroups": [],
@@ -1244,6 +1259,10 @@
         {
           "label": "Your account",
           "href": "/account/"
+        },
+        {
+          "label": "About",
+          "href": "/about/"
         }
       ]
     },
