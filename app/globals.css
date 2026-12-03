@@ -209,6 +209,8 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   align-items: center;
   gap: var(--space-group);
   min-height: 64px;
+  /* inset from the viewport edge on both sides: 20px on phones, 40px on desktop */
+  padding-inline: clamp(20px, 4vw, 40px);
 }
 .brand {
   display: inline-flex;
@@ -235,7 +237,48 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 }
 .nav-links a:hover { color: var(--text); }
 .nav-links a[aria-current="page"] { color: var(--text); }
-.header-cta { display: flex; align-items: center; gap: var(--space-related); }
+.header-cta { display: flex; align-items: center; gap: 18px; }
+
+/* The header's sign-in / sign-out control: quiet, matching the nav links'
+   scale, with a control's hit area. When sign-in is not ready (or its answer
+   has not come back) the same control renders disabled, with no address. */
+.nav-auth {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-auth:hover { border-color: var(--text); }
+.nav-auth:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* A one-line status notice (sign-in not set up, payments switching on,
+   payment received). In the header it spans the strip; on a page it reads
+   as a quiet call-out above the content. */
+.notice {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.site-header .notice {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
 
 @media (max-width: 640px) {
   .site-header .bar { flex-wrap: wrap; padding-block: 10px; row-gap: 4px; }
@@ -255,6 +298,8 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   grid-template-columns: 1.4fr repeat(3, 1fr);
   gap: var(--space-group);
   padding-block: 44px 32px;
+  /* the footer's bottom-left content keeps the same edge inset as the header */
+  padding-inline: clamp(20px, 4vw, 40px);
 }
 .site-footer h3 {
   font-size: var(--type-body);
@@ -269,6 +314,7 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 .smallprint {
   border-top: 1px solid var(--line);
   padding-block: 18px;
+  padding-inline: clamp(20px, 4vw, 40px);
   color: var(--text-faint);
   font-size: var(--type-sm);
   display: flex;

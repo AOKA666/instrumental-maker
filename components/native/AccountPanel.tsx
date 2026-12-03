@@ -11,36 +11,44 @@ function format(template: string, vars: Record<string, string | number>): string
 
 // Every account lookup is bounded: the /account/ navigation budget (45 s)
 // holds even when a dependency (sign-in provider, payment platform, D1) is
-// cold, wedged or unconnected — the panel falls back to its plain
-// nothing-to-sign-in message instead of spinning forever.
+// cold, wedged or unconnected — the panel falls back to a plain message
+// instead of spinning forever.
 const FETCH_TIMEOUT_MS = 8000;
 
 type PlanEntitlement = { cloud_per_month?: number; cloud_splits?: number; max_file_minutes?: number };
 type PlanInfo = {
   tier?: string;
-  id?: string;
   remaining?: number;
   entitlement?: PlanEntitlement;
   resets_at?: string;
 };
 type PayPlanResponse = {
   tier?: string;
-  plan?: PlanInfo;
-  plans?: PlanInfo[];
   entitlement?: PlanEntitlement;
   resets_at?: string;
   limits?: { cloud_runs_remaining?: number };
 };
+type MeUser = { name?: string | null; email?: string };
+
+type Notice = "sign_in_failed" | "payment_success" | "payment_pending" | null;
+
+const TIER_NAMES: Record<string, string> = { free: "Free", fast: "Fast", studio: "Studio" };
 
 /** The account dashboard panel: sign-in state, plan entitlements, billing. */
 export function AccountPanel({ strings }: { strings: UiStrings }) {
   const s = strings.pages.account;
   const [status, setStatus] = useState<"loading" | "signedOut" | "signedIn" | "error">("loading");
+  const [name, setName] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [plan, setPlan] = useState<PlanInfo | null>(null);
+  const [notice, setNotice] = useState<Notice>(null);
 
   useEffect(() => {
     let alive = true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "sign_in_failed") setNotice("sign_in_failed");
+    else if (params.get("payment") === "success") setNotice("payment_success");
+    else if (params.get("payment") === "pending") setNotice("payment_pending");
     (async () => {
       try {
         const me = await fetch("/api/auth/me", { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
@@ -54,20 +62,26 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
           return;
         }
         const meData = (await me.json().catch(() => null)) as
-          | { user?: { email?: string }; email?: string }
+          | ({ authenticated?: boolean; user?: MeUser })
           | null;
-        const user = meData?.user ?? meData;
-        if (alive) setEmail(String(user?.email ?? ""));
+        if (alive && meData?.authenticated === false) {
+          setStatus("signedOut");
+          return;
+        }
+        if (alive) {
+          setName(meData?.user?.name ?? null);
+          setEmail(String(meData?.user?.email ?? ""));
+        }
         try {
           const pp = await fetch("/api/pay/plan", { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
           if (pp.ok) {
             const pd = (await pp.json().catch(() => null)) as PayPlanResponse | null;
             if (pd && alive) {
               // GET /api/pay/plan answers the visitor's own tier at the top
-              // level; "plans" carries every tier's limits, not one plan.
+              // level, with what is left of this month's cloud allowance.
               setPlan({
-                tier: typeof pd.tier === "string" ? pd.tier : pd.plan?.tier,
-                entitlement: pd.entitlement ?? pd.plan?.entitlement,
+                tier: pd.tier,
+                entitlement: pd.entitlement,
                 resets_at: typeof pd.resets_at === "string" ? pd.resets_at : undefined,
                 remaining:
                   typeof pd.limits?.cloud_runs_remaining === "number"
@@ -97,6 +111,7 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
     }
     setPlan(null);
     setEmail("");
+    setName(null);
     setStatus("signedOut");
   }
 
@@ -107,44 +122,51 @@ export function AccountPanel({ strings }: { strings: UiStrings }) {
       </div>
     );
   }
-  if (status === "signedOut") {
+
+  const banners =
+    notice === "sign_in_failed" ? (
+      <p className="notice" role="status">
+        {s.signInFailed}
+      </p>
+    ) : notice === "payment_success" ? (
+      <p className="notice" role="status">
+        {s.paymentSuccess}
+      </p>
+    ) : notice === "payment_pending" ? (
+      <p className="notice" role="status">
+        {s.paymentPending}
+      </p>
+    ) : null;
+
+  if (status === "signedOut" || status === "error") {
     return (
-      <div className="account-panel" data-account-state="signed-out">
+      <div className="account-panel" data-account-state={status === "error" ? "unavailable" : "signed-out"}>
+        {banners}
         <p>{s.signedOutBody}</p>
-        <p>{s.notConnected}</p>
-        <a className="quiet-link" href="/pricing/">{s.seePlans}</a>
-      </div>
-    );
-  }
-  if (status === "error") {
-    // A timed-out or failed lookup still ends in plain text — never the
-    // loading spinner: the signed-out message doubles as the fallback, so the
-    // page always tells the visitor there is nothing to sign in to.
-    return (
-      <div className="account-panel" data-account-state="unavailable">
-        <p>{s.signedOutBody}</p>
-        <p>{s.notConnected}</p>
-        <a className="quiet-link" href="/pricing/">{s.seePlans}</a>
+        <a className="quiet-link" href="/pricing/">
+          {s.seePlans}
+        </a>
       </div>
     );
   }
 
-  const ent = plan?.entitlement ?? {};
-  const total = ent.cloud_per_month ?? ent.cloud_splits;
+  const tier = plan?.tier ?? "free";
+  const tierName = TIER_NAMES[tier] ?? tier;
+  const total = plan?.entitlement?.cloud_per_month ?? plan?.entitlement?.cloud_splits;
   const remaining = plan?.remaining;
   return (
-    <div className="account-panel" data-account-state="signed-in">
+    <div className="account-panel" data-account-state="signed-in" data-shipsite-plan={tier}>
+      {banners}
       <h3>{s.planHeading}</h3>
-      <p className="ent-line">{plan?.tier ?? plan?.id ?? "—"}</p>
-      {email ? <p>{email}</p> : null}
+      {name ? <p className="account-name">{name}</p> : null}
+      {email ? <p className="account-email">{email}</p> : null}
+      <p className="ent-line">{tierName}</p>
       {typeof remaining === "number" && typeof total === "number" ? (
         <p className="ent-line">{format(s.cloudLeft, { left: remaining, total })}</p>
       ) : null}
-      {plan?.resets_at ? <p>{format(s.resetsOn, { date: plan.resets_at })}</p> : null}
-      {/* Free-first launch: no /api/pay entry point. The billing link only
-          exists once a paid tier is actually held — with sign-in off nobody
-          reaches the signed-in state, so no visitor sees this link now. */}
-      {plan?.tier && plan.tier !== "free" ? (
+      {plan?.resets_at ? <p>{format(s.resetsOn, { date: plan.resets_at.slice(0, 10) })}</p> : null}
+      {/* The billing link only exists once a paid tier is actually held. */}
+      {tier !== "free" ? (
         <a className="btn btn-secondary" href="/api/pay/portal">
           {s.manageBilling}
         </a>

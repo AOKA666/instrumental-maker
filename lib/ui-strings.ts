@@ -131,6 +131,10 @@ export const uiStrings = {
       studioAnnualSave: "save 21%",
       freeFig: "$0",
       comingSoon: "Coming soon",
+      paymentsSwitchingOn: "Payments are being switched on — check back shortly.",
+      checkoutCancelled: "Checkout cancelled — you haven't been charged.",
+      planActive: "Your plan is active",
+      planPending: "Finishing your payment — your plan activates shortly.",
       chooseFree: "Start free instead",
       chooseFast: "Get Fast",
       chooseFastY: "Get Fast yearly",
@@ -149,7 +153,7 @@ export const uiStrings = {
     account: {
       loading: "Checking your account…",
       signedOutBody:
-        "Signing in is for customers. It shows your plan, the cloud generations left this month, and your billing settings. The free tool needs no account.",
+        "Sign in with Google to see your plan and this month's remaining cloud separations.",
       signInGoogle: "Sign in with Google",
       planHeading: "Your plan",
       cloudLeft: "{left} of {total} cloud generations left this month",
@@ -158,6 +162,12 @@ export const uiStrings = {
       notConnected:
         "Sign-in isn't connected on this copy yet — the free tool still works without an account.",
       seePlans: "See plans and pricing",
+      signInComingSoon: "Sign-in coming soon",
+      unconfiguredNotice:
+        "Google sign-in isn't set up on this site yet — the free tool still works without an account.",
+      signInFailed: "Sign-in didn't complete — please try again.",
+      paymentSuccess: "Payment received — your plan is active.",
+      paymentPending: "Payment received — your plan is finishing activation; this page updates shortly.",
     },
   },
 } as const;

@@ -6,8 +6,8 @@
 import { json } from "./util.mjs";
 import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
-import { handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
-import { handlePayPlan, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
+import { handleAuthConfig, handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
+import { handlePayPlan, handlePayCheckout, handlePayReturn, handlePayWebhook, handlePayPortal } from "./pay.mjs";
 import { handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
 
 export async function handleApi(request, env, ctx) {
@@ -33,15 +33,20 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/_site/contact" && method === "POST") return handleContact(request, env);
   if (path === "/api/_site/events" && method === "POST") return handleEvents(request, env, ctx);
 
+  if (path === "/api/auth/config") return handleAuthConfig(request, env);
   if (path === "/api/auth/me") return handleAuthMe(request, env);
   if (path === "/api/auth/google/start") return handleAuthStart(request, env);
   if (path === "/api/auth/google/callback") return handleAuthCallback(request, env);
   if (path === "/api/auth/logout" || path === "/api/logout") return handleLogout(request, env);
 
   if (path === "/api/pay/plan") return handlePayPlan(request, env);
-  if (path === "/api/pay/checkout" && method === "POST") return handlePayCheckout(request, env);
+  // Checkout and the billing portal are reached as a visitor's link click
+  // (the buy control is an <a href>), so they answer GET navigations too;
+  // scripts keep using POST.
+  if (path === "/api/pay/checkout" && (method === "GET" || method === "POST")) return handlePayCheckout(request, env);
+  if (path === "/api/pay/return" && method === "GET") return handlePayReturn(request, env);
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
-  if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);
+  if (path === "/api/pay/portal" && (method === "GET" || method === "POST")) return handlePayPortal(request, env);
 
   if (path === "/api/split/cloud" && method === "POST") return handleSplitCreate(request, env, ctx);
   let match = path.match(/^\/api\/split\/cloud\/([^/]+)$/);

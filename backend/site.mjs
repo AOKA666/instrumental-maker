@@ -7,6 +7,10 @@
 import { json, readJson, nowIso, eventId, messageId, visitorKey } from "./util.mjs";
 
 const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+// purchase, refund, checkout_started and checkout_completed are written by
+// the Worker's own code straight into shipsite_events ("evs_" ids); a
+// browser cannot send them, and a payment the page reported is no payment.
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CONTACT_PER_HOUR = 5;
 const EVENTS_PER_MINUTE = 240;
@@ -67,6 +71,9 @@ export async function handleEvents(request, env, ctx) {
     const name = typeof item.name === "string" ? item.name : "";
     if (!EVENT_NAME.test(name)) {
       return json({ error: "invalid_name", detail: "Event names are snake_case, 2-40 characters." }, 400);
+    }
+    if (SERVER_ONLY_EVENTS.has(name)) {
+      return json({ error: "reserved_event", detail: "This event name is written by the site's backend only." }, 400);
     }
     const path = typeof item.path === "string" ? item.path.slice(0, 512) : "/";
     let props = item.props;

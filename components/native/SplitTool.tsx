@@ -220,6 +220,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       probe.onloadedmetadata = () => {
         if (Number.isFinite(probe.duration) && probe.duration > 600) {
           setLongWarnMin(Math.round(probe.duration / 60));
+          // The free tier's limit moment: the file runs past the free 10
+          // minutes and the page shows the upgrade prompt in its place
+          // (contract funnel event). The on-device split itself still runs,
+          // exactly as before.
+          track("paywall_shown", { where: "upload", reason: "length" });
         }
         URL.revokeObjectURL(probeUrl);
       };
@@ -293,6 +298,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       const decoded = await decodeAudio(source);
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
+        // the metadata probe can miss (some codecs report late); the decode
+        // is the second and last place the limit moment can be measured
+        track("paywall_shown", { where: "upload", reason: "length" });
       }
       // The split runs on its own thread whenever Workers are available: the
       // job cannot be starved by everything else the tab is doing, and the
@@ -833,7 +841,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             </div>
             {longWarnMin !== null && (
               <p className="tool-alert" role="status">
-                {format(t.longFileWarn, { minutes: String(longWarnMin) })}
+                {format(t.longFileWarn, { minutes: String(longWarnMin) })}{" "}
+                <a
+                  href="/pricing/"
+                  onClick={() => track("upgrade_clicked", { where: "upload", reason: "length" })}
+                >
+                  {t.viewPricing}
+                </a>
               </p>
             )}
           </div>

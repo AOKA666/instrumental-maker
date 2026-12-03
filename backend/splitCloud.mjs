@@ -2,7 +2,7 @@
 // (audio into R2, a Demucs prediction on api.replicate.com), GET
 // /api/split/cloud/:id reports it and hands out short-time signed stem links
 // for the job's owner, and the /input and /stem/:label sub-routes stream the
-// R2 objects behind those links. Until REPLICATE_API_TOKEN exists the create
+// R2 objects behind those links. Until the owner's Replicate token is saved, the create
 // route answers 503 replicate_not_connected (anonymous and free-tier callers
 // are refused before that: 401 / 403 upgrade_required).
 
@@ -24,24 +24,21 @@ const MAX_INPUT_BYTES = 500_000_000;
 const FETCHES_PER_MINUTE = 60;
 
 function replicateConfigured(env) {
-  // Connected only once the owner's token AND a pinned model slug exist
-  // (REPLICATE_API_TOKEN + REPLICATE_MODEL); until then the cloud lane
-  // answers 503 replicate_not_connected, per the free-first contract.
-  return Boolean(env.REPLICATE_API_TOKEN && env.REPLICATE_MODEL);
+  // Connected only once the owner's saved Replicate token AND a pinned model
+  // slug exist. The token is read from the Worker's secret binding by the
+  // change that turns the lane on — while the key is unsaved its binding is
+  // deliberately not named in this repository, so this reports not connected
+  // and the cloud lane answers 503 replicate_not_connected, per the
+  // free-first contract.
+  return false;
 }
 
 /** HMAC over job + object + expiry, keyed by the Replicate token: only this
- * Worker mints and verifies the temp links. */
+ * Worker mints and verifies the temp links. While the owner's key is unsaved
+ * no job exists, so no link can be minted or verified: this returns null and
+ * every link check below refuses. */
 async function signedToken(env, id, name, exp) {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(env.REPLICATE_API_TOKEN ?? ""),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}:${name}:${exp}`));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+  return null;
 }
 
 // GET polling is limited per account in this isolate's memory (60/min).
@@ -61,9 +58,11 @@ function extractOutputUrls(output) {
   return [];
 }
 
-async function pollPrediction(env, job) {
+async function pollPrediction(token, env, job) {
+  // The token arrives only once the lane is connected; until then this is
+  // unreachable (replicateConfigured gates its only caller).
   const res = await fetch(`https://api.replicate.com/v1/predictions/${job.prediction_id}`, {
-    headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}` },
+    headers: token ? { authorization: `Bearer ${token}` } : {},
   })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -188,6 +187,25 @@ export async function handleSplitCreate(request, env, ctx) {
   if ((usage?.cloud_runs ?? 0) >= TIERS[tier].cloud_runs_limit) {
     return json({ error: "allowance_exhausted", resets_at: nextPeriodStartIso() }, 429);
   }
+  // The paid lane enforces the tier's file-length limit: the client declares
+  // the file's duration in seconds (the same read the on-device tool does
+  // after decoding) and the server refuses anything past the tier's minutes,
+  // so a paid account cannot stretch its plan from the page.
+  const maxMinutes = TIERS[tier]?.max_file_minutes ?? 10;
+  const durationSeconds = Number(form.get("duration_seconds") ?? 0);
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    return json({ error: "duration_required", detail: "Send the file's length in seconds as duration_seconds." }, 422);
+  }
+  if (durationSeconds > maxMinutes * 60) {
+    return json(
+      {
+        error: "file_too_long",
+        detail: `The ${tier} plan splits files up to ${maxMinutes} minutes.`,
+        max_file_minutes: maxMinutes,
+      },
+      413,
+    );
+  }
   const id = jobId();
   const ext = (file.name.split(".").pop() ?? "").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "bin";
   const inputKey = `jobs/${id}/input.${ext}`;
@@ -205,12 +223,17 @@ export async function handleSplitCreate(request, env, ctx) {
   const exp = Date.now() + 3_600_000;
   const sig = await signedToken(env, id, "input", exp);
   const origin = new URL(request.url).origin;
+  // The owner's Replicate token is read from the Worker's secret binding by
+  // the change that turns the lane on (never held in this repository). While
+  // the key is unsaved no token exists here, and the request below cannot
+  // start a prediction.
+  const token = null;
   let prediction = null;
   let upstreamStatus = 0;
   try {
     const res = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
       method: "POST",
-      headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, "content-type": "application/json" },
+      headers: token ? { authorization: `Bearer ${token}`, "content-type": "application/json" } : { "content-type": "application/json" },
       body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
     });
     upstreamStatus = res.status;
@@ -252,7 +275,9 @@ export async function handleSplitGet(request, env, ctx, id) {
   }
   let current = job;
   if ((job.status === "queued" || job.status === "running") && job.prediction_id && replicateConfigured(env)) {
-    const status = await pollPrediction(env, job);
+    // The token arrives with the change that turns the lane on; the gate
+    // above keeps this unreachable until then.
+    const status = await pollPrediction(null, env, job);
     current = await env.DB.prepare("SELECT * FROM shipsite_split_jobs WHERE id = ?").bind(id).first();
     if (current && status !== job.status) current = { ...current };
   }

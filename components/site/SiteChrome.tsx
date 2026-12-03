@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import type { SiteConfig } from "@/lib/site-config";
@@ -10,10 +10,9 @@ import { uiStringsFor } from "@/lib/ui-strings";
 /**
  * The site's own chrome, rendered from the stored site config.
  *
- * Free-first launch: the chrome carries no sign-in and no checkout control
- * (Google sign-in and the payment platform are not connected yet — a later
- * change turns them on). The header strip renders config.nav; the footer
- * renders config.footerGroups and the footer note.
+ * Free-first launch: the chrome carries no sign-in control (Google sign-in
+ * is not connected yet — a later change turns it on). The header renders
+ * config.nav; the footer renders config.footerGroups and the footer note.
  */
 
 function withoutTrailingSlash(path: string): string {
@@ -23,10 +22,17 @@ function withoutTrailingSlash(path: string): string {
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const pathname = usePathname();
   const here = withoutTrailingSlash(currentPath ?? pathname ?? "/");
+  const strings = uiStringsFor("en");
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     // fires once per document load (the helper keeps its own guard)
     trackPageView();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("sign_in") === "google_auth_not_configured") {
+      setNotice(strings.pages.account.unconfiguredNotice);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -52,6 +58,11 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
       </div>
+      {notice ? (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      ) : null}
     </header>
   );
 }

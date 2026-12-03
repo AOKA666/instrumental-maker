@@ -16,6 +16,15 @@ export function json(data, status = 200, headers = {}) {
   });
 }
 
+/**
+ * True when the caller is a visitor's browser navigation (Accept: text/html).
+ * The contract's answers to such callers are pages or redirects, never raw
+ * JSON — scripts (fetch) keep getting JSON with a stable error code.
+ */
+export function wantsHtml(request) {
+  return (request.headers.get("accept") ?? "").includes("text/html");
+}
+
 const encoder = new TextEncoder();
 
 export async function sha256Hex(text) {

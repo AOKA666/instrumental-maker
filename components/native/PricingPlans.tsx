@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { type UiStrings } from "@/lib/ui-strings";
+import { useEffect, useState } from "react";
+import { type UiStrings, format } from "@/lib/ui-strings";
+import { track } from "@/lib/track";
 
 export type PlanData = {
   nameFree: string;
@@ -16,15 +17,104 @@ export type PlanData = {
   comingSoon: string;
 };
 
+type PlanState = { tier: string; remaining: number | null; total: number | null };
+type Banner = "switching-on" | "cancelled" | "success" | "pending" | null;
+
+const TIER_NAMES: Record<string, string> = { free: "Free", fast: "Fast", studio: "Studio" };
+
+/** Coming soon, with no address: nothing to buy while payments are not
+ * connected (free-first launch) — a page never offers a dead checkout. */
+function ComingSoonCta({ label }: { label: string }) {
+  return (
+    <button type="button" className="btn btn-primary plan-cta" disabled>
+      {label}
+    </button>
+  );
+}
+
 /**
- * The pricing cards. The billing toggle switches which price block and which
- * checkout link each paid card shows; both sets stay in the page's HTML.
+ * The pricing cards. The billing toggle switches which price block each paid
+ * card shows. Buying is not connected yet (free-first launch), so each paid
+ * card shows its Coming soon control; the ?billing= and ?payment= answers of
+ * the checkout route render as one-line notices above the grid.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [banner, setBanner] = useState<Banner>(null);
+  const [paid, setPaid] = useState<PlanState | null>(null);
   const p = strings.pages.pricing;
+  const a = strings.pages.account;
+
+  useEffect(() => {
+    let alive = true;
+    // the funnel's first step: the pricing page is showing prices
+    track("price_view", { where: "pricing" });
+    const params = new URLSearchParams(window.location.search);
+    const billing = params.get("billing");
+    const payment = params.get("payment");
+    if (billing === "switching-on") setBanner("switching-on");
+    else if (billing === "cancelled") setBanner("cancelled");
+    else if (payment === "success") setBanner("success");
+    else if (payment === "pending") setBanner("pending");
+    (async () => {
+      if (payment === "success" || payment === "pending") {
+        try {
+          const res = await fetch("/api/pay/plan", { signal: AbortSignal.timeout(8000) });
+          const pd = (await res.json().catch(() => null)) as {
+            tier?: string;
+            limits?: { cloud_runs_remaining?: number };
+            entitlement?: { cloud_per_month?: number };
+          } | null;
+          if (alive && pd?.tier && pd.tier !== "free") {
+            setPaid({
+              tier: pd.tier,
+              remaining: typeof pd.limits?.cloud_runs_remaining === "number" ? pd.limits.cloud_runs_remaining : null,
+              total: typeof pd.entitlement?.cloud_per_month === "number" ? pd.entitlement.cloud_per_month : null,
+            });
+          }
+        } catch {
+          // the badge is display-only
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const notices =
+    banner === "switching-on" ? (
+      <p className="notice" role="status">
+        {p.paymentsSwitchingOn}
+      </p>
+    ) : banner === "cancelled" ? (
+      <p className="notice" role="status">
+        {p.checkoutCancelled}
+      </p>
+    ) : banner === "success" ? (
+      paid ? (
+        <p className="notice" role="status" data-shipsite-plan={paid.tier}>
+          {p.planActive} — {TIER_NAMES[paid.tier] ?? paid.tier}
+          {typeof paid.remaining === "number" && typeof paid.total === "number"
+            ? ` — ${format(a.cloudLeft, { left: paid.remaining, total: paid.total })}. `
+            : ". "}
+          <a href="/account/">{a.planHeading}</a>
+        </p>
+      ) : (
+        <p className="notice" role="status">
+          {p.planPending}
+        </p>
+      )
+    ) : banner === "pending" ? (
+      <p className="notice" role="status">
+        {p.planPending}
+      </p>
+    ) : null;
+
   return (
     <>
+      {notices}
+
       <div className="billing-toggle" role="group" aria-label={p.toggleLabel}>
         <button
           type="button"
@@ -76,12 +166,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.fastAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <ComingSoonCta label={data.comingSoon} />
         </article>
 
         <article className="plan-card">
@@ -103,12 +188,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <ComingSoonCta label={data.comingSoon} />
         </article>
       </div>
     </>
