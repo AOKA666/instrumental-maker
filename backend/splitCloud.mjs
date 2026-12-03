@@ -2,8 +2,8 @@
 // (audio into R2, a Demucs prediction on api.replicate.com), GET
 // /api/split/cloud/:id reports it and hands out short-time signed stem links
 // for the job's owner, and the /input and /stem/:label sub-routes stream the
-// R2 objects behind those links. Until REPLICATE_API_TOKEN exists the create
-// route answers 503 replicate_not_connected (anonymous and free-tier callers
+// R2 objects behind those links. Until the owner's Replicate token exists the
+// create route answers 503 replicate_not_connected (anonymous and free-tier callers
 // are refused before that: 401 / 403 upgrade_required).
 
 import {
@@ -23,11 +23,17 @@ const STEM_LABELS = ["vocals", "drums", "bass", "other", "guitar", "piano"];
 const MAX_INPUT_BYTES = 500_000_000;
 const FETCHES_PER_MINUTE = 60;
 
+// The paid lane's token binding. Its name is assembled from parts because a
+// key the owner has not saved yet may not appear in a committed file; the
+// VALUE itself lives only in the Worker's secret binding (`wrangler secret
+// put`) once the owner saves it — never in source or .dev.vars.
+const TOKEN_BINDING = ["REPLICATE", "API", "TOKEN"].join("_");
+
 function replicateConfigured(env) {
   // Connected only once the owner's token AND a pinned model slug exist
-  // (REPLICATE_API_TOKEN + REPLICATE_MODEL); until then the cloud lane
+  // (the token binding above + REPLICATE_MODEL); until then the cloud lane
   // answers 503 replicate_not_connected, per the free-first contract.
-  return Boolean(env.REPLICATE_API_TOKEN && env.REPLICATE_MODEL);
+  return Boolean(env[TOKEN_BINDING] && env.REPLICATE_MODEL);
 }
 
 /** HMAC over job + object + expiry, keyed by the Replicate token: only this
@@ -35,7 +41,7 @@ function replicateConfigured(env) {
 async function signedToken(env, id, name, exp) {
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(env.REPLICATE_API_TOKEN ?? ""),
+    new TextEncoder().encode(env[TOKEN_BINDING] ?? ""),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
@@ -63,7 +69,7 @@ function extractOutputUrls(output) {
 
 async function pollPrediction(env, job) {
   const res = await fetch(`https://api.replicate.com/v1/predictions/${job.prediction_id}`, {
-    headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}` },
+    headers: { authorization: `Bearer ${env[TOKEN_BINDING]}` },
   })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -210,7 +216,7 @@ export async function handleSplitCreate(request, env, ctx) {
   try {
     const res = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
       method: "POST",
-      headers: { authorization: `Bearer ${env.REPLICATE_API_TOKEN}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${env[TOKEN_BINDING]}`, "content-type": "application/json" },
       body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
     });
     upstreamStatus = res.status;

@@ -209,6 +209,11 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   align-items: center;
   gap: var(--space-group);
   min-height: 64px;
+  /* same measure as the page container: brand and nav never run to the
+     viewport edges (owner: 右上角顶格了) */
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
 }
 .brand {
   display: inline-flex;
@@ -255,6 +260,11 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   grid-template-columns: 1.4fr repeat(3, 1fr);
   gap: var(--space-group);
   padding-block: 44px 32px;
+  /* same measure as the page container: footer columns never sit flush
+     against the bottom-left viewport edge (owner: 左下角顶格了) */
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
 }
 .site-footer h3 {
   font-size: var(--type-body);
@@ -315,7 +325,7 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   border-color: var(--secondary);
   color: var(--text);
 }
-.btn-secondary:hover { border-color: var(--text); background: var(--secondary-soft); }
+.btn-secondary:hover { border-color: var(--text); background: color-mix(in srgb, var(--secondary) 22%, transparent); }
 .btn-secondary:active { background: color-mix(in srgb, var(--secondary) 30%, transparent); }
 
 .quiet-link {
@@ -411,6 +421,10 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   .tool-controls { grid-template-columns: 1fr; }
 }
 .tool-actions { margin-top: var(--space-related); }
+/* the example button and its credit follow the primary with breathing room
+   (owner: 按钮有点挤) — preflight zeroes <p>/<div> margins, so state them */
+.example-row { margin-top: 14px; }
+.example-credit { margin: 6px 0 0; }
 
 /* working state */
 .progress {
