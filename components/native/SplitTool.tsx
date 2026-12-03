@@ -903,13 +903,23 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 {t.resultTitle} <span className="result-duration">{fmtTime(duration)}</span>
               </p>
               {stems === "4" && instUrl && (
-                <a
-                  className="btn btn-primary"
-                  href={instUrl}
-                  download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
-                >
-                  {t.downloadInstrumental}
-                </a>
+                <>
+                  <a
+                    className="btn btn-primary"
+                    href={instUrl}
+                    download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                  >
+                    {t.downloadInstrumental}
+                  </a>
+                  <audio
+                    className="inst-player"
+                    data-stem-preview="instrumental"
+                    src={instUrl}
+                    controls
+                    preload="auto"
+                    aria-label="Instrumental preview player"
+                  />
+                </>
               )}
             </div>
             <div className="transport" role="group" aria-label={t.transportLabel}>
@@ -1029,25 +1039,24 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         <span className="dl-pending">{t.encodingMp3}</span>
                       )}
                     </span>
+                    {urls[lane.key] ? (
+                      <audio
+                        key={lane.key}
+                        ref={(el) => {
+                          audioRefs.current[i] = el;
+                        }}
+                        className="lane-player"
+                        data-stem-preview={lane.key}
+                        src={urls[lane.key]}
+                        controls
+                        preload="auto"
+                        aria-label={`${laneLabel(lane.key)} preview player`}
+                      />
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
-            {lanes.map((lane, i) =>
-              urls[lane.key] ? (
-                <audio
-                  key={lane.key}
-                  ref={(el) => {
-                    audioRefs.current[i] = el;
-                  }}
-                  src={urls[lane.key]}
-                  preload="auto"
-                  className="sr-media"
-                  aria-hidden="true"
-                  tabIndex={-1}
-                />
-              ) : null,
-            )}
           </>
         )}
 

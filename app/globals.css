@@ -209,6 +209,9 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   align-items: center;
   gap: var(--space-group);
   min-height: 64px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
 }
 .brand {
   display: inline-flex;
@@ -255,6 +258,9 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   grid-template-columns: 1.4fr repeat(3, 1fr);
   gap: var(--space-group);
   padding-block: 44px 32px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
 }
 .site-footer h3 {
   font-size: var(--type-body);
@@ -282,6 +288,11 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 @media (max-width: 520px) {
   .site-footer .cols { grid-template-columns: 1fr; }
 }
+
+/* ---------- example strip spacing (owner: buttons were glued) ---------- */
+
+.example-row { margin-top: 14px; }
+.example-credit { margin-top: 6px; }
 
 /* ---------- buttons ---------- */
 
@@ -459,6 +470,15 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 }
 .lane-name { font-weight: 600; font-size: 15px; }
 .lane canvas { display: block; width: 100%; height: 48px; }
+/* per-track preview players (owner: hear every produced track in the page before downloading) */
+.lane-player {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 100%;
+  height: 40px;
+}
+.inst-player { height: 40px; width: min(320px, 100%); }
+.lane-player, .inst-player { color-scheme: dark; }
 .lane-controls { display: flex; align-items: center; gap: 12px; }
 .icon-btn {
   display: inline-flex;
