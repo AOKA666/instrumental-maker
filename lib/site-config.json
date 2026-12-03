@@ -1286,5 +1286,13 @@
       "google_sign_in",
       "payment_platform"
     ]
+  },
+  "attribution": false,
+  "analyticsTags": {
+    "ga4": "G-HE2MNQ25ZL",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "instrumentalmaker.online"
+    }
   }
 }
