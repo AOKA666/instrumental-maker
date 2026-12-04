@@ -213,4 +213,42 @@ export default {
     const status = permanentRedirectStatus(response.status);
     return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
   },
+
+  // Domain mail: forward to the owner first, then keep a copy for the Studio inbox.
+  async email(message, env, ctx) {
+    let forwarded = true;
+    try { await message.forward(env.SHIPSITE_MAIL_FORWARD_TO); } catch (error) { forwarded = false; console.warn("mail_forward_failed", String(error)); }
+    let raw = "";
+    try {
+      const reader = message.raw.getReader();
+      const parts = [];
+      let size = 0;
+      while (size < 65536) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        size += value.byteLength;
+      }
+      reader.cancel().catch(() => {});
+      const bytes = new Uint8Array(Math.min(size, 65536));
+      let at = 0;
+      for (const part of parts) {
+        const take = part.subarray(0, bytes.length - at);
+        bytes.set(take, at);
+        at += take.length;
+        if (at >= bytes.length) break;
+      }
+      raw = new TextDecoder().decode(bytes);
+    } catch {}
+    const attachments = [...raw.matchAll(/filename\*?=(?:"([^"]{1,200})"|([^;\r\n]{1,200}))/gi)].map((m) => (m[1] || m[2]).trim()).slice(0, 20);
+    const keep = (async () => {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT, payload TEXT, created_at TEXT)").run();
+      await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)")
+        .bind("msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16), "mail:" + message.to,
+          JSON.stringify({ channel: "email", from: message.from, to: message.to, forwarded, attachments, raw }), new Date().toISOString())
+        .run();
+    })();
+    if (forwarded) { ctx.waitUntil(keep.catch((error) => console.warn("mail_copy_failed", String(error)))); return; }
+    try { await keep; } catch (error) { console.warn("mail_copy_failed", String(error)); message.setReject("Temporary delivery failure, please try again later"); }
+  },
 };
