@@ -89,7 +89,8 @@ export function eventId() {
 }
 
 export function messageId() {
-  return `msg_${randomHex(12)}`;
+  // The platform's inbox row contract: "msg_" + 16 hex characters.
+  return `msg_${randomHex(8)}`;
 }
 
 export function jobId() {

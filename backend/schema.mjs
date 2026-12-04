@@ -14,7 +14,11 @@ const DDL = [
   "CREATE TABLE IF NOT EXISTS shipsite_sessions ( id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, user_sub TEXT NOT NULL, user_email TEXT NOT NULL, expires_at TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_sessions_user_sub ON shipsite_sessions (user_sub)",
   "CREATE TABLE IF NOT EXISTS shipsite_subscriptions ( user_sub TEXT PRIMARY KEY, tier TEXT NOT NULL DEFAULT 'free', billing_period TEXT, status TEXT NOT NULL DEFAULT 'free', current_period_end TEXT, provider TEXT, provider_customer_id TEXT, amount_usd REAL, updated_at TEXT NOT NULL )",
-  "CREATE TABLE IF NOT EXISTS shipsite_contact_messages ( id TEXT PRIMARY KEY, name TEXT, email TEXT NOT NULL, topic TEXT, message TEXT NOT NULL, ip_hash TEXT, created_at TEXT NOT NULL )",
+  // path/payload are the platform's inbox row contract (0025-style rows other
+  // routes and the Studio inbox read); name/email/message are the site's own
+  // columns, written in the same row so a migrated database whose name/email
+  // are NOT NULL accepts it too.
+  "CREATE TABLE IF NOT EXISTS shipsite_contact_messages ( id TEXT PRIMARY KEY, path TEXT, payload TEXT, name TEXT, email TEXT, topic TEXT, message TEXT, ip_hash TEXT, created_at TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_contact_created ON shipsite_contact_messages (created_at)",
   "CREATE INDEX IF NOT EXISTS idx_contact_ip ON shipsite_contact_messages (ip_hash, created_at)",
   "CREATE TABLE IF NOT EXISTS shipsite_events ( id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, visitor TEXT, occurred_at TEXT NOT NULL )",

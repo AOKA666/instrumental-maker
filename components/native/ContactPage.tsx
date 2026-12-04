@@ -62,26 +62,28 @@ export default function ContactPage() {
           </section>
         </div>
 
-        {cannot ? (
-          <section id="cannot-help" className="container page-sec">
-            <h2>{cannot.title}</h2>
-            {cannot.body ? <p className="sec-lede">{rich(cannot.body)}</p> : null}
-          </section>
-        ) : null}
-
-        {rest.map((s) => (
-          <div className="container page-sec" key={s.id}>
-            <h2>{s.title}</h2>
-            {s.body ? <p className="sec-lede">{s.body}</p> : null}
-          </div>
-        ))}
-
-        <div className="container page-sec ctas-row">
-          {backCta ? (
-            <a className="btn btn-primary" href={backCta.href}>
-              {backCta.label}
-            </a>
+        <div className="container contact-tail">
+          {cannot ? (
+            <section id="cannot-help" className="page-sec">
+              <h2>{cannot.title}</h2>
+              {cannot.body ? <p className="sec-lede">{rich(cannot.body)}</p> : null}
+            </section>
           ) : null}
+
+          {rest.map((s) => (
+            <div className="page-sec" key={s.id}>
+              <h2>{s.title}</h2>
+              {s.body ? <p className="sec-lede">{s.body}</p> : null}
+            </div>
+          ))}
+
+          <div className="page-sec ctas-row">
+            {backCta ? (
+              <a className="btn btn-primary" href={backCta.href}>
+                {backCta.label}
+              </a>
+            ) : null}
+          </div>
         </div>
       </main>
       <SiteFooter config={siteConfig} lastUpdated={contact.lastCheckedAt} />

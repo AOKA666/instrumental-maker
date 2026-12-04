@@ -23,6 +23,7 @@ export async function handleContact(request, env) {
   const message = String(body.message ?? "").trim();
   const name = String(body.name ?? "").trim().slice(0, 120);
   const topic = String(body.topic ?? "").trim().slice(0, 120);
+  const path = String(body.path ?? "/contact/").trim().slice(0, 512) || "/contact/";
   if (!EMAIL.test(email) || email.length > 254) {
     return json({ error: "invalid_email", detail: "A valid email address is required." }, 400);
   }
@@ -38,9 +39,16 @@ export async function handleContact(request, env) {
   if ((recent?.n ?? 0) >= CONTACT_PER_HOUR) {
     return json({ error: "rate_limited", detail: "Too many messages right now — please try again later." }, 429);
   }
+  // One row in the inbox's contract shape: path is where the form was sent
+  // from, payload is the JSON the owner's inbox reads, and the site's own
+  // columns stay beside them.
+  const payload = JSON.stringify({ name, email, message });
+  const createdAt = nowIso();
   await env.DB
-    .prepare("INSERT INTO shipsite_contact_messages (id, name, email, topic, message, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(messageId(), name, email, topic, message, visitor, nowIso())
+    .prepare(
+      "INSERT INTO shipsite_contact_messages (id, path, payload, name, email, topic, message, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    )
+    .bind(messageId(), path, payload, name, email, topic, message, visitor, createdAt)
     .run();
   return json({ ok: true });
 }
