@@ -869,6 +869,10 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
   border-radius: 999px;
 }
 .plan-price { display: grid; gap: 3px; }
+/* The billing toggle hides one price block with the `hidden` attribute; an
+   author display rule would otherwise beat the UA [hidden] rule and show the
+   monthly and annual prices stacked. */
+.plan-price[hidden] { display: none; }
 .plan-fig {
   font-family: var(--font-display, "Gabarito", sans-serif);
   font-size: 42px;
@@ -996,7 +1000,7 @@ a.btn-primary {
   color: var(--on-accent);
 }
 
-/* A plan that is not open yet (free-first launch): the buy action reads Coming soon. */
+/* The buy action on a paid card: one button, disabled only while its checkout starts. */
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
