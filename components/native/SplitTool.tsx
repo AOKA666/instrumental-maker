@@ -15,6 +15,7 @@ import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
+import { UpgradeCard } from "@/components/native/UpgradeCard";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -912,6 +913,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           </div>
         )}
 
+        {phase === "success" && lanes.length > 0 && (
+          <UpgradeCard strings={strings} where="result" />
+        )}
         {phase === "success" && lanes.length > 0 && (
           <>
             <div className="result-head">

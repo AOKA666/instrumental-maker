@@ -33,6 +33,8 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/_site/contact" && method === "POST") return handleContact(request, env);
   if (path === "/api/_site/events" && method === "POST") return handleEvents(request, env, ctx);
 
+  if (path === "/api/auth/config")
+    return json({ sign_in_ready: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.DB) });
   if (path === "/api/auth/me") return handleAuthMe(request, env);
   if (path === "/api/auth/google/start") return handleAuthStart(request, env);
   if (path === "/api/auth/google/callback") return handleAuthCallback(request, env);

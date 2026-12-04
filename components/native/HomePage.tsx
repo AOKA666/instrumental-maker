@@ -2,6 +2,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 import { SplitTool, SampleSplit } from "@/components/native/SplitTool";
 import { privacyFact } from "@/components/native/privacy-fact";
+import { UpgradeCard } from "@/components/native/UpgradeCard";
 import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 import { rich } from "@/lib/rich";
 import home from "@/content/home.json";
@@ -40,9 +41,6 @@ const sectionPlates: Record<string, { src: string; alt: string; w: number; h: nu
   },
 };
 
-const seePlansLabel =
-  content.ctas.find((c) => c.href === "/pricing/")?.label ?? strings.tool.viewPricing;
-
 export default function HomePage() {
   return (
     <>
@@ -78,10 +76,7 @@ export default function HomePage() {
                   loading="lazy"
                 />
               </figure>
-              <div className="alert">
-                <strong>{strings.tool.hurryNote}</strong>
-                <a href="/pricing/">{seePlansLabel}</a>
-              </div>
+              <UpgradeCard strings={strings} where="tool" />
             </aside>
           </section>
         </div>

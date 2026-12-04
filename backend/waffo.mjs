@@ -34,7 +34,12 @@ export function waffoMode(env) {
   const live = Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY);
   const test = Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY);
   const isProduction = env.SHIPSITE_ENVIRONMENT === "production";
-  if (isProduction) return live ? "live" : null;
+  // Production uses the live pair once the owner adds it; until then it runs
+  // with the owner's saved TEST pair (the same one the preview uses), so the
+  // checkout the owner turned on answers on production too. A live key still
+  // always wins where it exists, and nothing but the key pair changes: a test
+  // checkout charges nobody.
+  if (isProduction) return live ? "live" : test ? "test" : null;
   return test ? "test" : live ? "live" : null;
 }
 

@@ -130,7 +130,13 @@ export const uiStrings = {
       studioAnnualBilled: "billed $180 yearly",
       studioAnnualSave: "save 21%",
       freeFig: "$0",
-      comingSoon: "Coming soon",
+      startFast: "Start Fast",
+      startStudio: "Start Studio",
+      startingCheckout: "Opening checkout…",
+      checkoutFailed:
+        "We couldn't open the checkout just now — please try again in a moment.",
+      checkoutNotOpen:
+        "Paid plans aren't open yet — the free tool on this site still works.",
       chooseFree: "Start free instead",
       chooseFast: "Get Fast",
       chooseFastY: "Get Fast yearly",

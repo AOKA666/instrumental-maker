@@ -238,7 +238,10 @@ export async function handlePayPlan(request, env) {
 
 export async function handlePayCheckout(request, env) {
   const body = await readJson(request, 8_000);
-  const plan = resolvePlan(body?.plan ?? body?.tier ?? body?.plan_id, body?.billing_period ?? body?.period);
+  const plan = resolvePlan(
+    body?.plan ?? body?.tier ?? body?.plan_id ?? body?.planId,
+    body?.billing_period ?? body?.billingPeriod ?? body?.period,
+  );
   if (!plan) {
     return json(
       { error: "invalid_plan", detail: "Choose a plan: fast_monthly, fast_annual, studio_monthly or studio_annual." },

@@ -57,7 +57,6 @@ export default function PricingPage() {
     studioRest: afterPrice(itemBody("Studio"), "$19"),
     studioAnnualRest: afterPrice(itemBody("Studio yearly"), "billed $180"),
     ctaFree: ctaHome,
-    comingSoon: p.comingSoon,
   };
 
   return (

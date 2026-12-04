@@ -888,6 +888,14 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .plan-cta { margin-top: 4px; }
 .plan-alt { margin-top: 4px; }
 
+/* The in-tool upgrade offer (SplitTool): one short line and one row of
+   actions; it sits above the free result, never replaces it. */
+.upgrade-card { display: grid; gap: 10px; justify-items: start; }
+.upgrade-card strong { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.upgrade-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.upgrade-error { margin: 0; font-size: 14px; color: var(--text-muted, #a9bab1); }
+.upgrade-card .quiet-link { font-size: 14px; }
+
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .table-wrap caption { text-align: left; color: var(--text-muted, #a9bab1); font-size: 14px; padding-bottom: 10px; }
 .table-wrap th, .table-wrap td {
@@ -941,6 +949,15 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .account-panel h3 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 19px; margin: 0; }
 .account-panel p { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0; font-size: 15px; }
 .account-panel .ent-line { font-size: 15px; color: var(--text, #eef2ec); }
+.account-panel a:not(.btn) { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.account-hint { padding-top: 20px; }
+.account-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+.account-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.account-actions form { margin: 0; }
+.account-facts { display: grid; gap: 10px; margin: 0; }
+.account-facts dt { color: var(--text-muted, #a9bab1); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.account-facts dd { margin: 2px 0 0; font-size: 19px; font-weight: 600; color: var(--text, #eef2ec); }
+.account-facts > div { display: grid; gap: 2px; }
 .ctas-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .legal { padding-top: 44px; }

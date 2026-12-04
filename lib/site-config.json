@@ -1192,14 +1192,6 @@
   ],
   "footerNote": "Instrumental Maker is an independent site, not affiliated with BandLab, Moises, LALAL.AI or Suno. The free split runs in your own browser; results of songs you separate remain subject to the rights you hold in them.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",
@@ -1207,5 +1199,13 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "instrumentalmaker.online"
     }
+  },
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "payment_platform"
+    ]
   }
 }

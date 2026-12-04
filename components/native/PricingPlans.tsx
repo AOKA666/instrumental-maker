@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { type UiStrings } from "@/lib/ui-strings";
+import { goToCheckout, planIdFor, type TierId } from "@/lib/checkout-client";
 
 export type PlanData = {
   nameFree: string;
@@ -13,19 +14,31 @@ export type PlanData = {
   studioRest: string;
   studioAnnualRest: string;
   ctaFree: string;
-  comingSoon: string;
 };
 
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads. The site still launches free
- * first (no payment connection is turned on by a repair), so each paid card
- * carries exactly ONE disabled "Coming soon" button — one per card, never one
- * per billing period — and the free card keeps its single link into the tool.
+ * card shows and which yearly figures it reads. Each paid card's button starts
+ * the Waffo checkout for the plan of the billing period selected right now
+ * (fast_monthly / fast_annual, studio_monthly / studio_annual); the free card
+ * keeps its single link into the tool.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [busy, setBusy] = useState<TierId | null>(null);
+  const [error, setError] = useState("");
   const p = strings.pages.pricing;
+
+  async function start(tier: TierId) {
+    if (busy) return;
+    setError("");
+    setBusy(tier);
+    const ok = await goToCheckout(planIdFor(tier, annual ? "annual" : "monthly"));
+    if (!ok) {
+      setBusy(null);
+      setError(p.checkoutFailed);
+    }
+  }
 
   return (
     <>
@@ -47,6 +60,12 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           {p.annual}
         </button>
       </div>
+
+      {error ? (
+        <p className="checkout-error" role="status">
+          {error}
+        </p>
+      ) : null}
 
       <div className="plan-grid">
         <article className="plan-card">
@@ -80,8 +99,14 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.fastAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
+          <button
+            type="button"
+            className="btn btn-primary plan-cta"
+            onClick={() => void start("fast")}
+            disabled={busy !== null}
+            aria-busy={busy === "fast"}
+          >
+            {busy === "fast" ? p.startingCheckout : p.startFast}
           </button>
         </article>
 
@@ -104,8 +129,14 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
+          <button
+            type="button"
+            className="btn btn-primary plan-cta"
+            onClick={() => void start("studio")}
+            disabled={busy !== null}
+            aria-busy={busy === "studio"}
+          >
+            {busy === "studio" ? p.startingCheckout : p.startStudio}
           </button>
         </article>
       </div>
