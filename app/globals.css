@@ -737,6 +737,88 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .model-count { font-variant-numeric: tabular-nums; color: var(--text, #e8f1ec); }
 .tool-note { margin-top: 10px; font-size: 14px; color: var(--warn, #f2b34c); }
 .tool-alert { margin-top: 10px; font-size: 14px; color: var(--warn, #f2b34c); }
+
+/* --- Paywall moments (components/Paywall): one offer card per tool state --- */
+.paywall-slot { margin-top: 16px; }
+.paywall-card {
+  background: var(--surface-raised, #1d3a33);
+  border: 2px solid var(--secondary, #7fb6a4);
+  border-radius: var(--radius-inner, 10px);
+  padding: 16px;
+  color: var(--text, #efece3);
+  text-align: left;
+}
+.paywall-card-limit { background: var(--surface, #17302a); }
+.paywall-card-result { border-color: var(--accent, #f2b34c); }
+.paywall-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display, inherit);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text, #efece3);
+}
+.paywall-card .paywall-lead,
+.paywall-card .paywall-note {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-quiet, #b9c9c0);
+}
+.paywall-bullets { margin: 0 0 12px; padding-left: 22px; list-style: disc outside; }
+.paywall-bullets li { margin-bottom: 6px; font-size: 14px; line-height: 1.5; color: var(--text, #efece3); }
+.paywall-bullets li::marker { color: var(--accent, #f2b34c); }
+.paywall-limits { margin: 0 0 8px; font-size: 14px; color: var(--text, #efece3); }
+.paywall-workaround { margin: 0 0 12px; font-size: 14px; color: var(--text-quiet, #b9c9c0); }
+.paywall-offer { margin-top: 4px; }
+.paywall-cta { width: 100%; font-size: 1rem; }
+.paywall-terms { margin: 8px 0 0; font-size: 13px; color: var(--text-quiet, #b9c9c0); }
+.paywall-compare { margin: 4px 0 0; font-size: 13px; color: var(--text-quiet, #b9c9c0); }
+.paywall-card .paywall-note { color: var(--text, #efece3); }
+.paywall-dismiss {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  margin-top: 6px;
+  font: inherit;
+  font-size: 13px;
+  min-height: 24px;
+  color: var(--accent, #f2b34c);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Phone: the same single offer as a dismissible bottom sheet. */
+.paywall-sheet { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; }
+.paywall-sheet-backdrop { position: absolute; inset: 0; background: rgb(6 14 12 / 0.66); }
+.paywall-sheet-panel {
+  position: relative;
+  width: 100%;
+  max-height: 76vh;
+  max-height: 76dvh;
+  overflow: auto;
+  background: var(--surface, #17302a);
+  border-top: 2px solid var(--secondary, #7fb6a4);
+  border-radius: 16px 16px 0 0;
+  padding: 52px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 32px rgb(6 14 12 / 0.5);
+}
+.paywall-sheet-panel:focus { outline: none; }
+.paywall-sheet-panel:focus-visible { outline: 3px solid var(--accent, #f2b34c); outline-offset: -3px; }
+.paywall-sheet-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-inner, 10px);
+  border: 2px solid var(--secondary, #7fb6a4);
+  background: var(--surface-raised, #1d3a33);
+  color: var(--text, #efece3);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.paywall-sheet-close:hover { border-color: var(--accent, #f2b34c); }
 .field-hint { margin-top: 8px; font-size: 14px; color: var(--text-muted, rgba(232, 241, 236, 0.66)); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .sr-media { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

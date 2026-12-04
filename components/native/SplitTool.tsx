@@ -14,7 +14,8 @@ import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
-import { track } from "@/lib/track";
+import { track, installShipsiteFunnel } from "@/lib/track";
+import { PaywallMoments } from "@/components/Paywall";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -161,6 +162,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   const laneKeys = useMemo(() => (stems === "2" ? TWO_MODE : FOUR_MODE), [stems]);
   const duration = lanes[0] ? lanes[0].left.length / SR : 0;
+
+  // The selling-funnel delegate (lib/track.ts): it reports paywall_shown and
+  // cta_click for the paywall moments below. Installing is idempotent.
+  useEffect(() => {
+    installShipsiteFunnel(track);
+  }, []);
 
   const trackUrl = useCallback((url: string) => {
     urlPoolRef.current.push(url);
@@ -736,6 +743,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   /* ---------- render ---------- */
 
+  // One paywall moment at a time, driven by the tool's own state: the free
+  // limit before a run, the wait during one, the offer beside the finished
+  // result. An error state carries no paid card at all, so a state never
+  // shows two paid choices and wait and result never show together.
+  const paywallMoment: "wait" | "limit" | "result" | null =
+    phase === "working" ? "wait" : phase === "success" ? "result" : phase === "error" ? null : longWarnMin !== null ? "limit" : null;
   const primaryLabel =
     phase === "idle" ? t.primaryNotReady : phase === "working" ? t.primaryStop : phase === "success" ? t.reset : t.primaryReady;
   const primaryCls = phase === "success" ? "btn btn-secondary" : "btn btn-primary";
@@ -801,11 +814,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 {t.choose}
               </button>
             </div>
-            {longWarnMin !== null && (
-              <p className="tool-alert" role="status">
-                {format(t.longFileWarn, { minutes: String(longWarnMin) })}
-              </p>
-            )}
+            <PaywallMoments moment={paywallMoment === "limit" ? "limit" : null} limitMinutes={longWarnMin} />
           </div>
           <div className="field">
             <label htmlFor="im-stems">{t.stemsLabel}</label>
@@ -884,6 +893,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             >
               <span style={{ width: `${(overall * 100).toFixed(1)}%` }} />
             </div>
+            <PaywallMoments moment={paywallMoment === "wait" ? "wait" : null} freeSeconds={etaSec} />
             <p className="stage-line">
               <span>{stageLineLabel}</span>
               {segInfo && stage === "separating" && (
@@ -1057,6 +1067,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 );
               })}
             </ul>
+            <PaywallMoments moment={paywallMoment === "result" ? "result" : null} />
           </>
         )}
 

@@ -212,49 +212,12 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-30"
-    },
-    {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Your Account — Instrumental Maker",
-      "description": "Sign in to see your plan, your remaining cloud generations this month, and your billing settings.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "detail",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "e6e81264d2d7ddac99bf2721b3792827d017240556ca3fec707b2e8fe984bb75",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:177db6135c14cb15530fc832008d5e37eb92470909af98d1a441d928e3d89ac0",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-11-30"
     }
   ],
   "nav": [
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
-    {
-      "label": "Account",
-      "href": "/account/"
     }
   ],
   "navGroups": [],
@@ -565,34 +528,6 @@
                 ]
               }
             ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "short headline; the sign-in state is the empty state",
-            "emphasis": "lead"
-          },
-          {
-            "type": "dataGrid",
-            "variant": "account facts as labelled data rows: plan, generations left",
-            "source": "what-you-see"
-          },
-          {
-            "type": "prose",
-            "variant": "short reference paragraphs in the reading column",
-            "source": "billing-changes"
           },
           {
             "type": "footer"
@@ -1240,10 +1175,6 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
-        },
-        {
-          "label": "Your account",
-          "href": "/account/"
         }
       ]
     },
