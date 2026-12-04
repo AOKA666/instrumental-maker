@@ -27,11 +27,11 @@
         },
         {
           "title": "A plan, billing or account question",
-          "body": "Include the name on the subscription and roughly when you paid, so billing can find the right record."
+          "body": "Include the name on the subscription and roughly when you paid, so billing can find the right record. For a refund, the [refund policy](/refund-policy/) says what is covered."
         },
         {
           "title": "A privacy or deletion request",
-          "body": "Say what you want deleted and the email address the purchase was made with. See the privacy policy for what is stored and for how long before you write."
+          "body": "Say what you want deleted and the email address the purchase was made with. See the [privacy policy](/privacy/) for what is stored and for how long before you write."
         }
       ]
     },

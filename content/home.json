@@ -62,7 +62,7 @@
     {
       "id": "privacy-first",
       "title": "Your song stays yours",
-      "body": "On the free path the split runs on your own device: your audio is never uploaded.",
+      "body": "On the free path the split runs on your own device: your audio is never uploaded — the [privacy policy](/privacy/) explains the one case where a file does leave your device.",
       "items": [
         {
           "title": "Free splits upload nothing",
@@ -114,7 +114,7 @@
     },
     {
       "question": "What happens to the files I split?",
-      "answer": "On the free path, nowhere — the audio stays on your device the whole time. Only a paid cloud split sends your file to the site's server, and how that is handled is set out in the [privacy policy](/privacy/)."
+      "answer": "On the free path, nowhere — the audio stays on your device the whole time. Only a paid cloud split sends your file to the site's server, and how that is handled is set out in the [privacy policy](/privacy/). What the site stores in your browser is described in the [cookie policy](/cookie-policy/) — functional cookies only, no advertising or tracking."
     }
   ],
   "schema": {

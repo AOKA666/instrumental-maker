@@ -49,6 +49,17 @@ const SLOW_NOTE =
 const SAMPLE_TRACK_CREDIT = "“Goodbar Good night” by Thespinwires";
 const SAMPLE_TRACK_SOURCE = "https://ccmixter.org/files/Thespinwires/66151";
 
+// Funnel: tool_start marks the page's first real use of the tool — a file
+// chosen or dropped, or the split mode picked, whichever comes first — and
+// fires once per page load. Props stay short facts (the stem count), never
+// file contents; task_start below still marks the split itself starting.
+let toolStartSent = false;
+function trackToolStart(stems: "2" | "4"): void {
+  if (toolStartSent) return;
+  toolStartSent = true;
+  track("tool_start", { stems });
+}
+
 function sampleCreditLine(t: UiStrings["tool"]) {
   return (
     <>
@@ -186,6 +197,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const onPickFile = useCallback(
     (f: File | null) => {
       if (!f) return;
+      trackToolStart(stems);
       releaseUrls();
       audioRefs.current.forEach((el) => {
         if (el) {
@@ -220,7 +232,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       probe.onerror = () => URL.revokeObjectURL(probeUrl);
       probe.src = probeUrl;
     },
-    [releaseUrls],
+    [releaseUrls, stems],
   );
 
   /* ---------- the split ---------- */
@@ -816,7 +828,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               data-tool-input="stems"
               aria-label="stems"
               value={stems}
-              onChange={(e) => setStems(e.currentTarget.value === "4" ? "4" : "2")}
+              onChange={(e) => {
+                const v = e.currentTarget.value === "4" ? "4" : "2";
+                setStems(v);
+                trackToolStart(v);
+              }}
             >
               <option value="2">{t.option2}</option>
               <option value="4">{t.option4}</option>
