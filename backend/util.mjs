@@ -23,6 +23,15 @@ export async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Base64 SHA-256 (Waffo's REST signing hashes the body this way). */
+export async function sha256Base64(text) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  const view = new Uint8Array(digest);
+  let binary = "";
+  for (let i = 0; i < view.length; i += 1) binary += String.fromCharCode(view[i]);
+  return btoa(binary);
+}
+
 export function randomHex(bytes = 8) {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);

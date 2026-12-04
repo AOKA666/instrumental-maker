@@ -1,13 +1,178 @@
-// The /api/pay/* family. Until the owner's payment platform keys exist
-// (PAYMENT_PROVIDER + PAYMENT_SECRET_KEY), checkout, the webhook and the
-// billing portal answer 503 payment_not_connected — nothing is for sale on a
-// free-first launch. GET /api/pay/plan always answers: the visitor's limits,
-// and every plan's limits under "plans" (never null).
+// The /api/pay/* family, on the owner's payment platform Waffo (never Stripe).
+//
+//   GET  /api/pay/plan      every plan's limits under "plans" (always answers)
+//   POST /api/pay/checkout  a plan id -> a Waffo hosted checkout URL
+//   POST /api/pay/webhook   Waffo's signed event -> the order + the entitlement
+//   POST /api/pay/portal    billing help for a signed-in buyer
+//
+// The price catalog below mirrors the approved pricing contract
+// (.shipsite/plan/pricing.md): Fast $9/mo with a $4.50 first month for a
+// first-time buyer, Fast $90/yr, Studio $19/mo, Studio $180/yr. Each entry
+// names the Waffo subscription product created for the owner's store
+// (instrumental-maker-z5ylb47g), so the amount Waffo charges is the amount the
+// pricing page prints.
+//
+// Secrets stay server-side (bound on the Worker, never in a page or a
+// response): PAYMENT_PROVIDER=waffo, PAYMENT_TEST_MERCHANT_ID /
+// PAYMENT_TEST_PRIVATE_KEY (test mode, preview and dev) and
+// PAYMENT_LIVE_MERCHANT_ID / PAYMENT_LIVE_PRIVATE_KEY once the owner adds the
+// live pair. Webhooks are verified with Waffo's own public key (waffo.mjs).
 
-import { json, TIERS, tierFor, sessionFor, monthPeriod, nextPeriodStartIso, withTimeout } from "./util.mjs";
+import {
+  json,
+  readJson,
+  nowIso,
+  randomHex,
+  sha256Hex,
+  visitorKey,
+  sessionFor,
+  TIERS,
+  tierFor,
+  monthPeriod,
+  nextPeriodStartIso,
+  withTimeout,
+} from "./util.mjs";
+import { createWaffoCheckout, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
 
-function payConfigured(env) {
-  return Boolean(env.PAYMENT_PROVIDER && env.PAYMENT_SECRET_KEY);
+/** The approved price catalog, one Waffo product per entry. */
+export const PLANS = {
+  fast_monthly: {
+    id: "fast_monthly",
+    tier: "fast",
+    billing_period: "monthly",
+    amount_usd: 9,
+    intro_amount_usd: 4.5,
+    product_id: "PROD_6kuOxcoEIBZhdzmq1h35Kk",
+    label: "Instrumental Maker Fast, monthly",
+  },
+  fast_annual: {
+    id: "fast_annual",
+    tier: "fast",
+    billing_period: "annual",
+    amount_usd: 90,
+    intro_amount_usd: null,
+    product_id: "PROD_5lC0eJXvHqVRpBi25QesnH",
+    label: "Instrumental Maker Fast, yearly",
+  },
+  studio_monthly: {
+    id: "studio_monthly",
+    tier: "studio",
+    billing_period: "monthly",
+    amount_usd: 19,
+    intro_amount_usd: null,
+    product_id: "PROD_7QQyeUd5eZ4PImWPvvZPCT",
+    label: "Instrumental Maker Studio, monthly",
+  },
+  studio_annual: {
+    id: "studio_annual",
+    tier: "studio",
+    billing_period: "annual",
+    amount_usd: 180,
+    intro_amount_usd: null,
+    product_id: "PROD_6rETkCNYL6tzRqImAr4QnZ",
+    label: "Instrumental Maker Studio, yearly",
+  },
+};
+
+const NOT_CONNECTED = "Paid plans aren't open yet — the free tool needs no account.";
+
+/** One line, no stack trace, whatever the provider or the runtime threw. */
+function plainMessage(error, fallback) {
+  const raw = String(error?.message ?? error ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!raw || raw === "payment_not_connected") return fallback;
+  return raw.slice(0, 200);
+}
+
+/**
+ * A tier name with an optional billing period ("fast" + "annual",
+ * "fast-annual", "studio_monthly") resolves to one catalog entry. The default
+ * period is monthly: the pricing page opens on monthly.
+ */
+export function resolvePlan(name, billingPeriod) {
+  const clean = String(name ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  if (!clean) return null;
+  if (PLANS[clean]) return PLANS[clean];
+  const period = String(billingPeriod ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+  const wantsAnnual = period === "annual" || period === "yearly" || period === "year" || period === "annually";
+  if (clean === "fast" || clean === "studio") {
+    return PLANS[`${clean}_${wantsAnnual ? "annual" : "monthly"}`] ?? null;
+  }
+  if (clean === "monthly" || clean === "annual" || clean === "yearly") {
+    return null;
+  }
+  // "fast_yearly", "studio_annually", "fast_month"
+  if (clean.startsWith("fast_") || clean.startsWith("studio_")) {
+    const tier = clean.split("_")[0];
+    const rest = clean.slice(tier.length + 1);
+    const annual = rest.startsWith("annual") || rest.startsWith("year");
+    return PLANS[`${tier}_${annual ? "annual" : "monthly"}`] ?? null;
+  }
+  return null;
+}
+
+/** Store one funnel event (shipsite_events, the same table /api/_site/events writes). */
+async function recordEvent(env, request, name, props, visitor) {
+  if (!env.DB) return;
+  try {
+    const key = visitor ?? (await visitorKey(request));
+    await env.DB.prepare(
+      "INSERT INTO shipsite_events (id, name, path, props, visitor, occurred_at) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+      .bind(`evt_${randomHex(8)}`, name, "/pricing/", JSON.stringify(props ?? {}).slice(0, 2000), key, nowIso())
+      .run();
+  } catch (error) {
+    // A funnel row must never cost the visitor their checkout.
+    console.warn(`pay-event-failed:${name}: ${error?.message ?? error}`);
+  }
+}
+
+/**
+ * Whether this buyer has already paid us (the intro price is for a first-time
+ * buyer only). A signed-in buyer is matched on their subject, otherwise a
+ * valid email from the request is used. null = we cannot tell yet, and Waffo
+ * then applies its own once-per-subscription trial cycle.
+ */
+async function priorPurchase(env, session, email) {
+  if (!env.DB) return null;
+  const sub = session?.user_sub ?? null;
+  const mail = (email || session?.email || "").toString().trim().toLowerCase();
+  if (!sub && !mail) return null;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT 1 AS n FROM shipsite_orders WHERE status = 'paid' AND (buyer_sub = ? OR lower(buyer_email) = ?) LIMIT 1",
+    )
+      .bind(sub, mail)
+      .first();
+    return Boolean(row);
+  } catch {
+    return null;
+  }
+}
+
+/** Where Waffo sends the buyer back: the site's own address. */
+function siteBase(env, request) {
+  const origin = new URL(request.url).origin;
+  let configured = "";
+  try {
+    configured = new URL(String(env.NEXT_PUBLIC_SITE_URL ?? "")).origin;
+  } catch {
+    configured = "";
+  }
+  // A preview/dev host in the var is not the buyer's address; the request's
+  // own origin is. On the live domain both agree.
+  if (!configured || /\.shipsite-preview\.dev$|\.workers\.dev$|^https?:\/\/localhost/.test(configured)) {
+    return origin;
+  }
+  return configured;
 }
 
 export async function handlePayPlan(request, env) {
@@ -34,8 +199,7 @@ export async function handlePayPlan(request, env) {
   if (env.DB && session) {
     try {
       const row = await withTimeout(
-        env.DB
-          .prepare("SELECT cloud_runs FROM shipsite_usage WHERE subject = ? AND period = ?")
+        env.DB.prepare("SELECT cloud_runs FROM shipsite_usage WHERE subject = ? AND period = ?")
           .bind(session.user_sub, monthPeriod())
           .first(),
         5000,
@@ -59,33 +223,412 @@ export async function handlePayPlan(request, env) {
     },
     resets_at: resetsAt,
     plans: TIERS,
+    // The paid plans as they are sold: amount, period and the provider, so a
+    // client shows the same numbers the pricing page prints.
+    price_catalog: Object.values(PLANS).map((plan) => ({
+      id: plan.id,
+      tier: plan.tier,
+      billing_period: plan.billing_period,
+      amount_usd: plan.amount_usd,
+      intro_amount_usd: plan.intro_amount_usd,
+    })),
+    payment_ready: waffoReady(env),
   });
 }
 
 export async function handlePayCheckout(request, env) {
-  if (!payConfigured(env)) {
-    return json({ error: "payment_not_connected", detail: "Paid plans aren't open yet — the free tool needs no account." }, 503);
+  const body = await readJson(request, 8_000);
+  const plan = resolvePlan(body?.plan ?? body?.tier ?? body?.plan_id, body?.billing_period ?? body?.period);
+  if (!plan) {
+    return json(
+      { error: "invalid_plan", detail: "Choose a plan: fast_monthly, fast_annual, studio_monthly or studio_annual." },
+      400,
+    );
   }
-  const session = await sessionFor(request, env);
-  if (!session) return json({ error: "not_signed_in" }, 401);
-  // Reached only once the owner's payment platform is connected; the provider
-  // call is wired in the run that turns payments on (the contract's
-  // payments section), never before the keys exist.
-  return json({ error: "payment_not_connected", detail: "Checkout isn't wired for this payment provider yet." }, 503);
+  let session = null;
+  try {
+    session = await withTimeout(sessionFor(request, env), 4000, "checkout_session");
+  } catch {
+    session = null;
+  }
+  const email = typeof body?.email === "string" ? body.email.trim().slice(0, 254) : "";
+  const where = typeof body?.where === "string" ? body.where.slice(0, 60) : "pricing";
+  const prior = await priorPurchase(env, session, email);
+  const useIntro = plan.intro_amount_usd !== null && prior !== true;
+  const amount = useIntro ? plan.intro_amount_usd : plan.amount_usd;
+  const ref = `cs_${randomHex(10)}`;
+
+  // The funnel row goes in before the provider is called, so an attempt Waffo
+  // later refuses is still counted (checkout_started follows the page's
+  // paywall_shown / cta_click).
+  await recordEvent(
+    env,
+    request,
+    "checkout_started",
+    {
+      plan: plan.id,
+      tier: plan.tier,
+      billing_period: plan.billing_period,
+      amount_usd: amount,
+      list_price_usd: plan.amount_usd,
+      intro: useIntro,
+      provider: "waffo",
+      where,
+      signed_in: Boolean(session),
+      checkout_ref: ref,
+    },
+    session?.user_sub ? `sub:${session.user_sub}` : undefined,
+  );
+
+  if (!waffoReady(env)) {
+    return json({ error: "payment_not_connected", detail: NOT_CONNECTED }, 503);
+  }
+
+  const base = siteBase(env, request);
+  const metadata = {
+    shipsite_project_id: String(env.SHIPSITE_PROJECT_ID ?? ""),
+    shipsite_tier_id: plan.tier,
+    shipsite_plan_id: plan.id,
+    shipsite_billing_period: plan.billing_period,
+    checkout_ref: ref,
+    ...(session?.user_sub ? { shipsite_user_sub: String(session.user_sub) } : {}),
+  };
+
+  let checkout;
+  try {
+    checkout = await createWaffoCheckout(env, {
+      productId: plan.product_id,
+      successUrl: `${base}/pricing/?checkout=success&ref=${ref}`,
+      cancelUrl: `${base}/pricing/?checkout=cancel&ref=${ref}`,
+      metadata,
+      orderRef: ref,
+      withTrial: useIntro,
+      buyer: session ? { sub: session.user_sub, email: session.email ?? email } : email ? { email } : null,
+    });
+  } catch (error) {
+    console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
+    return json(
+      {
+        error: "checkout_failed",
+        detail: plainMessage(error, "The payment platform couldn't start this checkout; nothing was charged."),
+      },
+      502,
+    );
+  }
+
+  const checkoutUrl = checkout?.checkoutUrl ?? checkout?.url ?? checkout?.redirectUrl;
+  if (!checkoutUrl) {
+    return json(
+      { error: "checkout_failed", detail: "The payment platform didn't return a checkout link; nothing was charged." },
+      502,
+    );
+  }
+
+  // The attempt is visible in the record from this moment, under the ref the
+  // webhook settles it by.
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO shipsite_orders
+           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          `ref:${ref}`,
+          String(checkout.sessionId ?? ""),
+          plan.tier,
+          plan.id,
+          plan.billing_period,
+          amount,
+          session?.user_sub ?? null,
+          session?.email ?? email ?? null,
+          waffoMode(env) === "test" ? 1 : 0,
+          JSON.stringify({ where, checkout_url: checkoutUrl }).slice(0, 4000),
+          nowIso(),
+          nowIso(),
+        )
+        .run();
+    } catch (error) {
+      console.warn(`pay-order-pending-failed:${ref}: ${error?.message ?? error}`);
+    }
+  }
+
+  return json({
+    ok: true,
+    checkout_url: checkoutUrl,
+    checkout_ref: ref,
+    session_id: checkout.sessionId ?? null,
+    plan: plan.id,
+    tier: plan.tier,
+    billing_period: plan.billing_period,
+    amount_usd: amount,
+    list_price_usd: plan.amount_usd,
+    currency: "USD",
+    provider: "waffo",
+    expires_at: checkout.expiresAt ?? null,
+  });
+}
+
+const PAID_EVENTS = new Set([
+  "order.completed",
+  "subscription.activated",
+  "subscription.payment_succeeded",
+  "subscription.renewed",
+  "subscription.recovered",
+  "checkout.completed",
+]);
+const ENDED_EVENTS = new Set(["subscription.canceled"]);
+const REFUND_EVENTS = new Set(["refund.succeeded"]);
+
+function numberOrNull(value) {
+  const n = Number(String(value ?? "").replace(/[^0-9.\-]/g, ""));
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+}
+
+/**
+ * Writes one verified Waffo event: the order row and the entitlement, once per
+ * provider payment id (a retried delivery records nothing twice), plus the
+ * purchase/refund row in the selling funnel.
+ */
+export async function recordWaffoEvent(env, event) {
+  const type = String(event?.eventType ?? "");
+  const data = event?.data ?? {};
+  const paymentId = String(data.orderId ?? data.paymentId ?? event?.eventId ?? "");
+  if (!paymentId) return { recorded: false, reason: "no_payment_id" };
+  const kind = REFUND_EVENTS.has(type)
+    ? "refunded"
+    : ENDED_EVENTS.has(type)
+      ? "canceled"
+      : PAID_EVENTS.has(type)
+        ? "paid"
+        : "other";
+  if (kind === "other") return { recorded: false, reason: "ignored_event", event_type: type };
+
+  const meta = data.orderMetadata ?? {};
+  const plan = PLANS[String(meta.shipsite_plan_id ?? "")] ?? null;
+  const tier = plan?.tier ?? (meta.shipsite_tier_id ? String(meta.shipsite_tier_id) : null);
+  const billingPeriod =
+    plan?.billing_period ?? (meta.shipsite_billing_period ? String(meta.shipsite_billing_period) : null);
+  const amount = numberOrNull(data.chargedAmount ?? data.refundedAmount ?? data.amount ?? data.listPrice?.total);
+  const currency = String(data.currency ?? "USD").toUpperCase().slice(0, 8);
+  const buyerSub = data.merchantProvidedBuyerIdentity ?? meta.shipsite_user_sub ?? null;
+  const buyerEmail = data.buyerEmail ?? null;
+  const ref = data.orderMerchantExternalId ?? meta.checkout_ref ?? null;
+  const isTest = event?.mode === "test" ? 1 : 0;
+  const now = nowIso();
+  const raw = JSON.stringify(event).slice(0, 8000);
+  if (!env.DB) return { recorded: false, reason: "no_storage" };
+
+  let changed = 0;
+  if (kind === "paid") {
+    if (ref) {
+      const res = await env.DB.prepare(
+        `UPDATE shipsite_orders
+            SET provider_payment_id = ?, status = 'paid', amount_usd = COALESCE(?, amount_usd),
+                currency = ?, buyer_sub = COALESCE(?, buyer_sub), buyer_email = COALESCE(?, buyer_email),
+                tier = COALESCE(?, tier), plan = COALESCE(?, plan), billing_period = COALESCE(?, billing_period),
+                raw = ?, updated_at = ?, paid_at = ?
+          WHERE provider_payment_id = ? AND status <> 'paid'`,
+      )
+        .bind(
+          paymentId,
+          amount,
+          currency,
+          buyerSub,
+          buyerEmail,
+          tier,
+          plan?.id ?? null,
+          billingPeriod,
+          raw,
+          now,
+          now,
+          `ref:${ref}`,
+        )
+        .run();
+      changed = res?.meta?.changes ?? 0;
+    }
+    if (!changed) {
+      const res = await env.DB.prepare(
+        `INSERT OR IGNORE INTO shipsite_orders
+           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at, paid_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          paymentId,
+          String(event.eventId ?? ""),
+          tier,
+          plan?.id ?? null,
+          billingPeriod,
+          amount,
+          currency,
+          buyerSub,
+          buyerEmail,
+          isTest,
+          raw,
+          now,
+          now,
+          now,
+        )
+        .run();
+      changed = res?.meta?.changes ?? 0;
+    }
+  } else {
+    const status = kind === "refunded" ? "refunded" : "canceled";
+    const res = await env.DB.prepare(
+      "UPDATE shipsite_orders SET status = ?, raw = ?, updated_at = ? WHERE provider_payment_id = ? AND status <> ?",
+    )
+      .bind(status, raw, now, paymentId, status)
+      .run();
+    changed = res?.meta?.changes ?? 0;
+    if (!changed) {
+      // A refund for an order we never saw still belongs in the record.
+      const ins = await env.DB.prepare(
+        `INSERT OR IGNORE INTO shipsite_orders
+           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          paymentId,
+          String(event.eventId ?? ""),
+          tier,
+          plan?.id ?? null,
+          billingPeriod,
+          amount,
+          currency,
+          status,
+          buyerSub,
+          buyerEmail,
+          isTest,
+          raw,
+          now,
+          now,
+        )
+        .run();
+      changed = ins?.meta?.changes ?? 0;
+    }
+  }
+
+  if (!changed) return { recorded: false, reason: "duplicate", payment_id: paymentId };
+
+  // The entitlement: a paid plan for the buyer we can name, revoked on a
+  // refund or a termination.
+  if (buyerSub && tier) {
+    try {
+      if (kind === "paid") {
+        await env.DB.prepare(
+          `INSERT INTO shipsite_subscriptions
+             (user_sub, tier, billing_period, status, provider, provider_customer_id, current_period_end, amount_usd, updated_at)
+           VALUES (?, ?, ?, 'active', 'waffo', ?, ?, ?, ?)
+           ON CONFLICT(user_sub) DO UPDATE SET
+             tier = excluded.tier, billing_period = excluded.billing_period, status = 'active',
+             provider = 'waffo',
+             provider_customer_id = COALESCE(excluded.provider_customer_id, shipsite_subscriptions.provider_customer_id),
+             current_period_end = COALESCE(excluded.current_period_end, shipsite_subscriptions.current_period_end),
+             amount_usd = COALESCE(excluded.amount_usd, shipsite_subscriptions.amount_usd),
+             updated_at = excluded.updated_at`,
+        )
+          .bind(
+            String(buyerSub),
+            tier,
+            billingPeriod,
+            data.subscriptionId ?? paymentId,
+            data.currentPeriodEnd ?? data.periodEnd ?? null,
+            amount,
+            now,
+          )
+          .run();
+      } else {
+        await env.DB.prepare("UPDATE shipsite_subscriptions SET status = ?, updated_at = ? WHERE user_sub = ?")
+          .bind(kind === "refunded" ? "refunded" : "canceled", now, String(buyerSub))
+          .run();
+      }
+    } catch (error) {
+      console.warn(`pay-entitlement-failed:${paymentId}: ${error?.message ?? error}`);
+    }
+  }
+
+  const visitor = `waffo:${(await sha256Hex(paymentId)).slice(0, 16)}`;
+  await recordEvent(
+    env,
+    null,
+    kind === "paid" ? "purchase" : kind === "refunded" ? "refund" : "subscription_canceled",
+    {
+      plan: plan?.id ?? null,
+      tier: tier ?? null,
+      billing_period: billingPeriod ?? null,
+      amount_usd: amount,
+      currency,
+      provider: "waffo",
+      order_id: paymentId,
+      event_type: type,
+      test: Boolean(isTest),
+    },
+    visitor,
+  );
+
+  return { recorded: true, status: kind, payment_id: paymentId, tier: tier ?? null };
 }
 
 export async function handlePayWebhook(request, env) {
-  if (!payConfigured(env)) {
-    return json({ error: "payment_not_connected", detail: "No payment platform is connected to this site yet." }, 503);
+  if (!waffoReady(env)) {
+    return json({ error: "payment_not_connected", detail: "No payment platform is connected on this copy yet." }, 503);
   }
-  return json({ error: "webhook_not_configured", detail: "The webhook isn't registered for this provider yet." }, 503);
+  let raw = "";
+  try {
+    raw = await request.text();
+  } catch {
+    return json({ error: "invalid_body", detail: "The webhook body could not be read." }, 400);
+  }
+  if (!raw || raw.length > 200_000) {
+    return json({ error: "invalid_body", detail: "The webhook body is empty or too large." }, 400);
+  }
+  // Never trust an unsigned body: Waffo signs `t.body` with its own key for
+  // this environment's mode.
+  const verified = await verifyWaffoWebhook(env, raw, request.headers.get("x-waffo-signature"));
+  if (!verified) {
+    return json({ error: "invalid_signature", detail: "This event could not be verified, so nothing was recorded." }, 401);
+  }
+  let event;
+  try {
+    event = JSON.parse(raw);
+  } catch {
+    return json({ error: "invalid_body", detail: "The webhook body is not JSON." }, 400);
+  }
+  // A test-mode event never grants a plan on a live Worker.
+  if (event?.mode && waffoMode(env) && event.mode !== waffoMode(env)) {
+    return json({ ok: true, ignored: "mode_mismatch" });
+  }
+  try {
+    const result = await recordWaffoEvent(env, event);
+    return json({ ok: true, ...result });
+  } catch (error) {
+    console.warn(`pay-webhook-failed: ${error?.message ?? error}`);
+    return json(
+      { error: "webhook_record_failed", detail: "The event was verified but could not be recorded; it will be retried." },
+      500,
+    );
+  }
 }
 
 export async function handlePayPortal(request, env) {
-  if (!payConfigured(env)) {
-    return json({ error: "payment_not_connected", detail: "Billing isn't open yet." }, 503);
+  if (!waffoReady(env)) {
+    return json({ error: "payment_not_connected", detail: "Billing isn't open on this copy yet." }, 503);
   }
-  const session = await sessionFor(request, env);
-  if (!session) return json({ error: "not_signed_in" }, 401);
-  return json({ error: "portal_not_configured", detail: "The billing portal isn't wired for this provider yet." }, 503);
+  let session = null;
+  try {
+    session = await withTimeout(sessionFor(request, env), 4000, "portal_session");
+  } catch {
+    session = null;
+  }
+  if (!session) {
+    return json({ error: "not_signed_in", detail: "Sign in to manage a plan; the free tool needs no account." }, 401);
+  }
+  // Waffo hosts receipts and cancellation behind the buyer's own checkout
+  // link; there is no separate portal endpoint here.
+  const base = siteBase(env, request);
+  return json({
+    ok: true,
+    url: `${base}/pricing/`,
+    detail: "Manage or cancel a plan from the link in your Waffo receipt, or contact us and we will do it for you.",
+  });
 }

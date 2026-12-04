@@ -71,7 +71,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://instrumentalmaker.online"
 SHIPSITE_ENVIRONMENT = "production"
 # SHA-256 of the owner's forwarding address, never the address itself:
 # SHIPSITE_MAIL_FORWARD_TO is a secret on the production Worker, set by Shipsite.

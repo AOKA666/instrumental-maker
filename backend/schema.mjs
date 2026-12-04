@@ -20,6 +20,10 @@ const DDL = [
   "CREATE TABLE IF NOT EXISTS shipsite_events ( id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, visitor TEXT, occurred_at TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_events_occurred ON shipsite_events (occurred_at)",
   "CREATE INDEX IF NOT EXISTS idx_events_visitor ON shipsite_events (visitor, occurred_at)",
+  "CREATE TABLE IF NOT EXISTS shipsite_orders ( id TEXT PRIMARY KEY, provider TEXT NOT NULL DEFAULT 'waffo', provider_mode TEXT NOT NULL DEFAULT 'test', provider_payment_id TEXT NOT NULL UNIQUE, provider_session_id TEXT, tier TEXT, plan TEXT, billing_period TEXT, amount_usd REAL, currency TEXT NOT NULL DEFAULT 'USD', status TEXT NOT NULL DEFAULT 'paid', buyer_sub TEXT, buyer_email TEXT, test INTEGER NOT NULL DEFAULT 0, raw TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, paid_at TEXT )",
+  "CREATE INDEX IF NOT EXISTS idx_orders_created ON shipsite_orders (created_at)",
+  "CREATE INDEX IF NOT EXISTS idx_orders_session ON shipsite_orders (provider_session_id)",
+  "CREATE INDEX IF NOT EXISTS idx_orders_buyer ON shipsite_orders (buyer_sub)",
 ];
 
 let ready = null;

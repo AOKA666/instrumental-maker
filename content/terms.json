@@ -25,7 +25,7 @@
     {
       "id": "plans",
       "title": "Plans and billing",
-      "body": "Paid subscriptions are billed monthly or yearly through Stripe and renew until cancelled. Each plan includes a monthly allowance of cloud generations; unused allowance does not roll over. The current plans and prices are on the pricing page, and cancellation and refunds follow the refund policy."
+      "body": "Paid subscriptions are billed monthly or yearly through Waffo and renew until cancelled. Each plan includes a monthly allowance of cloud generations; unused allowance does not roll over. The current plans and prices are on the pricing page, and cancellation and refunds follow the refund policy."
     },
     {
       "id": "acceptable-use",
