@@ -1,5 +1,5 @@
 // Idempotent schema bootstrap for the site's D1, generated from migrations/
-// 0001-0006. The real databases are migrated with `wrangler d1 migrations
+// 0001-0007. The real databases are migrated with `wrangler d1 migrations
 // apply` (migrations/ is the record); this only heals a fresh or unmigrated
 // D1 (QA's local smoke environment, a newly created binding) so /api answers
 // instead of SQLITE_ERROR no-such-table. Best-effort: never throws, retries
@@ -14,7 +14,7 @@ const DDL = [
   "CREATE TABLE IF NOT EXISTS shipsite_sessions ( id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, user_sub TEXT NOT NULL, user_email TEXT NOT NULL, expires_at TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_sessions_user_sub ON shipsite_sessions (user_sub)",
   "CREATE TABLE IF NOT EXISTS shipsite_subscriptions ( user_sub TEXT PRIMARY KEY, tier TEXT NOT NULL DEFAULT 'free', billing_period TEXT, status TEXT NOT NULL DEFAULT 'free', current_period_end TEXT, provider TEXT, provider_customer_id TEXT, amount_usd REAL, updated_at TEXT NOT NULL )",
-  "CREATE TABLE IF NOT EXISTS shipsite_contact_messages ( id TEXT PRIMARY KEY, name TEXT, email TEXT NOT NULL, topic TEXT, message TEXT NOT NULL, ip_hash TEXT, created_at TEXT NOT NULL )",
+  "CREATE TABLE IF NOT EXISTS shipsite_contact_messages ( id TEXT PRIMARY KEY, name TEXT, email TEXT NOT NULL, topic TEXT, message TEXT NOT NULL, ip_hash TEXT, path TEXT, payload TEXT, created_at TEXT NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_contact_created ON shipsite_contact_messages (created_at)",
   "CREATE INDEX IF NOT EXISTS idx_contact_ip ON shipsite_contact_messages (ip_hash, created_at)",
   "CREATE TABLE IF NOT EXISTS shipsite_events ( id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, visitor TEXT, occurred_at TEXT NOT NULL )",

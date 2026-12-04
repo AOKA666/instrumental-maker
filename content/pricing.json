@@ -150,7 +150,7 @@
     },
     {
       "question": "How do payments run?",
-      "answer": "Checkout is handled by Stripe with card payment. You sign in as part of buying a plan; there is no account to create just to use the free tool."
+      "answer": "Checkout is handled by Waffo with card payment. You sign in as part of buying a plan; there is no account to create just to use the free tool."
     }
   ],
   "schema": {

@@ -2,34 +2,6 @@
   "version": 1,
   "updatedAt": "2026-11-30T09:45:55.799Z",
   "assets": {
-    "/images/account-speakers.jpg": {
-      "path": "/images/account-speakers.jpg",
-      "width": 865,
-      "height": 1300,
-      "orientation": "portrait",
-      "dominantColors": [],
-      "contentDescription": "Black studio monitor speakers on a wooden desk beside a computer monitor, audio interface, headphones, and keyboard, against acoustic foam wall panels in dim light.",
-      "subjectTags": [
-        "speakers",
-        "studio",
-        "audio equipment",
-        "desk",
-        "monitors",
-        "music production"
-      ],
-      "composition": "full-scene",
-      "textDensity": "none",
-      "qualityScore": 80,
-      "suitableRoles": [
-        "section-media",
-        "gallery-media",
-        "atmospheric-background"
-      ],
-      "usage": "page",
-      "annotator": "vlm",
-      "annotatedAt": "2026-11-30T09:45:55.799Z",
-      "sourceEtag": "a730d461d0d1bacfbc89a442899cb253"
-    },
     "/images/contact-desk.jpg": {
       "path": "/images/contact-desk.jpg",
       "width": 868,

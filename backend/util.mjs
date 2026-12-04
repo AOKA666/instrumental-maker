@@ -80,7 +80,7 @@ export function eventId() {
 }
 
 export function messageId() {
-  return `msg_${randomHex(12)}`;
+  return `msg_${randomHex(8)}`; // msg_ + 16 lowercase hex (contact contract)
 }
 
 export function jobId() {

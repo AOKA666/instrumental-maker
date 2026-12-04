@@ -23,6 +23,8 @@ export function ContactForm({ strings }: { strings: UiStrings }) {
         body: JSON.stringify({
           email: String(data.get("email") ?? ""),
           message: String(data.get("message") ?? ""),
+          // The page the message was sent from (the contact contract's path).
+          path: window.location.pathname,
         }),
       });
       if (res.ok) {

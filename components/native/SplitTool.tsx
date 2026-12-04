@@ -14,7 +14,7 @@ import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
-import { track } from "@/lib/track";
+import { track, type EventProps } from "@/lib/track";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -170,6 +170,38 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     urlPoolRef.current = [];
   }, []);
 
+  // tool_job fires once per split job, at the visitor's first action after the
+  // result or the failure lands (Analytics contract): the play / download /
+  // adjust / retry / another actions arm it, pagehide reports `leave`.
+  const jobRef = useRef<{
+    outcome: "done" | "error";
+    reason?: string;
+    ms: number;
+    dur_s: number;
+    stems: number;
+    lanes: number;
+  } | null>(null);
+  const reportJob = useCallback((next: string, extra?: EventProps) => {
+    const job = jobRef.current;
+    if (!job) return;
+    jobRef.current = null;
+    track("tool_job", {
+      outcome: job.outcome,
+      ...(job.reason ? { reason: job.reason } : {}),
+      ms: job.ms,
+      dur_s: job.dur_s,
+      stems: job.stems,
+      lanes: job.lanes,
+      next,
+      ...extra,
+    });
+  }, []);
+  useEffect(() => {
+    const onLeave = () => reportJob("leave");
+    window.addEventListener("pagehide", onLeave);
+    return () => window.removeEventListener("pagehide", onLeave);
+  }, [reportJob]);
+
   const anySolo = laneKeys.some((k) => solos[k]);
   const audible = useCallback(
     (key: LaneKey) => (anySolo ? !!solos[key] : !mutes[key]),
@@ -259,6 +291,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     // 6+ minutes when the engine could not start. If no progress tick of any
     // stage arrives within two minutes, abort the run and surface a visible
     // error with a retry — the bar must never hang without an outcome.
+    let decodedDur = 0;
     let lastTick = Date.now();
     const runStart = Date.now();
     const touch = () => {
@@ -280,11 +313,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setPhase("working");
     setStage("reading");
     track("task_start", { stems: mode });
+    // P4: the job's progress — and later its result — appears where the
+    // visitor is looking, not below the fold.
+    document.querySelector("[data-tool-output]")?.scrollIntoView({ behavior: "smooth", block: "start" });
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
     try {
       const decoded = await decodeAudio(source);
+      decodedDur = decoded.duration;
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
@@ -387,33 +424,42 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
+      jobRef.current = { outcome: "done", ms: Date.now() - runStart, dur_s: Math.round(decodedDur), stems: Number(mode), lanes: built.length };
       setPlaying(false);
       setPhase("success");
     } catch (err) {
+      // A visible failure reports task_error (a short site-owned reason code,
+      // never the error's text) and arms tool_job for the visitor's next move.
+      const jobBase = { ms: Date.now() - runStart, dur_s: Math.round(decodedDur), stems: Number(mode), lanes: 0 };
       if (stalledRef.current) {
         setStalled(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { reason: "stalled" });
+        jobRef.current = { outcome: "error", reason: "stalled", ...jobBase };
       } else if (slowRef.current) {
         setSlowStop(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { reason: "timeout" });
+        jobRef.current = { outcome: "error", reason: "timeout", ...jobBase };
       } else if (ac.signal.aborted || err instanceof StopError) {
         setNote(t.stoppedNote);
         setPhase("ready");
       } else if (err instanceof NotAudioError) {
         setErrorKey("notAudio");
         setPhase("error");
+        track("task_error", { reason: "not_audio" });
+        jobRef.current = { outcome: "error", reason: "not_audio", ...jobBase };
       } else {
         const msg = err instanceof Error ? err.message : "";
-        setErrorKey(
-          msg.startsWith("model-sha") || msg.startsWith("model-checksum")
-            ? "modelSha"
-            : msg.startsWith("model")
-              ? "modelFailed"
-              : "runtime",
-        );
+        const isSha = msg.startsWith("model-sha") || msg.startsWith("model-checksum");
+        const isModel = msg.startsWith("model");
+        const reason = isSha ? "model_sha" : isModel ? "model_failed" : "runtime";
+        setErrorKey(isSha ? "modelSha" : isModel ? "modelFailed" : "runtime");
         setPhase("error");
+        track("task_error", { reason });
+        jobRef.current = { outcome: "error", reason, ...jobBase };
       }
     } finally {
       window.clearInterval(stallTimer);
@@ -765,6 +811,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           e.preventDefault();
           // single dispatch: the submit path is the only trigger for the
           // primary action (a click handler here fired it a second time)
+          if (phase === "error") reportJob("retry");
+          else if (phase === "success") reportJob("another");
           onPrimary();
         }}
       >
@@ -850,7 +898,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             className="btn btn-secondary"
             data-shipsite-example
             disabled={exampleBusy || phase === "working"}
-            onClick={() => void runExample()}
+            onClick={() => {
+              reportJob("another");
+              void runExample();
+            }}
           >
             {exampleBusy ? t.sampleLoading : EXAMPLE_CTA}
           </button>
@@ -908,6 +959,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     className="btn btn-primary"
                     href={instUrl}
                     download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                    onClick={() => reportJob("download", { fmt: "wav" })}
                   >
                     {t.downloadInstrumental}
                   </a>
@@ -926,7 +978,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               <button
                 type="button"
                 className="play-btn"
-                onClick={toggleTransport}
+                onClick={() => {
+                  reportJob("play");
+                  toggleTransport();
+                }}
                 aria-label={playing ? t.pause : t.play}
                 aria-pressed={playing}
               >
@@ -939,7 +994,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   max={duration || 1}
                   step={0.1}
                   value={Math.min(pos, duration || 0)}
-                  onChange={(e) => seek(Number(e.currentTarget.value))}
+                  onChange={(e) => {
+                    reportJob("adjust");
+                    seek(Number(e.currentTarget.value));
+                  }}
                   aria-label={t.seek}
                 />
               </span>
@@ -958,13 +1016,24 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                       <button
                         type="button"
                         className="icon-btn"
-                        onClick={() => toggleLanePlay(lane.key)}
+                        onClick={() => {
+                          reportJob("play", { lane: lane.key });
+                          toggleLanePlay(lane.key);
+                        }}
                         aria-pressed={lanePlaying(lane.key)}
                         aria-label={lanePlaying(lane.key) ? format(t.pauseLane, { stem }) : format(t.playLane, { stem })}
                       >
                         {lanePlaying(lane.key) ? <PauseIcon /> : <PlayIcon />}
                       </button>
-                      <button type="button" className="wave" onClick={waveSeek} aria-label={format(t.waveformFor, { stem })}>
+                      <button
+                        type="button"
+                        className="wave"
+                        onClick={(e) => {
+                          reportJob("adjust");
+                          waveSeek(e);
+                        }}
+                        aria-label={format(t.waveformFor, { stem })}
+                      >
                         <canvas
                           ref={(el) => {
                             canvasRefs.current[i] = el;
@@ -983,7 +1052,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           max={1}
                           step={0.05}
                           value={vols[lane.key] ?? 1}
-                          onChange={(e) => setVol(lane.key, Number(e.currentTarget.value))}
+                          onChange={(e) => {
+                            reportJob("adjust", { lane: lane.key });
+                            setVol(lane.key, Number(e.currentTarget.value));
+                          }}
                           style={{ "--fill": `${(vols[lane.key] ?? 1) * 100}%` } as CSSProperties}
                         />
                         <output>{Math.round((vols[lane.key] ?? 1) * 100)}</output>
@@ -993,7 +1065,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         className="icon-btn"
                         aria-pressed={!!mutes[lane.key]}
                         aria-label={format(t.laneMute, { stem })}
-                        onClick={() => toggleMute(lane.key)}
+                        onClick={() => {
+                          reportJob("adjust", { lane: lane.key });
+                          toggleMute(lane.key);
+                        }}
                       >
                         {t.mute}
                       </button>
@@ -1002,7 +1077,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         className="icon-btn"
                         aria-pressed={!!solos[lane.key]}
                         aria-label={format(t.laneSolo, { stem })}
-                        onClick={() => toggleSolo(lane.key)}
+                        onClick={() => {
+                          reportJob("adjust", { lane: lane.key });
+                          toggleSolo(lane.key);
+                        }}
                       >
                         {t.solo}
                       </button>
@@ -1013,6 +1091,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="btn btn-primary btn-dl"
                           href={urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                          onClick={() => reportJob("download", { fmt: "wav", lane: lane.key })}
                         >
                           {t.downloadInstrumental}
                         </a>
@@ -1022,6 +1101,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                             className="quiet-link"
                             href={urls[lane.key]}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
+                            onClick={() => reportJob("download", { fmt: "wav", lane: lane.key })}
                           >
                             {t.wavLabel}
                           </a>
@@ -1032,6 +1112,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="quiet-link"
                           href={mp3Urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
+                          onClick={() => reportJob("download", { fmt: "mp3", kbps: 192, lane: lane.key })}
                         >
                           {t.mp3Label}
                         </a>
@@ -1069,7 +1150,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 type="button"
                 className="btn btn-secondary"
                 data-shipsite-retry
-                onClick={() => void runSplit()}
+                onClick={() => {
+                  reportJob("retry");
+                  void runSplit();
+                }}
               >
                 {t.retryLabel}
               </button>

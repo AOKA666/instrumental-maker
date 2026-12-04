@@ -25,7 +25,7 @@
     {
       "id": "payments",
       "title": "Payments and accounts",
-      "body": "Purchases are handled by Stripe, which receives the payment details you give it under its own privacy terms. We keep the records a purchase creates — the plan, the amount, the dates — so billing and refunds work. If you delete your request, we keep what payment law requires and remove the rest."
+      "body": "Purchases are handled by Waffo, which receives the payment details you give it under its own privacy terms. We keep the records a purchase creates — the plan, the amount, the dates — so billing and refunds work. If you delete your request, we keep what payment law requires and remove the rest."
     },
     {
       "id": "requests",

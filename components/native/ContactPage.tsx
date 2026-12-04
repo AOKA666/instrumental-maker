@@ -78,7 +78,7 @@ export default function ContactPage() {
 
         <div className="container page-sec ctas-row">
           {backCta ? (
-            <a className="btn btn-primary" href={backCta.href}>
+            <a className="quiet-link" href={backCta.href}>
               {backCta.label}
             </a>
           ) : null}

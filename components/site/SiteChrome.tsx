@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import type { SiteConfig } from "@/lib/site-config";
@@ -23,6 +23,7 @@ function withoutTrailingSlash(path: string): string {
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const pathname = usePathname();
   const here = withoutTrailingSlash(currentPath ?? pathname ?? "/");
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     // fires once per document load (the helper keeps its own guard)
@@ -30,7 +31,9 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   }, []);
 
   return (
-    <header className="site-header">
+    <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className="site-header">
       <div className="bar">
         <a className="brand" href="/">
           {config.brandLogo ? (
@@ -40,7 +43,16 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           )}
           <span className="brand-name">{config.brandName}</span>
         </a>
-        <nav className="nav-links" aria-label="Main">
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={navOpen}
+          aria-controls="site-nav"
+          onClick={() => setNavOpen((v) => !v)}
+        >
+          Menu
+        </button>
+        <nav id="site-nav" className={navOpen ? "nav-links nav-open" : "nav-links"} aria-label="Main">
           {config.nav.map((item) => (
             <a
               key={item.href}
@@ -52,7 +64,8 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
 
@@ -97,6 +110,9 @@ export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUp
             <UpdatedStamp iso={lastUpdated} />
           </p>
         ) : null}
+        <p className="footer-credit">
+          <a href="https://shipsite.ai" rel="noreferrer">Made with ShipSite.ai</a>
+        </p>
       </div>
     </footer>
   );

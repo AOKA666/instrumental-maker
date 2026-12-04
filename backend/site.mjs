@@ -29,6 +29,16 @@ export async function handleContact(request, env) {
   if (!message || message.length > 4000) {
     return json({ error: "invalid_message", detail: "A message between 1 and 4000 characters is required." }, 400);
   }
+  // The platform contact contract (owner-accounts.md, "Contact form (every
+  // site)"): each row carries path (the page it was sent from) and payload
+  // (a JSON object with name, email, message and any other field the form
+  // has) so the owner's Studio inbox can read it. The form sends its path; a
+  // direct API call that omits it gets /contact/, the only page the form
+  // lives on.
+  const path =
+    typeof body.path === "string" && body.path.startsWith("/") ? body.path.slice(0, 512) : "/contact/";
+  const payload = { name, email, message };
+  if (topic) payload.topic = topic;
   const visitor = await visitorKey(request);
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
   const recent = await env.DB
@@ -39,8 +49,8 @@ export async function handleContact(request, env) {
     return json({ error: "rate_limited", detail: "Too many messages right now — please try again later." }, 429);
   }
   await env.DB
-    .prepare("INSERT INTO shipsite_contact_messages (id, name, email, topic, message, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(messageId(), name, email, topic, message, visitor, nowIso())
+    .prepare("INSERT INTO shipsite_contact_messages (id, name, email, topic, message, ip_hash, path, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(messageId(), name, email, topic, message, visitor, path, JSON.stringify(payload), nowIso())
     .run();
   return json({ ok: true });
 }

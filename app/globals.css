@@ -900,9 +900,6 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .account-flow h2 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 21px; margin: 0 0 6px; }
 .account-flow section p { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0; }
 .contact-form {
-  background: var(--surface, #16261f);
-  border-radius: var(--radius, 16px);
-  padding: 26px 24px;
   display: grid;
   gap: 16px;
   align-content: start;
@@ -992,4 +989,33 @@ a.btn-primary {
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* ---------- site chrome: mobile nav drawer, footer credit ---------- */
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--line, #3a574d);
+  border-radius: var(--radius-control, 12px);
+  background: transparent;
+  color: var(--text, #eef2ec);
+  font: 600 15px var(--font-text);
+}
+.footer-credit { margin: 10px 0 0; font-size: 13px; color: var(--text-quiet, #b9c9c0); }
+.footer-credit a { color: var(--secondary, #7fb6a4); }
+
+@media (max-width: 720px) {
+  .nav-toggle { display: inline-flex; align-items: center; }
+  .site-header .bar { flex-wrap: wrap; }
+  .site-header .nav-links {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  .site-header .nav-links.nav-open { display: flex; }
 }
