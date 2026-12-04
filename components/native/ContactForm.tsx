@@ -23,6 +23,8 @@ export function ContactForm({ strings }: { strings: UiStrings }) {
         body: JSON.stringify({
           email: String(data.get("email") ?? ""),
           message: String(data.get("message") ?? ""),
+          // The page the message came from, so the owner's inbox can show it.
+          path: window.location.pathname,
         }),
       });
       if (res.ok) {
