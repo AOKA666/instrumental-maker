@@ -889,9 +889,9 @@
     },
     {
       "path": "/images/privacy-laptop.jpg",
-      "subject": "A laptop open on a home desk in daylight, headphones beside it",
+      "subject": "Over-ear headphones resting on an open laptop next to a vase of dried flowers on a home desk",
       "purpose": "",
-      "alt": "A laptop open on a home desk in daylight with headphones beside it",
+      "alt": "Headphones resting on an open laptop beside a vase of dried flowers on a home desk",
       "source": "https://images.pexels.com/photos/3541365/pexels-photo-3541365.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/black-headphones-on-a-laptop-3541365/",
       "license": "pexels-license",
@@ -1139,10 +1139,7 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Gabarito:wght@400;700&display=swap"
-  ],
+  "fontLinks": [],
   "ogImage": "/images/hero-practice-room.jpg",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [

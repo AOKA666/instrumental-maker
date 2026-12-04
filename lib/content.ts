@@ -35,7 +35,7 @@ export type PageCta = {
   primary?: boolean;
   action?: "link" | "google_login" | "checkout";
   product?: string;
-  provider?: "stripe" | "paypal" | "creem";
+  provider?: "waffo";
 };
 
 // fit is binding-time semantics, not styling: reference-only material (UI
@@ -152,12 +152,12 @@ function sanitizeHeading(value: string): string {
 const EVIDENCE_MARKER_GROUP = /\s*[（(\[【]\s*(?:ev_\d{1,4}[a-z]?\s*[,，、;；]?\s*)+[)）\]】]/gi;
 const EVIDENCE_MARKER = /\s*\bev_\d{1,4}[a-z]?\b/gi;
 
-function stripEvidenceMarkers(value: string): string {
+function removeEvidenceMarkers(value: string): string {
   return value.replace(EVIDENCE_MARKER_GROUP, "").replace(EVIDENCE_MARKER, "").replace(/\s+([,.;:!?，。；：！？])/g, "$1");
 }
 
 function sanitizeProse(value: string): string {
-  const normalized = stripEvidenceMarkers(String(value ?? "")).replace(VISITOR_HEADING_PREFIX, "").replace(/\bthis shard\b/gi, "this page").trim();
+  const normalized = removeEvidenceMarkers(String(value ?? "")).replace(VISITOR_HEADING_PREFIX, "").replace(/\bthis shard\b/gi, "this page").trim();
   if (!normalized) return "";
   return (normalized.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
     .map((sentence) => sentence.trim())

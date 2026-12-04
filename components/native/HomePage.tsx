@@ -72,7 +72,7 @@ export default function HomePage() {
               <figure className="aside-plate">
                 <img
                   src="/images/privacy-laptop.jpg"
-                  alt="A laptop open on a home desk in daylight — where the free split runs, on your own device."
+                  alt="Headphones resting on an open laptop beside a vase of dried flowers on a home desk."
                   width={800}
                   height={1000}
                   loading="lazy"

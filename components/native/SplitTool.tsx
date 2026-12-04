@@ -64,6 +64,19 @@ type MyStage = "reading" | "separating" | "finishing";
 
 type Lane = { key: LaneKey; left: Float32Array; right: Float32Array };
 
+// The Web Audio fallback engine (playback section): one AudioContext, a gain
+// per lane and one decoded AudioBuffer per lane. Only built after a lane
+// element's play() is rejected with a source error (WebKit: media error 4 on
+// the blob previews, while decodeAudioData handles the identical bytes).
+type WaEngine = {
+  ctx: AudioContext;
+  gains: Map<LaneKey, GainNode>;
+  buffers: Map<LaneKey, AudioBuffer>;
+  sources: AudioBufferSourceNode[];
+  startCtxTime: number;
+  offset: number;
+};
+
 const TWO_MODE: LaneKey[] = ["instrumental", "vocals"];
 const FOUR_MODE: LaneKey[] = ["vocals", "drums", "bass", "other"];
 const SR = 44100;
@@ -158,6 +171,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
+  // Web Audio fallback: false while the per-lane <audio> elements carry the
+  // preview (Chromium, and every engine that loads blob previews). Flips true
+  // only when an element rejects the blob source (WebKit media error 4).
+  const [waMode, setWaMode] = useState(false);
+  const waModeRef = useRef(false);
+  const waRef = useRef<WaEngine | null>(null);
+  const waBlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
 
   const laneKeys = useMemo(() => (stems === "2" ? TWO_MODE : FOUR_MODE), [stems]);
   const duration = lanes[0] ? lanes[0].left.length / SR : 0;
@@ -168,6 +188,30 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const releaseUrls = useCallback(() => {
     for (const u of urlPoolRef.current) URL.revokeObjectURL(u);
     urlPoolRef.current = [];
+  }, []);
+
+  // Stop and discard the Web Audio fallback engine. Runs whenever the lanes
+  // go away (new run, new file, reset) so a stale engine can never play into
+  // a result it does not belong to.
+  const waTeardown = useCallback(() => {
+    const eng = waRef.current;
+    if (eng) {
+      for (const s of eng.sources) {
+        s.onended = null;
+        try {
+          s.stop();
+        } catch {
+          /* already stopped */
+        }
+      }
+      void eng.ctx.close().catch(() => {});
+    }
+    waRef.current = null;
+    waBlobRef.current = {};
+    if (waModeRef.current) {
+      waModeRef.current = false;
+      setWaMode(false);
+    }
   }, []);
 
   // tool_job fires once per split job, at the visitor's first action after the
@@ -219,6 +263,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     (f: File | null) => {
       if (!f) return;
       releaseUrls();
+      waTeardown();
       audioRefs.current.forEach((el) => {
         if (el) {
           el.pause();
@@ -252,7 +297,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       probe.onerror = () => URL.revokeObjectURL(probeUrl);
       probe.src = probeUrl;
     },
-    [releaseUrls],
+    [releaseUrls, waTeardown],
   );
 
   /* ---------- the split ---------- */
@@ -275,6 +320,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     // a previous run left, so its download links can never bleed into this
     // run's result.
     releaseUrls();
+    waTeardown();
     for (const list of Object.values(mp3WaitersRef.current)) {
       for (const w of list) w.rej(new Error("split-restarted"));
     }
@@ -403,7 +449,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       const nextUrls: Partial<Record<LaneKey, string>> = {};
       for (let i = 0; i < built.length; i++) {
         const prebuilt = result.wavs?.get(built[i].key);
-        const url = URL.createObjectURL(prebuilt ?? encodeWav16([built[i].left, built[i].right], SR));
+        // Keep the exact blob each lane URL points at: if this engine's media
+        // element path rejects the blob preview, the Web Audio fallback
+        // decodes these very blobs (decodeAudioData) instead of re-encoding.
+        const blob = prebuilt ?? encodeWav16([built[i].left, built[i].right], SR);
+        waBlobRef.current[built[i].key] = blob;
+        const url = URL.createObjectURL(blob);
         trackUrl(url);
         nextUrls[built[i].key] = url;
         touch();
@@ -466,10 +517,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       runningRef.current = false;
       abortRef.current = null;
     }
-  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl]);
+  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl, waTeardown]);
 
   const resetAll = useCallback(() => {
     abortRef.current?.abort();
+    waTeardown();
     autoPlayedRef.current = false;
     audioRefs.current.forEach((el) => {
       if (el) {
@@ -501,7 +553,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
-  }, [releaseUrls]);
+  }, [releaseUrls, waTeardown]);
 
   const onPrimary = useCallback(() => {
     if (runningRef.current) {
@@ -543,15 +595,158 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     }
   }, [exampleBusy, onPickFile, runSplit, t.sampleUnavailable]);
 
-  /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
+  /* ---------- playback (one <audio> per lane, kept in sync) ----------
+     The element path is primary. If this engine rejects the blob previews
+     (WebKit: media error 4, SRC_NOT_SUPPORTED, on blob: sources — the same
+     bytes decode fine through decodeAudioData), the transport switches to the
+     Web Audio engine below: the visitor's controls keep driving the same
+     playing/pos state, mute/solo/volume/seek keep working, and the preview is
+     audible again. Chromium never switches. */
+
+  const buildWaEngine = useCallback(async (): Promise<WaEngine> => {
+    const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+    const Ctor = w.AudioContext ?? w.webkitAudioContext;
+    if (!Ctor) throw new Error("this browser has no Web Audio");
+    const ctx = new Ctor();
+    if (ctx.state !== "running") {
+      try {
+        await ctx.resume();
+      } catch {
+        /* resume again at play time */
+      }
+    }
+    const master = ctx.createGain();
+    master.connect(ctx.destination);
+    const gains = new Map<LaneKey, GainNode>();
+    for (const lane of lanes) {
+      const gain = ctx.createGain();
+      gain.connect(master);
+      gains.set(lane.key, gain);
+    }
+    // Decode the exact WAV blobs the lane URLs point at — the produced blobs
+    // stay the source of truth even on the fallback path.
+    const buffers = new Map<LaneKey, AudioBuffer>();
+    await Promise.all(
+      lanes.map(async (lane) => {
+        const blob = waBlobRef.current[lane.key];
+        if (!blob) return;
+        const raw = await blob.arrayBuffer();
+        buffers.set(lane.key, await ctx.decodeAudioData(raw));
+      }),
+    );
+    return { ctx, gains, buffers, sources: [], startCtxTime: 0, offset: 0 };
+  }, [lanes]);
+
+  const waElapsed = (eng: WaEngine) =>
+    Math.max(0, Math.min(duration, eng.offset + (eng.ctx.currentTime - eng.startCtxTime)));
+
+  const waStopSources = (eng: WaEngine) => {
+    for (const s of eng.sources) {
+      s.onended = null;
+      try {
+        s.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    eng.sources = [];
+  };
+
+  const waPlay = useCallback(
+    async (p: number) => {
+      try {
+        if (!waRef.current) waRef.current = await buildWaEngine();
+        const eng = waRef.current;
+        if (!eng) return;
+        if (eng.ctx.state !== "running") {
+          try {
+            await eng.ctx.resume();
+          } catch {
+            /* WebKit resumes async; start() below still schedules */
+          }
+        }
+        const target = Math.max(0, Math.min(duration, p));
+        waStopSources(eng);
+        const when = eng.ctx.currentTime + 0.06;
+        const started: AudioBufferSourceNode[] = [];
+        for (const lane of lanes) {
+          const buf = eng.buffers.get(lane.key);
+          const gain = eng.gains.get(lane.key);
+          if (!buf || !gain) continue;
+          const src = eng.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(gain);
+          gain.gain.value = audible(lane.key) ? Math.max(0, Math.min(1, vols[lane.key] ?? 1)) : 0;
+          src.start(when, target);
+          started.push(src);
+        }
+        eng.sources = started;
+        eng.offset = target;
+        eng.startCtxTime = when;
+        const first = started[0];
+        if (first) {
+          first.onended = () => {
+            const live = waRef.current;
+            if (!live || live.sources[0] !== first) return;
+            setPlaying(false);
+            setPos(duration);
+          };
+        }
+        setPlaying(true);
+        setPos(target);
+      } catch (error) {
+        setPlaying(false);
+        setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+      }
+    },
+    [buildWaEngine, lanes, duration, audible, vols],
+  );
+
+  const waPause = useCallback(() => {
+    const eng = waRef.current;
+    if (!eng) return;
+    const elapsed = waElapsed(eng);
+    waStopSources(eng);
+    eng.offset = elapsed;
+    setPlaying(false);
+    setPos(elapsed);
+  }, [duration]);
+
+  // One-time switch to the fallback transport. playNow replays the position
+  // the element path was trying to start at (the auto-preview or a visitor's
+  // press); otherwise the mode flips silently and the next press uses it.
+  const activateWa = useCallback(
+    (atPos: number, playNow: boolean) => {
+      if (waModeRef.current) return;
+      waModeRef.current = true;
+      setWaMode(true);
+      audioRefs.current.forEach((el) => {
+        try {
+          el?.pause();
+        } catch {
+          /* element already dead */
+        }
+      });
+      if (playNow) void waPlay(atPos);
+    },
+    [waPlay],
+  );
 
   const pauseAll = useCallback(() => {
+    if (waModeRef.current) {
+      waPause();
+      return;
+    }
     audioRefs.current.forEach((el) => el?.pause());
     setPlaying(false);
-  }, []);
+  }, [waPause]);
 
   const startAt = useCallback(
     (p: number) => {
+      if (waModeRef.current) {
+        void waPlay(p);
+        return;
+      }
       audioRefs.current.forEach((el, i) => {
         if (!el) return;
         const key = laneKeys[i];
@@ -566,21 +761,37 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           }
         }
         if (!el.muted) void el.play().catch((error: unknown) => {
-          setPlaying(false);
-          audioRefs.current.forEach((audio) => audio?.pause());
-          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+          const name = error instanceof DOMException ? error.name : error instanceof Error ? error.name : "";
+          if (name === "NotAllowedError") {
+            // autoplay policy, not a broken source: surface the usual note
+            setPlaying(false);
+            audioRefs.current.forEach((audio) => audio?.pause());
+            setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+            return;
+          }
+          // Source rejected (WebKit: media error 4 on the blob previews):
+          // hand the same transport to Web Audio, which decodes these blobs.
+          activateWa(p, true);
         });
       });
       setPlaying(true);
       setPos(p);
     },
-    [audible, vols, laneKeys],
+    [audible, vols, laneKeys, waPlay, activateWa],
   );
 
   const seek = useCallback(
     (p: number) => {
       const target = Math.max(0, Math.min(duration, p));
       setPos(target);
+      if (waModeRef.current) {
+        const eng = waRef.current;
+        if (eng) {
+          if (playing) void waPlay(target);
+          else eng.offset = target;
+        }
+        return;
+      }
       audioRefs.current.forEach((el) => {
         if (!el) return;
         try {
@@ -590,7 +801,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         }
       });
     },
-    [duration],
+    [duration, playing, waPlay],
   );
 
   const toggleTransport = useCallback(() => {
@@ -622,6 +833,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
+      if (waModeRef.current) {
+        const eng = waRef.current;
+        if (!eng) return;
+        const at = waElapsed(eng);
+        setPos(at);
+        if (duration > 0 && duration - at < 0.03) {
+          setPlaying(false);
+          setPos(duration);
+        }
+        return;
+      }
       const el = audioRefs.current[0];
       if (!el) return;
       setPos(el.currentTime);
@@ -635,6 +857,16 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   // apply mute / solo / volume changes to the live elements
   useEffect(() => {
+    if (waModeRef.current) {
+      const eng = waRef.current;
+      if (eng) {
+        for (const key of laneKeys) {
+          const gain = eng.gains.get(key);
+          if (gain) gain.gain.value = audible(key) ? Math.max(0, Math.min(1, vols[key] ?? 1)) : 0;
+        }
+      }
+      return;
+    }
     audioRefs.current.forEach((el, i) => {
       const key = laneKeys[i];
       if (!el || !key) return;
@@ -963,14 +1195,16 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   >
                     {t.downloadInstrumental}
                   </a>
-                  <audio
-                    className="inst-player"
-                    data-stem-preview="instrumental"
-                    src={instUrl}
-                    controls
-                    preload="auto"
-                    aria-label="Instrumental preview player"
-                  />
+                  {!waMode && (
+                    <audio
+                      className="inst-player"
+                      data-stem-preview="instrumental"
+                      src={instUrl}
+                      controls
+                      preload="auto"
+                      aria-label="Instrumental preview player"
+                    />
+                  )}
                 </>
               )}
             </div>
@@ -1120,7 +1354,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         <span className="dl-pending">{t.encodingMp3}</span>
                       )}
                     </span>
-                    {urls[lane.key] ? (
+                    {urls[lane.key] && !waMode ? (
                       <audio
                         key={lane.key}
                         ref={(el) => {
@@ -1132,6 +1366,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         controls
                         preload="auto"
                         aria-label={`${laneLabel(lane.key)} preview player`}
+                        onError={() => {
+                          if (!waModeRef.current) activateWa(playing ? pos : 0, playing);
+                        }}
                       />
                     ) : null}
                   </li>

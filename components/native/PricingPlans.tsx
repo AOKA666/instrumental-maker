@@ -79,9 +79,6 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <button type="button" className="btn btn-primary plan-cta" disabled>
             {data.comingSoon}
           </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
         </article>
 
         <article className="plan-card">
@@ -103,9 +100,6 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
           <button type="button" className="btn btn-primary plan-cta" disabled>
             {data.comingSoon}
           </button>
