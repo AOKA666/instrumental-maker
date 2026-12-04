@@ -17,12 +17,16 @@ export type PlanData = {
 };
 
 /**
- * The pricing cards. The billing toggle switches which price block and which
- * checkout link each paid card shows; both sets stay in the page's HTML.
+ * The pricing cards. The billing toggle switches which price block each paid
+ * card shows and which yearly figures it reads. The site still launches free
+ * first (no payment connection is turned on by a repair), so each paid card
+ * carries exactly ONE disabled "Coming soon" button — one per card, never one
+ * per billing period — and the free card keeps its single link into the tool.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
   const p = strings.pages.pricing;
+
   return (
     <>
       <div className="billing-toggle" role="group" aria-label={p.toggleLabel}>
@@ -79,9 +83,6 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <button type="button" className="btn btn-primary plan-cta" disabled>
             {data.comingSoon}
           </button>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
         </article>
 
         <article className="plan-card">
@@ -103,9 +104,6 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
           <button type="button" className="btn btn-primary plan-cta" disabled>
             {data.comingSoon}
           </button>
