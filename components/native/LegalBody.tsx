@@ -15,6 +15,7 @@ export type LegalDoc = {
   heroText?: string;
   sections?: LegalSection[];
   faq?: { question: string; answer: string }[];
+  ctas?: { label: string; href: string; primary?: boolean }[];
 };
 
 /** The reading-column body a legal or policy page renders from approved copy. */
@@ -55,6 +56,13 @@ export function LegalBody({ doc, strings }: { doc: LegalDoc; strings: UiStrings 
           </div>
         </section>
       ) : null}
+      {(doc.ctas ?? []).map((cta) => (
+        <p key={cta.href} className="next-tool">
+          <a className="quiet-link" href={cta.href}>
+            {cta.label}
+          </a>
+        </p>
+      ))}
       <p className="next-tool">
         <a className="quiet-link" href="/">
           {strings.pages.nextTool}

@@ -6,8 +6,8 @@
   "heroText": "You can cancel at any time. Cancelling stops the next renewal; you keep your plan's allowance until the end of the period you have already paid for. This page says when money already paid comes back.",
   "ctas": [
     {
-      "label": "Go to your account",
-      "href": "/account/",
+      "label": "Ask about a refund or cancellation",
+      "href": "/contact/",
       "primary": false
     }
   ],

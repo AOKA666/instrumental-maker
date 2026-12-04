@@ -329,6 +329,14 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 .btn-secondary:hover { border-color: var(--text); background: var(--secondary-soft); }
 .btn-secondary:active { background: color-mix(in srgb, var(--secondary) 30%, transparent); }
 
+/* Links inside approved reading copy: distinct without relying on colour alone. */
+.rich-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-link:hover { color: var(--accent-hover); }
+
 .quiet-link {
   display: inline-block;
   color: var(--text-muted);

@@ -7,7 +7,7 @@ export function rich(text: string): ReactNode {
     const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
     if (m) {
       return (
-        <a key={i} href={m[2]}>
+        <a key={i} href={m[2]} className="rich-link">
           {m[1]}
         </a>
       );
