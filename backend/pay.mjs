@@ -175,6 +175,24 @@ function siteBase(env, request) {
   return configured;
 }
 
+// GET /api/pay/status — the setup contract: which key pair the checkout here
+// charges with, read from the environment (SHIPSITE_ENVIRONMENT), never from
+// which keys happen to exist. Keys are bound means a checkout can be opened.
+export async function handlePayStatus(request, env) {
+  const mode = waffoMode(env);
+  const keysBound =
+    mode === "live"
+      ? Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY)
+      : mode === "test"
+        ? Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY)
+        : false;
+  return json(
+    { keysBound, mode: mode === "live" ? "live" : "test" },
+    200,
+    { "cache-control": "no-store" },
+  );
+}
+
 export async function handlePayPlan(request, env) {
   // Every lookup is bounded with a fallback to the anonymous free tier: the
   // account page reads this route, and an absent or slow dependency (D1 cold,

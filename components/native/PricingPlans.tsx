@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { format, type UiStrings } from "@/lib/ui-strings";
 
 export type PlanData = {
@@ -22,19 +22,29 @@ type PlanState = {
   remaining: number | null;
   total: number | null;
   resetsAt: string | null;
-  /** false while the owner's live payment keys are not saved on this Worker */
-  paymentReady: boolean;
+  /** GET /api/pay/plan answered with payment_ready; null while it has not */
+  paymentReady: boolean | null;
   /** true when the Worker can open the Waffo customer portal for this visitor */
   portalReady: boolean;
 };
 
+/**
+ * What the card shows before GET /api/pay/plan has answered, or when it cannot
+ * answer at all (a static copy with no Worker: `npm run build` served as plain
+ * files). paymentReady stays null, unknown, so the card is the same quiet
+ * not-connected line the Worker's own payment_ready:false produces: never a
+ * button that would fail, and never an "isn't switched on" claim about a
+ * Worker that does sell. Once the Worker answers, its answer decides: one look
+ * at GET /api/pay/plan says whether the live Waffo keys are bound, so Fast and
+ * Studio draw a real checkout control the moment they are.
+ */
 const FREE_STATE: PlanState = {
   ready: false,
   tier: "free",
   remaining: null,
   total: null,
   resetsAt: null,
-  paymentReady: false,
+  paymentReady: null,
   portalReady: false,
 };
 
@@ -58,9 +68,9 @@ function trackEvent(name: string, props: Record<string, unknown>) {
  * button starts (fast / studio monthly, fast-annual / studio-annual yearly).
  * The visitor's plan comes from GET /api/pay/plan: an active paid plan
  * replaces the buy button with the plan and its remaining cloud allowance
- * plus a way to manage billing; until the owner's live payment keys are
- * saved the Worker answers payment_not_connected and the card says so
- * instead of failing silently.
+ * plus a way to manage billing; until the Worker answers payment_ready:true
+ * (production with the owner's live Waffo keys bound, the preview with its
+ * test keys) the card says buying opens soon, never a button that cannot work.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
@@ -73,16 +83,21 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/pay/plan", { cache: "no-store" });
+      if (!res.ok) throw new Error(`plan ${res.status}`);
       const body = await res.json();
+      if (body?.payment_ready !== true && body?.payment_ready !== false) {
+        // A page or error body rather than the Worker's own answer: unknown.
+        throw new Error("plan: no payment_ready");
+      }
       const limits = body?.limits ?? {};
       setState({
         ready: true,
-        tier: body?.tier === "fast" || body?.tier === "studio" ? body.tier : "free",
+        tier: body.tier === "fast" || body.tier === "studio" ? body.tier : "free",
         remaining:
           typeof limits.cloud_runs_remaining === "number" ? limits.cloud_runs_remaining : null,
         total: typeof limits.cloud_runs_limit === "number" ? limits.cloud_runs_limit : null,
         resetsAt: typeof body?.resets_at === "string" ? body.resets_at : null,
-        paymentReady: body?.payment_ready === true,
+        paymentReady: body.payment_ready,
         portalReady: body?.portal_ready === true,
       });
     } catch {
@@ -96,8 +111,14 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
   }, [load]);
 
   // Waffo sends the buyer back to /pricing/?checkout=success&ref=…: say what
-  // happened, then re-read the plan until the webhook has granted it.
+  // happened, then re-read the plan until the webhook has granted it. The first
+  // effect run (rendered history state 0) is the page load itself; a later run
+  // is the same document re-rendered, and the notice already lives in state.
+  const historyState = useRef<unknown>(null);
   useEffect(() => {
+    const next = window.history.state as unknown;
+    if (Object.is(next, historyState.current)) return;
+    historyState.current = next;
     const params = new URLSearchParams(window.location.search);
     const outcome = params.get("checkout");
     if (outcome !== "success" && outcome !== "cancel") return;
@@ -217,13 +238,16 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
         </div>
       );
     }
-    // Until the owner's live payment keys are saved on this Worker (or while
-    // the Worker has not answered yet) there is nothing to buy: the card says
-    // "Coming soon" and carries no checkout control at all.
-    if (!state.ready || !state.paymentReady) {
+    // payment_ready alone decides the card: the Worker's `true` draws a real
+    // Waffo checkout control, anything else (its `false`, no answer, no Worker)
+    // draws the quiet not-connected line. There is never a button that cannot
+    // open checkout, and the server-rendered card is already the not-connected
+    // one, so no visitor sees a false "coming soon" on a selling copy or a
+    // clickable dead end on a copy without the live keys.
+    if (state.paymentReady !== true) {
       return (
         <div className="plan-active" data-plan-state="not-connected">
-          <p className="plan-active-line">{p.comingSoon}</p>
+          <p className="plan-active-line">{p.paySoon}</p>
         </div>
       );
     }

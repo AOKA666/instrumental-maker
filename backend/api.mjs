@@ -7,7 +7,7 @@ import { json } from "./util.mjs";
 import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
 import { handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
-import { handlePayPlan, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
+import { handlePayPlan, handlePayStatus, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
 import { handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
 
 export async function handleApi(request, env, ctx) {
@@ -39,6 +39,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/auth/logout" || path === "/api/logout") return handleLogout(request, env);
 
   if (path === "/api/pay/plan") return handlePayPlan(request, env);
+  if (path === "/api/pay/status") return handlePayStatus(request, env);
   if (path === "/api/pay/checkout" && method === "POST") return handlePayCheckout(request, env);
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
   if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);

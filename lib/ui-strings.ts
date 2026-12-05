@@ -152,7 +152,7 @@ export const uiStrings = {
       studioAnnualBilled: "billed $180 yearly",
       studioAnnualSave: "save 21%",
       freeFig: "$0",
-      comingSoon: "Coming soon",
+      comingSoon: "Buying opens soon",
       chooseFree: "Start free instead",
       chooseFast: "Get Fast",
       chooseFastY: "Get Fast yearly",
@@ -164,8 +164,8 @@ export const uiStrings = {
       checkoutCancelled: "Checkout closed; nothing was charged.",
       checkoutError: "Checkout couldn’t start — please try again in a moment.",
       notConnected:
-        "Checkout isn’t connected on this copy yet — nothing was charged. The free tool keeps working without it.",
-      paySoon: "Subscribe — checkout opens soon",
+        "Buying isn’t switched on yet — nothing was charged. The free tool keeps working without it.",
+      paySoon: "Buying opens soon",
     },
     contact: {
       emailLabel: "Your email",
