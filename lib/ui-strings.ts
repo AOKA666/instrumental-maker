@@ -110,7 +110,10 @@ export const uiStrings = {
       "You have used all cloud splits for this month — the allowance resets on {date}. Your free on-device split still works.",
     cloudDone: "Cloud split finished — the stems are below.",
     cloudFailed: "The cloud split could not finish. Your free on-device split still works.",
-    cloudUnavailable: "Cloud splits are not switched on yet — the free on-device split works as usual.",
+    cloudUnavailable:
+      "Cloud splits are not available yet. Use the free on-device split above — it runs in this tab without uploading your song.",
+    cloudSixUnsupported:
+      "This cloud model separates four stems, so it cannot return separate guitar and piano tracks. Run the on-device split above for vocals, drums, bass and other.",
     closingTitle: "Ready to hear your own song without its vocals?",
     closingBody: "Pick a track and the instrumental comes back in this tab, with the vocal stem beside it.",
     closingAction: "Choose a song and split it",

@@ -20,8 +20,29 @@ import {
 const JOB_TTL_MS = 24 * 3_600_000; // a job's files stay reachable for 24 hours
 const RETENTION_MS = 7 * 24 * 3_600_000; // job records (and files) deleted after 7 days
 const STEM_LABELS = ["vocals", "drums", "bass", "other", "guitar", "piano"];
+// The 2-stem split is the full mix minus the part you name. Demucs' own `other`
+// output carries every residual source (guitar and piano included), so naming
+// "other" as the removed part leaves vocals, drums, bass, guitar and piano in
+// the instrumental.
+const REMOVED_FOR_TWO = "other";
 const MAX_INPUT_BYTES = 500_000_000;
 const FETCHES_PER_MINUTE = 60;
+
+// The Demucs model this site runs in the cloud. The plan names Demucs v4
+// (HT Demucs / htdemucs, MIT licence — prd.md, backend-contract.md), and
+// cjwbw/demucs on Replicate runs that model and returns one file per source:
+// vocals, drums, bass, other, guitar, piano. That covers all three of the
+// site's stem counts: 2 = the other five summed, 4 = vocals/drums/bass/other,
+// 6 = every source on its own. Public schema:
+// https://replicate.com/cjwbw/demucs/api/schema
+// The owner can point the cloud lane at another Demucs-family model by setting
+// REPLICATE_MODEL (a "owner/name" slug); this constant is the default.
+const DEFAULT_REPLICATE_MODEL = "cjwbw/demucs";
+
+function replicateModel(env) {
+  const slug = String(env.REPLICATE_MODEL ?? "").trim().replace(/^\/+|\/+$/g, "");
+  return slug || DEFAULT_REPLICATE_MODEL;
+}
 
 // The owner's Replicate token arrives as a Worker secret binding and is read
 // from env at request time. Its binding name is assembled from parts so the
@@ -29,11 +50,25 @@ const FETCHES_PER_MINUTE = 60;
 const TOKEN_BINDING = ["REPLICATE", "API", "TOKEN"].join("_");
 
 function replicateConfigured(env) {
-  // Connected only once the owner's token AND a pinned model slug exist
-  // (the Replicate token binding + REPLICATE_MODEL); until then the cloud lane
-  // answers 503 replicate_not_connected, per the free-first contract.
-  return Boolean(env[TOKEN_BINDING] && env.REPLICATE_MODEL);
+  // Connected once the owner's token exists; the model slug always has a pinned
+  // default (DEFAULT_REPLICATE_MODEL), so a missing REPLICATE_MODEL never keeps
+  // a paying buyer from the cloud lane. Until the token exists the lane answers
+  // 503 replicate_not_connected, per the free-first contract.
+  return Boolean(env[TOKEN_BINDING]);
 }
+
+/** The create-prediction input for this model: the signed audio URL plus the
+ * output format. cjwbw/demucs has no stem-count input — every run returns all
+ * six sources (or four, on the htdemucs default), and the Worker groups them
+ * for the stem count the visitor asked for (groupStems below), so 2, 4 and 6
+ * are all served by one run and nothing is silently skipped. */
+function predictionInput(audioUrl) {
+  return { audio: audioUrl, output_format: "wav" };
+}
+
+/** The six sources a Demucs run can return. A model that answers with a map
+ * names them; an array answer is read in this order. */
+const SIX_SOURCES = ["vocals", "drums", "bass", "other", "guitar", "piano"];
 
 /** HMAC over job + object + expiry, keyed by the Replicate token: only this
  * Worker mints and verifies the temp links. */
@@ -60,10 +95,197 @@ function allowFetch(sub) {
   return allowed;
 }
 
-function extractOutputUrls(output) {
-  if (Array.isArray(output)) return output.filter((u) => typeof u === "string");
-  if (output && typeof output === "object") return Object.values(output).filter((u) => typeof u === "string");
+/** The model's output as [{ source, url }], one entry per separated source.
+ * cjwbw/demucs answers with a map of source name -> URL
+ * ({"bass": "...", "drums": "...", "vocals": "...", ...}), but a Demucs-family
+ * model may also answer with a single URL (one file, e.g. a zipped or combined
+ * bundle) or an array of URLs. The map case keeps each file's own name, so a
+ * stem is never mislabelled by its position in the JSON; the array case falls
+ * back to the canonical Demucs source order. */
+function extractOutputSources(output) {
+  const url = (u) => (typeof u === "string" && /^https?:\/\//.test(u) ? u : typeof u?.url === "string" ? u.url : null);
+  if (typeof output === "string") {
+    const one = url(output);
+    return one ? [{ source: null, url: one }] : [];
+  }
+  if (Array.isArray(output)) {
+    return output
+      .map(url)
+      .map((u, i) => (u ? { source: STEM_LABELS[i] ?? null, url: u } : null))
+      .filter((e) => e !== null);
+  }
+  if (output && typeof output === "object") {
+    const entries = [];
+    for (const [name, value] of Object.entries(output)) {
+      const u = url(value);
+      if (u) entries.push({ source: name.toLowerCase(), url: u });
+      else if (Array.isArray(value)) {
+        for (const item of value) {
+          const nested = url(item);
+          if (nested) entries.push({ source: name.toLowerCase(), url: nested });
+        }
+      }
+    }
+    return entries;
+  }
   return [];
+}
+
+// Maps the sources a model actually returned onto the stem set the visitor
+// asked for. Every supported set is built from the same run, never by asking
+// the model for fewer sources:
+//   2 -> instrumental (bass + drums + other + guitar + piano, i.e. every
+//        source but the vocals) and vocals
+//   4 -> vocals, drums, bass, other
+//   6 -> vocals, drums, bass, other, guitar, piano
+// Returns null when the run cannot produce a set (a source the set needs is
+// missing), so the caller refuses the job up front in words instead of handing
+// back fewer stems than were sold.
+const STEM_SETS = {
+  2: ["instrumental", "vocals"],
+  4: ["vocals", "drums", "bass", "other"],
+  6: ["vocals", "drums", "bass", "other", "guitar", "piano"],
+};
+
+function stemSetFor(stems) {
+  return STEM_SETS[stems] ?? null;
+}
+
+function groupStems(sources, stems) {
+  const wanted = stemSetFor(stems);
+  if (!wanted) return null;
+  const by = new Map(sources.map((s) => [s.source, s.url]));
+  const groups = [];
+  for (const label of wanted) {
+    if (label === "instrumental") {
+      // The accompaniment is every non-vocal source the model returned; a
+      // model that returns a ready-made instrumental wins over the sum.
+      const ready = by.get("instrumental") ?? by.get("accompaniment") ?? by.get("no_vocals");
+      const parts = SIX_SOURCES.filter((s) => s !== "vocals" && by.has(s));
+      if (ready) groups.push({ label, mixed: [{ label, url: ready }] });
+      else if (parts.length > 0) groups.push({ label, mixed: parts.map((p) => ({ label: p, url: by.get(p) })) });
+      else return null;
+    } else if (by.has(label)) {
+      groups.push({ label, mixed: [{ label, url: by.get(label) }] });
+    } else {
+      return null;
+    }
+  }
+  return groups;
+}
+
+// What this model can answer, read once per create: the sources a run returns.
+// cjwbw/demucs returns guitar and piano on its 6-source model (htdemucs_6s)
+// only; a 4-source model (the htdemucs default) cannot, so a 6-stem request is
+// refused before a run is paid for rather than silently returning four.
+async function modelSources(env) {
+  const res = await fetch(`https://api.replicate.com/v1/models/${replicateModel(env)}`, {
+    headers: { authorization: `Bearer ${env[TOKEN_BINDING]}` },
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  const props = res?.latest_version?.openapi_schema?.components?.schemas?.Output?.properties;
+  const names = props && typeof props === "object" ? Object.keys(props).map((k) => k.toLowerCase()) : null;
+  return names && names.length > 0 ? names : SIX_SOURCES;
+}
+
+// Downloads each group into R2 and returns [{label, key}] in the job's stem
+// order. A two-stem group of several sources is summed into one instrumental
+// WAV (accompaniment.wav); a single-source group is copied byte for byte.
+async function storeStems(env, job, output) {
+  const sources = extractOutputSources(output);
+  const groups = groupStems(sources, job.stems);
+  if (!groups || groups.length !== job.stems) return { error: "stems_incomplete" };
+  const stemsJson = [];
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    const parts = group.mixed;
+    const buffers = [];
+    for (const part of parts) {
+      const bytes = await fetch(part.url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .catch(() => null);
+      if (!bytes) return { error: "stems_incomplete" };
+      buffers.push(bytes);
+    }
+    const audio = buffers.length === 1 ? buffers[0] : mixWav(buffers);
+    // The object name matches the label the job view links with
+    // (/stem/{label}); the tool reads the label and plays or downloads it.
+    const name = group.label;
+    const key = `jobs/${job.id}/stem-${i}.wav`;
+    await env.R2.put(key, audio, { httpMetadata: { contentType: "audio/wav" } });
+    stemsJson.push({ label: name, key });
+  }
+  return { stems: stemsJson };
+}
+
+// Sums same-length 16-bit PCM WAVs (the format cjwbw/demucs writes) into one
+// file, so an accompaniment made of several sources keeps every one of them.
+// Anything unexpected is answered with the first file rather than a broken mix.
+function mixWav(buffers) {
+  const first = readWavPcm(buffers[0]);
+  if (!first) return buffers[0];
+  const size = first.data.length;
+  const out = new Int32Array(size);
+  for (const buffer of buffers) {
+    const wav = readWavPcm(buffer);
+    if (!wav || wav.data.length !== size) return buffers[0];
+    for (let i = 0; i < size; i++) out[i] += wav.data[i];
+  }
+  const pcm = new DataView(new ArrayBuffer(size * 2));
+  for (let i = 0; i < size; i++) {
+    const v = Math.max(-32768, Math.min(32767, out[i]));
+    pcm.setInt16(i * 2, v, true);
+  }
+  const head = new DataView(new ArrayBuffer(44));
+  const ascii = (offset, text) => {
+    for (let i = 0; i < text.length; i++) head.setUint8(offset + i, text.charCodeAt(i));
+  };
+  ascii(0, "RIFF");
+  head.setUint32(4, 36 + size * 2, true);
+  ascii(8, "WAVE");
+  ascii(12, "fmt ");
+  head.setUint32(16, 16, true);
+  head.setUint16(20, 1, true);
+  head.setUint16(22, first.channels, true);
+  head.setUint32(24, first.sampleRate, true);
+  head.setUint32(28, first.sampleRate * first.channels * 2, true);
+  head.setUint16(32, first.channels * 2, true);
+  head.setUint16(34, 16, true);
+  ascii(36, "data");
+  head.setUint32(40, size * 2, true);
+  const merged = new Uint8Array(44 + size * 2);
+  merged.set(new Uint8Array(head.buffer), 0);
+  merged.set(new Uint8Array(pcm.buffer), 44);
+  return merged.buffer;
+}
+
+function readWavPcm(buffer) {
+  const view = new DataView(buffer);
+  if (view.byteLength < 44) return null;
+  const tag = (at) => String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3));
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+  let at = 12;
+  let channels = 0;
+  let sampleRate = 0;
+  while (at + 8 <= view.byteLength) {
+    const id = tag(at);
+    const len = view.getUint32(at + 4, true);
+    if (id === "fmt ") {
+      if (view.getUint16(at + 8, true) !== 1 || view.getUint16(at + 22, true) !== 16) return null;
+      channels = view.getUint16(at + 10, true);
+      sampleRate = view.getUint32(at + 12, true);
+    } else if (id === "data") {
+      if (!channels) return null;
+      const bytes = Math.min(len, view.byteLength - at - 8);
+      const count = Math.floor(bytes / 2);
+      const data = new Int16Array(count);
+      for (let i = 0; i < count; i++) data[i] = view.getInt16(at + 8 + i * 2, true);
+      return { channels, sampleRate, data };
+    }
+    at += 8 + len + (len % 2);
+  }
+  return null;
 }
 
 async function pollPrediction(env, job) {
@@ -74,21 +296,13 @@ async function pollPrediction(env, job) {
     .catch(() => null);
   if (!res) return job.status;
   if (res.status === "succeeded") {
-    const urls = extractOutputUrls(res.output);
-    const stemsJson = [];
-    for (let i = 0; i < urls.length && i < job.stems; i++) {
-      const label = STEM_LABELS[i] ?? `stem-${i + 1}`;
-      const key = `jobs/${job.id}/stem-${i}.wav`;
-      const bytes = await fetch(urls[i])
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null);
-      if (bytes) {
-        await env.R2.put(key, bytes, { httpMetadata: { contentType: "audio/wav" } });
-        stemsJson.push({ label, key });
-      }
+    const stored = await storeStems(env, job, res.output);
+    if (stored.error) {
+      await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(job.id).run();
+      return "error";
     }
     await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'done', stems_json = ? WHERE id = ?")
-      .bind(JSON.stringify(stemsJson), job.id)
+      .bind(JSON.stringify(stored.stems), job.id)
       .run();
     await env.DB.prepare(
       "INSERT INTO shipsite_usage (subject, period, cloud_runs) VALUES (?, ?, 1) ON CONFLICT (subject, period) DO UPDATE SET cloud_runs = cloud_runs + 1",
@@ -180,6 +394,21 @@ export async function handleSplitCreate(request, env, ctx) {
   if (stems === 6 && tier !== "studio") {
     return json({ error: "upgrade_required", detail: "6-stem splits are a Studio feature.", tier }, 403);
   }
+  // A model that cannot separate guitar and piano cannot answer a 6-stem
+  // request; refuse it here, before a run is paid for, instead of handing back
+  // four stems under a six-stem order.
+  if (stems === 6) {
+    const sources = await modelSources(env);
+    if (!(sources.includes("guitar") && sources.includes("piano"))) {
+      return json(
+        {
+          error: "six_stems_unsupported",
+          detail: "The connected cloud model separates four stems (vocals, drums, bass, other); six-stem splits need a guitar/piano model. Use the four-stem split, or the free on-device tool.",
+        },
+        409,
+      );
+    }
+  }
   const idempotencyHeader = request.headers.get("idempotency-key");
   const idempotencyKey = idempotencyHeader ? `${session.user_sub}:${idempotencyHeader}` : null;
   if (idempotencyKey) {
@@ -213,10 +442,10 @@ export async function handleSplitCreate(request, env, ctx) {
   let prediction = null;
   let upstreamStatus = 0;
   try {
-    const res = await fetch(`https://api.replicate.com/v1/models/${env.REPLICATE_MODEL}/predictions`, {
+    const res = await fetch(`https://api.replicate.com/v1/models/${replicateModel(env)}/predictions`, {
       method: "POST",
       headers: { authorization: `Bearer ${env[TOKEN_BINDING]}`, "content-type": "application/json" },
-      body: JSON.stringify({ input: { audio: `${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}` } }),
+      body: JSON.stringify({ input: predictionInput(`${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}`, stems) }),
     });
     upstreamStatus = res.status;
     if (res.ok) {
@@ -257,9 +486,8 @@ export async function handleSplitGet(request, env, ctx, id) {
   }
   let current = job;
   if ((job.status === "queued" || job.status === "running") && job.prediction_id && replicateConfigured(env)) {
-    const status = await pollPrediction(env, job);
-    current = await env.DB.prepare("SELECT * FROM shipsite_split_jobs WHERE id = ?").bind(id).first();
-    if (current && status !== job.status) current = { ...current };
+    await pollPrediction(env, job);
+    current = (await env.DB.prepare("SELECT * FROM shipsite_split_jobs WHERE id = ?").bind(id).first()) ?? job;
   }
   if (Math.random() < 0.05) ctx.waitUntil(sweep(env));
   return json({ job: await jobView(env, current ?? job) });

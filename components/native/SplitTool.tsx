@@ -296,6 +296,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           await loadPlan();
         } else if (body.error === "replicate_not_connected" || body.error === "cloud_not_connected") {
           setCloudMsg(t.cloudUnavailable);
+        } else if (body.error === "six_stems_unsupported") {
+          setCloudMsg(t.cloudSixUnsupported);
         } else if (body.error === "file_too_large") {
           setCloudMsg(t.cloudFailed);
         } else {
