@@ -6,7 +6,7 @@
 import { json } from "./util.mjs";
 import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
-import { handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
+import { handleAuthMe, handleAuthConfig, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
 import { handlePayPlan, handlePayStatus, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
 import { handleCloudStatus, handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
 
@@ -34,6 +34,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/_site/events" && method === "POST") return handleEvents(request, env, ctx);
 
   if (path === "/api/auth/me") return handleAuthMe(request, env);
+  if (path === "/api/auth/config") return handleAuthConfig(request, env);
   if (path === "/api/auth/google/start") return handleAuthStart(request, env);
   if (path === "/api/auth/google/callback") return handleAuthCallback(request, env);
   if (path === "/api/auth/logout" || path === "/api/logout") return handleLogout(request, env);
@@ -44,7 +45,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
   if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);
 
-  if (path === "/api/split/cloud/status" && method === "GET") return handleCloudStatus(env);
+  if (path === "/api/split/cloud/status" && method === "GET") return handleCloudStatus(request, env);
   if (path === "/api/split/cloud" && method === "POST") return handleSplitCreate(request, env, ctx);
   let match = path.match(/^\/api\/split\/cloud\/([^/]+)$/);
   if (match && method === "GET") return handleSplitGet(request, env, ctx, match[1]);

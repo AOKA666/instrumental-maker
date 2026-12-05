@@ -259,21 +259,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/split/cloud/status", { credentials: "same-origin" });
-        const body = (await res.json().catch(() => null)) as { storage_ready?: boolean; model_connected?: boolean } | null;
-        if (!cancelled) setCloudReady(!!(res.ok && body?.storage_ready && body.model_connected));
-      } catch {
-        if (!cancelled) setCloudReady(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+  // The cloud lane's real state, read after the plan and whenever the tab comes
+  // back: a visitor who is not signed in is answered 401, which is not a "lane
+  // unavailable" state (the sign-in call to action belongs to the free card),
+  // so the next click still reaches the Worker and gets its own plain answer.
+  const loadCloudStatus = useCallback(async () => {
+    try {
+      const res = await fetch("/api/split/cloud/status", { credentials: "same-origin", cache: "no-store" });
+      if (res.status === 401) return setCloudReady(null);
+      const body = (await res.json().catch(() => null)) as { storage_ready?: boolean; model_connected?: boolean } | null;
+      if (body) setCloudReady(!!(res.ok && body.storage_ready && body.model_connected));
+    } catch {
+      /* an unreachable status route leaves the lane's button as it was */
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCloudStatus();
+    const onFocus = () => void loadCloudStatus();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [loadCloudStatus]);
 
   useEffect(() => {
     void loadPlan();
@@ -307,10 +313,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       if (!res.ok || !body.job?.id) {
         if (res.status === 403 || res.status === 401) {
           if (body.error === "not_signed_in") setCloudMsg(t.cloudNeedPlan);
-          else if (body.error === "six_stems_plan_only") setCloudMsg(t.cloudUnavailable);
-          else setCloudMsg(body.error === "upgrade_required" ? t.cloudNeedPlan : t.cloudUnavailable);
+          else if (body.error === "six_stems_plan_only") setCloudMsg(t.cloudNeedPlan);
+          else if (body.error === "upgrade_required") setCloudMsg(t.cloudNeedPlan);
+          else if (body.error === "six_stems_unsupported") setCloudMsg(t.cloudSixUnsupported);
+          else setCloudMsg(t.cloudUnavailable);
           setUpgradeOpen(true);
           await loadPlan();
+          await loadCloudStatus();
         } else if (res.status === 429) {
           setPlan((p) => (p ? { ...p, left: 0, resetsAt: body.resets_at ?? p.resetsAt ?? null } : p));
           await loadPlan();
@@ -1303,9 +1312,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 </p>
               </div>
               {cloudReady === false ? (
-                <p className="cloud-note">{t.cloudUnavailable}</p>
-              ) : !plan.paymentReady ? (
-                <p className="cloud-note">{t.cloudUnavailable}</p>
+                <p className="cloud-note" data-cloud-unavailable>
+                  {t.cloudUnavailable}
+                </p>
               ) : plan.left <= 0 ? (
                 <p className="cloud-note cloud-note-warn">
                   {format(t.cloudNoneLeft, { date: plan.resetsAt ? new Date(plan.resetsAt).toISOString().slice(0, 10) : "next month" })}

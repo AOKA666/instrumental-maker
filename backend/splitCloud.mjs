@@ -358,10 +358,15 @@ async function sweep(env) {
   for (const job of stale.results ?? []) await purgeJob(env, job);
 }
 
-export async function handleCloudStatus(env) {
+export async function handleCloudStatus(request, env) {
   // The tool asks this before it offers the cloud lane, so a paid visitor whose
   // cloud model is not connected yet sees the plain "not available yet" line
   // instead of a button that hangs or a file upload that cannot be processed.
+  // Same session and gate order as the create route (sessionFor, not the
+  // Google profile row), so an account whose profile row is missing still
+  // reads the lane's real state instead of a false "not signed in".
+  const session = await sessionFor(request, env);
+  if (!session) return json({ error: "not_signed_in", detail: "Sign in to use the cloud lane." }, 401);
   return json({
     storage_ready: !!(env.DB && env.R2),
     model_connected: replicateConfigured(env),
