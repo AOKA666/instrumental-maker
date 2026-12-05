@@ -751,6 +751,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   // commit follows a frame later, so the label and the result stay in step
   // without the lag.
   const posCommitRef = useRef<number | null>(null);
+  const posPendingRef = useRef(0);
   const seekUiRef = useRef<{ input: HTMLInputElement | null; time: HTMLElement | null; fill: HTMLElement | null }>({
     input: null,
     time: null,
@@ -768,6 +769,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     (p: number) => {
       const target = Math.max(0, Math.min(duration, p));
       paintPos(target);
+      // Keep the one pending state commit in step with the latest position: a
+      // drag or key press that lands before the queued frame fires replaces
+      // its value instead of being dropped (and overwritten by the ticker).
+      posPendingRef.current = target;
       laneKeys.forEach((key) => {
         const el = audioRefs.current[key];
         if (!el) return;
@@ -780,7 +785,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       if (posCommitRef.current !== null) return;
       posCommitRef.current = window.requestAnimationFrame(() => {
         posCommitRef.current = null;
-        setPos(target);
+        setPos(posPendingRef.current);
       });
     },
     [duration, laneKeys, paintPos],
@@ -1110,7 +1115,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output aria-busy={phase === "working" ? true : undefined}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">
