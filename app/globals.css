@@ -533,6 +533,9 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 }
 .lane-downloads { display: flex; align-items: center; gap: 16px; font-size: 14px; }
 .dl-pending { opacity: 0.7; }
+.dl-tag { margin-left: 8px; font-size: 0.8em; font-weight: 600; opacity: 0.85; }
+/* Encoding can take a few seconds: a stem's MP3 is still a download, not a note. */
+.dl-pending { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85em; opacity: 0.8; }
 
 /* transport */
 .transport {

@@ -1203,6 +1203,7 @@
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",
+    "cloudflare": "5a903f4c00b74de985ccbe219f35e406",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "instrumentalmaker.online"
