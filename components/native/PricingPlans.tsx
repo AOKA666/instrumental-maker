@@ -181,9 +181,11 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               ? body.detail
               : p.checkoutError,
       });
+      trackEvent("task_error", { reason: "checkout_failed" });
     } catch {
       setBusyTier(null);
       setNotice({ kind: "error", text: p.checkoutError });
+      trackEvent("task_error", { reason: "checkout_failed" });
     }
   }
 
@@ -202,8 +204,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
         return;
       }
       setNotice({ kind: "error", text: typeof body?.detail === "string" ? body.detail : p.checkoutError });
+      trackEvent("task_error", { reason: "portal_failed" });
     } catch {
       setNotice({ kind: "error", text: p.checkoutError });
+      trackEvent("task_error", { reason: "portal_failed" });
     } finally {
       setBusyTier(null);
     }

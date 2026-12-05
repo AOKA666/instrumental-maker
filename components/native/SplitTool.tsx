@@ -15,6 +15,7 @@ import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
+import { beginJob, endJob, jobNext } from "@/lib/tool-job";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -437,6 +438,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setPhase("working");
     setStage("reading");
     track("task_start", { stems: mode });
+    beginJob({ stems: mode });
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
@@ -545,6 +547,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
+      endJob("success", { stems: mode });
       setPlaying(false);
       setPhase("success");
     } catch (err) {
@@ -552,16 +555,24 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setStalled(true);
         setErrorKey("runtime");
         setPhase("error");
+        endJob("error", { reason: "stalled" });
+        track("task_error", { reason: "stalled" });
       } else if (slowRef.current) {
         setSlowStop(true);
         setErrorKey("runtime");
         setPhase("error");
+        endJob("error", { reason: "time_cap" });
+        track("task_error", { reason: "time_cap" });
       } else if (ac.signal.aborted || err instanceof StopError) {
         setNote(t.stoppedNote);
         setPhase("ready");
+        endJob("stopped", { reason: "stopped" });
+        track("task_error", { reason: "stopped" });
       } else if (err instanceof NotAudioError) {
         setErrorKey("notAudio");
         setPhase("error");
+        endJob("error", { reason: "not_audio" });
+        track("task_error", { reason: "not_audio" });
       } else {
         const msg = err instanceof Error ? err.message : "";
         setErrorKey(
@@ -572,6 +583,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               : "runtime",
         );
         setPhase("error");
+        endJob("error", {
+          reason: msg.startsWith("model") ? "model_failed" : "runtime",
+        });
+        track("task_error", { reason: msg.startsWith("model") ? "model_failed" : "runtime" });
       }
     } finally {
       window.clearInterval(stallTimer);
@@ -807,6 +822,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const saveBlob = useCallback(
     (blob: Blob, name: string) => {
       track("export", { format: name.endsWith(".mp3") ? "mp3" : "wav" });
+      jobNext("download");
       const url = URL.createObjectURL(blob);
       trackUrl(url);
       const a = document.createElement("a");

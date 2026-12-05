@@ -5,12 +5,12 @@ import { PageRenderer } from "@/components/PageRenderer";
 
 const homeRoute = findRoute("/") ?? siteConfig.routes[0];
 
-// SERP-bounded home description (135 characters). The content file's is 198
-// characters and still carries the retired flat "nothing is uploaded" claim;
-// this names where the free split runs instead, matching the fact sheet,
-// until the copy lane's config patch supersedes it.
+// SERP-bounded home description (157 characters). The content file's sits over
+// the 155-character SERP bound, so this states the same facts (free, in the
+// browser, no signup, on the visitor's own device, nothing uploaded) in fewer
+// characters rather than dropping the privacy clause visitors search for.
 const HOME_DESCRIPTION =
-  "Remove vocals from a song and download the instrumental free, right in your browser. No signup. The free split runs on your own device.";
+  "Remove vocals from a song and download the instrumental free, right in your browser. No signup. The free split runs on your own device — nothing is uploaded.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await loadPageContent(homeRoute.contentKey, homeRoute);

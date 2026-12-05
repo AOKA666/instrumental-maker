@@ -273,6 +273,21 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: none; }
 .site-footer a:hover { color: var(--text); text-decoration: underline; }
+.footer-made {
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+
+.footer-made a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-made a:hover {
+  opacity: 1;
+}
+
 .footer-note { color: var(--text-muted); font-size: var(--type-sm); max-width: 34ch; }
 .smallprint {
   border-top: 1px solid var(--line);
