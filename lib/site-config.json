@@ -189,7 +189,7 @@
       "path": "/cookie-policy/",
       "contentKey": "cookie-policy",
       "title": "Cookie Policy — Instrumental Maker",
-      "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
+      "description": "The cookies Instrumental Maker uses: what the site needs to run, keep a purchase session working, and how visits are counted. No advertising cookies.",
       "index": true,
       "canonical": "/cookie-policy/",
       "navLabel": "Cookies",

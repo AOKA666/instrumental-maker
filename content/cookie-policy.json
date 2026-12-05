@@ -1,8 +1,8 @@
 {
   "title": "Cookie Policy — Instrumental Maker",
-  "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
+  "description": "The cookies Instrumental Maker uses: what the site needs to run, keep a purchase session working, and how visits are counted. No advertising cookies.",
   "h1": "Cookies",
-  "heroText": "Instrumental Maker sets only the cookies it needs to run: keeping the site working during your visit and carrying your checkout session when you buy a plan. There are no advertising or tracking cookies, because the free tool shows no ads.",
+  "heroText": "Instrumental Maker sets only the cookies it needs to run: keeping the site working during your visit and carrying your checkout session when you buy a plan. No advertising cookies are set. Visits are counted with analytics: Plausible sets no cookie at all, while Cloudflare Web Analytics, Microsoft Clarity and Google Analytics count page views for statistics only.",
   "ctas": [
     {
       "label": "Read the privacy policy",
@@ -14,7 +14,7 @@
     {
       "id": "cookies-used",
       "title": "Which cookies are set",
-      "body": "Only functional ones. A short-lived session cookie keeps your preferences on the tool page while you browse, and the checkout sets its own session cookie while a purchase is in progress. Both expire when they are no longer needed. No third-party advertising or analytics trackers are loaded.",
+      "body": "Only functional ones. A short-lived session cookie keeps your preferences on the tool page while you browse, and the checkout sets its own session cookie while a purchase is in progress. Both expire when they are no longer needed. Visitor statistics are collected by Plausible (cookieless: no cookie is set), Cloudflare Web Analytics, Microsoft Clarity and Google Analytics, for page views only. No advertising cookies and no cross-site advertising pixels (Google Ads, Meta or TikTok) are loaded.",
       "table": {
         "caption": "Cookies this site sets",
         "columns": [
@@ -30,8 +30,7 @@
               "Until you close the browser"
             ],
             "status": "working",
-            "recordKey": "cookie-session",
-            "observedAt": "2026-11-30"
+            "recordKey": "cookie-session"
           },
           {
             "cells": [
@@ -40,8 +39,7 @@
               "Hours"
             ],
             "status": "working",
-            "recordKey": "cookie-checkout",
-            "observedAt": "2026-11-30"
+            "recordKey": "cookie-checkout"
           }
         ]
       }
