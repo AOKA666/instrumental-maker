@@ -36,7 +36,7 @@
         },
         {
           "title": "Studio",
-          "body": "$19/mo. Everything in Fast plus: 120 cloud splits a month, files up to 60 minutes, batches of up to 10 files, six-stem splits with guitar and piano, lossless WAV export. For producers working through a sample library."
+          "body": "$19/mo. Everything in Fast plus: 120 cloud splits a month, files up to 60 minutes, batches of up to 10 files, four-stem splits, lossless WAV export and MP3. For producers working through a sample library."
         },
         {
           "title": "Studio yearly",
@@ -83,7 +83,7 @@
               "Stems per split",
               "2 or 4",
               "4",
-              "6 — includes guitar and piano"
+              "4 — vocals, drums, bass, other"
             ],
             "status": "working",
             "recordKey": "cmp-stems",

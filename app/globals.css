@@ -271,7 +271,7 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   margin-bottom: var(--space-related);
 }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.site-footer a { color: var(--text-muted); text-decoration: none; padding-block: 3px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: none; }
 .site-footer a:hover { color: var(--text); text-decoration: underline; }
 .footer-note { color: var(--text-muted); font-size: var(--type-sm); max-width: 34ch; }
 .smallprint {

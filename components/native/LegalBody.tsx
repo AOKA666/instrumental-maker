@@ -26,8 +26,8 @@ export function LegalBody({ doc, strings }: { doc: LegalDoc; strings: UiStrings 
       <h1>{h1}</h1>
       {doc.heroText ? <p className="legal-lede">{doc.heroText}</p> : null}
       {(doc.sections ?? []).map((s) => (
-        <section key={s.id} id={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+          <h2 id={`${s.id}-title`}>{s.title}</h2>
           {s.body
             ? s.body
                 .split("\n\n")

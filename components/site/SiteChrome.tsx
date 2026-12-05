@@ -31,6 +31,10 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
   return (
     <header className="site-header">
+      {/* first focus stop: the skip link (the brand link would otherwise take it) */}
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <div className="bar">
         <a className="brand" href="/">
           {config.brandLogo ? (
