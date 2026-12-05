@@ -48,12 +48,18 @@ const SLOW_NOTE =
 // title, creator, source link and licence below complete the credit line.
 const SAMPLE_TRACK_CREDIT = "“Goodbar Good night” by Thespinwires";
 const SAMPLE_TRACK_SOURCE = "https://ccmixter.org/files/Thespinwires/66151";
-// The free tier's per-file limit from the pricing contract: a free split takes
-// a file up to 10 minutes. It is enforced here (the run stops before doing any
-// work on a longer file and says so inline); the paid Fast plan raises it to 20
-// minutes and Studio to 60, which only an account can unlock.
-// A song longer than this gets the soft note below (it still runs, on-device).
-const FREE_MAX_SEC = 900;
+// The free tier's per-file limit from the pricing contract: a free visit runs
+// on the visitor's own device up to 10 minutes, signed out and unlimited in
+// count. Nothing here blocks a longer file from the on-device lane: past this
+// point the tool offers the plan's cloud lane (Fast 20 minutes, Studio 60) and
+// keeps the split on the device available. The server enforces the limit for
+// the cloud lane (backend/splitCloud.mjs).
+const FREE_MAX_SEC = 600;
+// The paid surface shown when a plan is what the visitor actually needs: the
+// cheaper monthly plan is the only buy button here (the full comparison is on
+// /pricing/). The checkout is the site's own route and the Worker redirects
+// the browser to the hosted payment page.
+const UPGRADE_TIER = "fast";
 
 // Funnel: tool_start marks the page's first real use of the tool — a file
 // chosen or dropped, or the split mode picked, whichever comes first — and
@@ -147,6 +153,29 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [errorKey, setErrorKey] = useState<"notAudio" | "decodeFailed" | "runtime" | "modelFailed" | "modelSha">("runtime");
   const [note, setNote] = useState("");
   const [longWarnMin, setLongWarnMin] = useState<number | null>(null);
+  // The visitor's plan, read from the site's own backend (no sign-in needed for
+  // the free path; an anonymous visitor is simply free). The cloud lane lives
+  // below the tool and is what a paid plan unlocks.
+  const [plan, setPlan] = useState<{
+    tier: string;
+    limit: number;
+    left: number;
+    resetsAt?: string | null;
+    maxMinutes: number;
+    paymentReady: boolean;
+    since?: string;
+  } | null>(null);
+  const planRef = useRef<typeof plan>(null);
+  planRef.current = plan;
+  // A plan bought on /pricing/ and a preview that another browser tab left:
+  // re-read the plan whenever the page regains focus and right after a cloud
+  // run, so the tool never keeps selling what the visitor already owns.
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [closeUpgrade, setCloseUpgrade] = useState(false);
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudMsg, setCloudMsg] = useState("");
+  const [cloudJob, setCloudJob] = useState<{ status: string; stems?: Record<string, string> } | null>(null);
+  const [cloudLinks, setCloudLinks] = useState<{ key: string; label: string; url: string }[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [urls, setUrls] = useState<Partial<Record<LaneKey, string>>>({});
   const [instUrl, setInstUrl] = useState("");
@@ -196,6 +225,114 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     const [a, b] = SPAN[stage] ?? [0, 1];
     return Math.min(1, a + Math.max(0, Math.min(1, frac)) * (b - a));
   }, [stage, frac]);
+
+  /* ---------- the visitor's plan ---------- */
+
+  const loadPlan = useCallback(async () => {
+    try {
+      const res = await fetch("/api/pay/plan", { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        tier?: string;
+        limits?: { cloud_runs_remaining?: number; cloud_runs_limit?: number; max_file_minutes?: number };
+        payment_ready?: boolean;
+      };
+      const tier = String(data.tier ?? "free");
+      const limits = data.limits ?? {};
+      setPlan({
+        tier,
+        limit: Number(limits.cloud_runs_limit ?? 0) || 0,
+        left: Number(limits.cloud_runs_remaining ?? 0) || 0,
+        maxMinutes: Number(limits.max_file_minutes ?? 10) || 10,
+        paymentReady: !!data.payment_ready,
+      });
+    } catch {
+      /* an unreachable plan endpoint leaves the free path exactly as it is */
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPlan();
+    const onFocus = () => void loadPlan();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [loadPlan]);
+
+  /* ---------- the cloud lane (a paid plan) ---------- */
+
+  // Uploads the chosen song for one server-side split, then polls the job until
+  // its stems exist. A free visitor or an exhausted allowance is answered by
+  // the Worker (403 upgrade_required / 429 allowance_exhausted) and shown as
+  // the upgrade prompt — the on-device split above is never touched.
+  const runCloud = useCallback(async () => {
+    if (!file || cloudBusy) return;
+    setCloudBusy(true);
+    setCloudMsg("");
+    setCloudLinks([]);
+    setCloudJob(null);
+    try {
+      const form = new FormData();
+      form.append("file", file, file.name);
+      form.append("stems", stems);
+      const res = await fetch("/api/split/cloud", { method: "POST", body: form, credentials: "same-origin" });
+      const body = (await res.json().catch(() => ({}))) as {
+        job?: { id?: string; status?: string };
+        error?: string;
+        resets_at?: string;
+      };
+      if (!res.ok || !body.job?.id) {
+        if (res.status === 403 || res.status === 401) {
+          if (body.error === "not_signed_in") setCloudMsg(t.cloudNeedPlan);
+          else if (body.error === "six_stems_plan_only") setCloudMsg(t.cloudUnavailable);
+          else setCloudMsg(body.error === "upgrade_required" ? t.cloudNeedPlan : t.cloudUnavailable);
+          setUpgradeOpen(true);
+          await loadPlan();
+        } else if (res.status === 429) {
+          setPlan((p) => (p ? { ...p, left: 0, resetsAt: body.resets_at ?? p.resetsAt ?? null } : p));
+          await loadPlan();
+        } else if (body.error === "replicate_not_connected" || body.error === "cloud_not_connected") {
+          setCloudMsg(t.cloudUnavailable);
+        } else if (body.error === "file_too_large") {
+          setCloudMsg(t.cloudFailed);
+        } else {
+          setCloudMsg(t.cloudFailed);
+        }
+        return;
+      }
+      let job = body.job;
+      setCloudJob({ status: job.status ?? "queued" });
+      for (let i = 0; i < 150; i++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const poll = await fetch(`/api/split/cloud/${job.id}`, { credentials: "same-origin", cache: "no-store" });
+        if (!poll.ok) {
+          setCloudMsg(t.cloudFailed);
+          setCloudJob({ status: "error" });
+          return;
+        }
+        const data = (await poll.json().catch(() => ({}))) as {
+          job?: { status?: string; urls?: Array<{ label: string; url: string }> };
+        };
+        job = { ...job, ...(data.job ?? {}) };
+        setCloudJob({ status: job.status ?? "running" });
+        if (job.status === "done") {
+          const links = (data.job?.urls ?? []).map((s) => ({ key: s.label, label: s.label, url: s.url }));
+          setCloudLinks(links);
+          setCloudMsg(links.length > 0 ? t.cloudDone : t.cloudFailed);
+          await loadPlan();
+          return;
+        }
+        if (job.status === "error") {
+          setCloudMsg(t.cloudFailed);
+          return;
+        }
+      }
+      setCloudMsg(t.cloudFailed);
+    } catch {
+      setCloudMsg(t.cloudFailed);
+    } finally {
+      setCloudBusy(false);
+    }
+  }, [cloudBusy, file, stems, loadPlan, t]);
 
   /* ---------- file picking ---------- */
 
@@ -1085,6 +1222,81 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             </ul>
           </>
         )}
+
+        {/* The cloud lane: a paid plan runs the same split on the servers (for
+            a file over the free 10-minute span, or when a member wants the
+            faster run). A free visitor sees the honest upgrade prompt, and the
+            on-device split above it is never blocked or degraded. */}
+        <div className="cloud-lane" data-cloud-lane aria-live="polite">
+          {plan && plan.tier !== "free" ? (
+            <>
+              <div className="cloud-head">
+                <p className="cloud-title">
+                  <span className="cloud-badge">{plan.tier === "studio" ? "Studio" : "Fast"}</span>
+                  {format(t.cloudLeft, {
+                    left: plan.left,
+                    total: plan.limit > 0 ? plan.limit : plan.tier === "studio" ? 120 : 60,
+                  })}
+                </p>
+                <p className="cloud-sub">
+                  {format(t.cloudPlanMax, { minutes: plan.maxMinutes > 0 ? plan.maxMinutes : plan.tier === "studio" ? 60 : 20 })}
+                </p>
+              </div>
+              {!plan.paymentReady ? (
+                <p className="cloud-note">{t.cloudUnavailable}</p>
+              ) : plan.left <= 0 ? (
+                <p className="cloud-note cloud-note-warn">
+                  {format(t.cloudNoneLeft, { date: plan.resetsAt ? new Date(plan.resetsAt).toISOString().slice(0, 10) : "next month" })}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-secondary cloud-run"
+                  onClick={() => void runCloud()}
+                  disabled={cloudBusy || !file || cloudJob?.status === "queued" || cloudJob?.status === "running"}
+                >
+                  {cloudBusy || cloudJob?.status === "queued" || cloudJob?.status === "running" ? t.cloudRunBusy : t.cloudRun}
+                </button>
+              )}
+              {cloudMsg ? (
+                <p className="cloud-note" role="status">
+                  {cloudMsg}
+                </p>
+              ) : null}
+              {cloudJob && (cloudJob.status === "queued" || cloudJob.status === "running") ? (
+                <p className="cloud-note" role="status">
+                  {t.cloudRunning}
+                </p>
+              ) : null}
+              {cloudLinks.length > 0 ? (
+                <ul className="cloud-stems">
+                  {cloudLinks.map((stem) => (
+                    <li key={stem.key}>
+                      <span>{stem.label}</span>
+                      <a className="cloud-dl" href={stem.url} download={`${stem.label}.wav`}>
+                        {format(t.cloudStemDownload, { stem: stem.label })}
+                      </a>
+                      <audio controls preload="none" src={stem.url} aria-label={`${stem.label} cloud stem player`} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <div className="cloud-head">
+                <p className="cloud-title">{t.cloudCardTitle}</p>
+                <p className="cloud-sub">{t.cloudPerks}</p>
+              </div>
+              <p className="cloud-note">
+                {longWarnMin ? format(t.cloudTooLong, { minutes: longWarnMin, free: 10, paid: 20 }) : t.cloudNeedPlan}
+              </p>
+              <a className="btn btn-primary cloud-run" href="/pricing/" data-cloud-upgrade>
+                {t.cloudUpgrade}
+              </a>
+            </>
+          )}
+        </div>
 
         {phase === "error" && (
           <div className="tool-error" role="alert">

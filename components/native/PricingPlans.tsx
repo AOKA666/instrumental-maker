@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { type UiStrings } from "@/lib/ui-strings";
+import { useCallback, useEffect, useState } from "react";
+import { format, type UiStrings } from "@/lib/ui-strings";
 
 export type PlanData = {
   nameFree: string;
@@ -16,18 +16,229 @@ export type PlanData = {
   comingSoon: string;
 };
 
+type PlanState = {
+  ready: boolean;
+  tier: "free" | "fast" | "studio";
+  remaining: number | null;
+  total: number | null;
+  resetsAt: string | null;
+  /** false while the owner's live payment keys are not saved on this Worker */
+  paymentReady: boolean;
+  /** true when the Worker can open the Waffo customer portal for this visitor */
+  portalReady: boolean;
+};
+
+const FREE_STATE: PlanState = {
+  ready: false,
+  tier: "free",
+  remaining: null,
+  total: null,
+  resetsAt: null,
+  paymentReady: false,
+  portalReady: false,
+};
+
+/** Fire one funnel row; a lost event never costs the visitor their checkout. */
+function trackEvent(name: string, props: Record<string, unknown>) {
+  try {
+    void fetch("/api/_site/events", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, path: "/pricing/", props }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads. The site still launches free
- * first (no payment connection is turned on by a repair), so each paid card
- * carries exactly ONE disabled "Coming soon" button — one per card, never one
- * per billing period — and the free card keeps its single link into the tool.
- * The plans themselves are sold by the owner's Waffo checkout, which the
- * platform's free-first launch turns on once the owner connects it.
+ * card shows and which of the four Waffo checkout plans its one primary
+ * button starts (fast / studio monthly, fast-annual / studio-annual yearly).
+ * The visitor's plan comes from GET /api/pay/plan: an active paid plan
+ * replaces the buy button with the plan and its remaining cloud allowance
+ * plus a way to manage billing; until the owner's live payment keys are
+ * saved the Worker answers payment_not_connected and the card says so
+ * instead of failing silently.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [state, setState] = useState<PlanState>(FREE_STATE);
+  const [busyTier, setBusyTier] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const p = strings.pages.pricing;
+  const a = strings.pages.account;
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/pay/plan", { cache: "no-store" });
+      const body = await res.json();
+      const limits = body?.limits ?? {};
+      setState({
+        ready: true,
+        tier: body?.tier === "fast" || body?.tier === "studio" ? body.tier : "free",
+        remaining:
+          typeof limits.cloud_runs_remaining === "number" ? limits.cloud_runs_remaining : null,
+        total: typeof limits.cloud_runs_limit === "number" ? limits.cloud_runs_limit : null,
+        resetsAt: typeof body?.resets_at === "string" ? body.resets_at : null,
+        paymentReady: body?.payment_ready === true,
+        portalReady: body?.portal_ready === true,
+      });
+    } catch {
+      setState({ ...FREE_STATE, ready: true });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    trackEvent("price_view", { page: "pricing", plans: ["fast", "studio"] });
+  }, [load]);
+
+  // Waffo sends the buyer back to /pricing/?checkout=success&ref=…: say what
+  // happened, then re-read the plan until the webhook has granted it.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const outcome = params.get("checkout");
+    if (outcome !== "success" && outcome !== "cancel") return;
+    if (outcome === "cancel") {
+      setNotice({ kind: "info", text: p.checkoutCancelled });
+      return;
+    }
+    setNotice({ kind: "info", text: p.checkoutConfirming });
+    let tries = 0;
+    let stopped = false;
+    const timer = window.setInterval(async () => {
+      tries += 1;
+      try {
+        const res = await fetch("/api/pay/plan", { cache: "no-store" });
+        const body = await res.json();
+        if (body?.tier && body.tier !== "free") {
+          window.clearInterval(timer);
+          stopped = true;
+          setNotice(null);
+          void load();
+        }
+      } catch {
+        // keep waiting
+      }
+      if (tries >= 10) window.clearInterval(timer);
+    }, 3000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      void stopped;
+    };
+  }, [load, p.checkoutCancelled, p.checkoutConfirming]);
+
+  async function buy(tier: "fast" | "studio") {
+    const planId = `${tier}_${annual ? "annual" : "monthly"}`;
+    const payload: Record<string, unknown> = { plan: planId, tier, billing_period: annual ? "annual" : "monthly", where: "pricing" };
+    trackEvent("paywall_shown", { where: "pricing", tier, plan: planId });
+    setBusyTier(tier);
+    setNotice(null);
+    trackEvent("cta_click", { plan: planId, tier, where: "pricing" });
+    try {
+      const res = await fetch("/api/pay/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json().catch(() => null);
+      const url = body?.checkout_url;
+      if (res.ok && typeof url === "string" && url) {
+        window.location.assign(url);
+        return;
+      }
+      setBusyTier(null);
+      setNotice({
+        kind: "error",
+        text:
+          body?.error === "payment_not_connected"
+            ? p.notConnected
+            : typeof body?.detail === "string" && body.detail
+              ? body.detail
+              : p.checkoutError,
+      });
+    } catch {
+      setBusyTier(null);
+      setNotice({ kind: "error", text: p.checkoutError });
+    }
+  }
+
+  async function manage() {
+    setBusyTier("manage");
+    try {
+      const res = await fetch("/api/pay/portal", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      const body = await res.json().catch(() => null);
+      const url = body?.portal_url ?? body?.url;
+      if (res.ok && typeof url === "string" && url) {
+        window.location.assign(url);
+        return;
+      }
+      setNotice({ kind: "error", text: typeof body?.detail === "string" ? body.detail : p.checkoutError });
+    } catch {
+      setNotice({ kind: "error", text: p.checkoutError });
+    } finally {
+      setBusyTier(null);
+    }
+  }
+
+  const activeTier = state.ready ? state.tier : "free";
+
+  function cta(tier: "fast" | "studio", label: string) {
+    if (activeTier === tier) {
+      return (
+        <div className="plan-active" data-shipsite-plan={tier}>
+          <p className="plan-active-line">
+            {state.total !== null && state.remaining !== null
+              ? format(a.cloudLeft, { left: state.remaining, total: state.total })
+              : a.planHeading}
+          </p>
+          {state.resetsAt ? (
+            <p className="plan-active-sub">
+              {format(a.resetsOn, {
+                date: new Date(state.resetsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+              })}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="btn plan-cta plan-manage"
+            onClick={() => void manage()}
+            disabled={busyTier === "manage"}
+          >
+            {busyTier === "manage" ? p.working : a.manageBilling}
+          </button>
+        </div>
+      );
+    }
+    // Until the owner's live payment keys are saved on this Worker there is
+    // nothing to open: the card says so plainly instead of a dead button.
+    if (state.ready && !state.paymentReady) {
+      return (
+        <div className="plan-active" data-plan-state="not-connected">
+          <p className="plan-active-line">{p.notConnected}</p>
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        className="btn btn-primary plan-cta"
+        onClick={() => void buy(tier)}
+        disabled={busyTier !== null || (activeTier !== "free" && activeTier !== tier)}
+        aria-busy={busyTier === tier}
+        data-shipsite-checkout={`${tier}_${annual ? "annual" : "monthly"}`}
+      >
+        {busyTier === tier ? p.starting : label}
+      </button>
+    );
+  }
 
   return (
     <>
@@ -57,7 +268,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-fig">{p.freeFig}</span>
           </div>
           <p className="plan-body">{data.free}</p>
-          <a className="quiet-link plan-alt" href="/">
+          <a className="quiet-link plan-alt" href="/#tool">
             {data.ctaFree}
           </a>
         </article>
@@ -82,9 +293,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.fastAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          {cta("fast", annual ? p.chooseFastY : p.chooseFast)}
         </article>
 
         <article className="plan-card">
@@ -106,11 +315,19 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
           <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          {cta("studio", annual ? p.chooseStudioY : p.chooseStudio)}
         </article>
       </div>
+
+      {notice ? (
+        <p
+          className={`plan-notice ${notice.kind}`}
+          role={notice.kind === "error" ? "alert" : "status"}
+          data-plan-notice={notice.kind}
+        >
+          {notice.text}
+        </p>
+      ) : null}
     </>
   );
 }

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { trackPageView } from "@/lib/track";
 import { uiStringsFor } from "@/lib/ui-strings";
+import { AccountArea } from "@/components/AccountArea";
 
 /**
  * The site's own chrome, rendered from the stored site config.
@@ -55,6 +56,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
+        <AccountArea strings={uiStringsFor("en")} />
       </div>
     </header>
   );
