@@ -217,12 +217,13 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
         </div>
       );
     }
-    // Until the owner's live payment keys are saved on this Worker there is
-    // nothing to open: the card says so plainly instead of a dead button.
-    if (state.ready && !state.paymentReady) {
+    // Until the owner's live payment keys are saved on this Worker (or while
+    // the Worker has not answered yet) there is nothing to buy: the card says
+    // "Coming soon" and carries no checkout control at all.
+    if (!state.ready || !state.paymentReady) {
       return (
         <div className="plan-active" data-plan-state="not-connected">
-          <p className="plan-active-line">{p.notConnected}</p>
+          <p className="plan-active-line">{p.comingSoon}</p>
         </div>
       );
     }

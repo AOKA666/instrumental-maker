@@ -1,10 +1,10 @@
 /**
- * The header's right-hand slot that lets a visitor manage the plan they
- * bought: it reads GET /api/pay/plan and, for an active paid plan, links to
- * the Waffo customer portal (cancel / change card). It renders nothing for a
- * free visitor and carries no sign-in control: the free on-device path needs
- * no account, and the free-first launch keeps sign-in surfaces off until the
- * platform turns them on.
+ * The header's right-hand slot: it reads GET /api/pay/plan and, for an active
+ * paid plan, shows the allowance and links to the Waffo customer portal
+ * (cancel / change card). A visitor without a plan gets the sign-in control
+ * (`data-shipsite-google-login`), which starts the site's own Google flow at
+ * /api/auth/google/start; the free on-device tool needs no account, so the
+ * control is a quiet link rather than a gate.
  */
 "use client";
 
@@ -44,10 +44,24 @@ export function AccountArea({ strings }: { strings: UiStrings }) {
     };
   }, []);
 
-  // Free visitor (or the plan unknown yet): the header keeps quiet, since the
-  // free tool needs no account. An active paid plan shows its allowance and a
-  // way to manage or cancel it.
-  if (!plan || plan.tier === "free") return null;
+  // Free visitor (or the plan unknown yet): the header offers the sign-in
+  // control only. The free tool needs no account, so this is a quiet link that
+  // starts the site's own Google flow, never a gate. Mounted only after the
+  // client has hydrated, so the exported HTML carries no dead sign-in link.
+  if (!plan || plan.tier === "free") {
+    return (
+      <div className="account-area account-signed-out">
+        <a
+          className="quiet-link account-signin"
+          href="/api/auth/google/start"
+          data-shipsite-google-login
+          data-shipsite-hydrated
+        >
+          {a.signInGoogle}
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="account-area" data-shipsite-plan={plan.tier}>

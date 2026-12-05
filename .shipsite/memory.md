@@ -25,7 +25,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-30 · 隐私事实的表述规则：免费 on-device 分离"音频文件从不发送到任何地方"；只有付费 cloud 分流才把文件发到站点服务器。每页只写这一个值，不许写裸的 "nothing is uploaded" 这种与付费分流冲突的平句。 — why: 事实表（tool-specs.json privacyNote）是唯一来源；QA 以 site-fact-conflict 挡过 / 与 /pricing/ 因两种说法并存。 (from run_3f5a4fe4-b69-infra-qa)
 
 ## Open issues
-_(none yet)_
+- 2026-12-05 · QA keeps finding: real-use-playback:on-device-split:audio: pressing "Play" did not start playback within 6 s, in WebKit — why: it blocked 6 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 6×] (from run_43db9852-905)
 
 ## Lessons
 - 2026-12-04 · The frozen copy (.shipsite/plan/copy/copy-freeze.md) still lists CTA "Go to your account" → /account/ for /refund-policy/, but free-first forbids any /account/ route or link; content/refund-policy.json's ctas now render — why: Turn-3 build check failed free_first_entry_points on /account/; repointing the CTA (turn 4) cleared /refund-policy/:route-cta and the final build check passed. Re-reading the freeze would reintroduce a 404/free-first violation. (from run_9f9da04b-3c5)

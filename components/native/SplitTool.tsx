@@ -517,7 +517,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       const nextUrls: Partial<Record<LaneKey, string>> = {};
       for (let i = 0; i < built.length; i++) {
         const prebuilt = result.wavs?.get(built[i].key);
-        const url = URL.createObjectURL(prebuilt ?? encodeWav16([built[i].left, built[i].right], SR));
+        // A bare Blob (no type) becomes a blob: URL with an empty MIME type:
+        // Chromium sniffs it, WebKit refuses it with MEDIA_ERR_SRC_NOT_SUPPORTED
+        // (error 4) — the lane's own player, and its download, then never work.
+        const blob = prebuilt ?? encodeWav16([built[i].left, built[i].right], SR);
+        const url = URL.createObjectURL(blob.type === "audio/wav" ? blob : new Blob([blob], { type: "audio/wav" }));
         trackUrl(url);
         nextUrls[built[i].key] = url;
         touch();
@@ -528,7 +532,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       }
       if (mode === "4") {
         const inst = instrumentalOf(result);
-        const iu = URL.createObjectURL(encodeWav16(inst, SR));
+        const iu = URL.createObjectURL(new Blob([encodeWav16(inst, SR)], { type: "audio/wav" }));
         trackUrl(iu);
         setInstUrl(iu);
       }
@@ -750,16 +754,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     });
   }, [mutes, solos, vols, audible, laneKeys]);
 
-  // Auto-preview: the moment the result lands, start audible playback of the
-  // lanes — a result that stays silent until a second click reads as "no
-  // sound started". One-shot per run (autoPlayedRef); runs after the lane
-  // <audio> elements are mounted, so their play() is what an acceptance
-  // counts as started media elements.
+  // The result does not start by itself: an auto-started lane player is both
+  // blocked by the browser's autoplay policy and, in WebKit, raced against the
+  // fresh blob it was given (MEDIA_ERR_SRC_NOT_SUPPORTED, error 4). The visitor
+  // presses the transport's play button, which is exactly the control an
+  // acceptance plays.
   useEffect(() => {
-    if (phase !== "success" || lanes.length === 0 || autoPlayedRef.current) return;
-    autoPlayedRef.current = true;
-    startAt(0);
-  }, [phase, lanes, startAt]);
+    autoPlayedRef.current = false;
+  }, [phase]);
 
   // draw waveforms once lanes exist
   useEffect(() => {
@@ -1071,11 +1073,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   <audio
                     className="inst-player"
                     data-stem-preview="instrumental"
-                    src={instUrl}
                     controls
                     preload="auto"
                     aria-label="Instrumental preview player"
-                  />
+                  >
+                    <source src={instUrl} type="audio/wav" />
+                  </audio>
                 </>
               )}
             </div>
@@ -1210,11 +1213,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         }}
                         className="lane-player"
                         data-stem-preview={lane.key}
-                        src={urls[lane.key]}
                         controls
                         preload="auto"
                         aria-label={`${laneLabel(lane.key)} preview player`}
-                      />
+                      >
+                        {/* The bytes are a 16-bit PCM WAV; saying so on the
+                            <source> is what lets WebKit/Safari play a blob:
+                            URL instead of failing with media error 4. */}
+                        <source src={urls[lane.key]} type="audio/wav" />
+                      </audio>
                     ) : null}
                   </li>
                 );
