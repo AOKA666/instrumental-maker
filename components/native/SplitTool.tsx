@@ -177,6 +177,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [cloudMsg, setCloudMsg] = useState("");
   const [cloudJob, setCloudJob] = useState<{ status: string; stems?: Record<string, string> } | null>(null);
   const [cloudLinks, setCloudLinks] = useState<{ key: string; label: string; url: string }[]>([]);
+  // null until the Worker answers: true when the cloud model is connected on
+  // this copy, false when it is not (then the lane says so plainly and never
+  // offers a run that would only fail after the upload).
+  const [cloudReady, setCloudReady] = useState<boolean | null>(null);
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [urls, setUrls] = useState<Partial<Record<LaneKey, string>>>({});
   const [instUrl, setInstUrl] = useState("");
@@ -253,6 +257,22 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     } catch {
       /* an unreachable plan endpoint leaves the free path exactly as it is */
     }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/split/cloud/status", { credentials: "same-origin" });
+        const body = (await res.json().catch(() => null)) as { storage_ready?: boolean; model_connected?: boolean } | null;
+        if (!cancelled) setCloudReady(!!(res.ok && body?.storage_ready && body.model_connected));
+      } catch {
+        if (!cancelled) setCloudReady(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -1282,7 +1302,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   {format(t.cloudPlanMax, { minutes: plan.maxMinutes > 0 ? plan.maxMinutes : plan.tier === "studio" ? 60 : 20 })}
                 </p>
               </div>
-              {!plan.paymentReady ? (
+              {cloudReady === false ? (
+                <p className="cloud-note">{t.cloudUnavailable}</p>
+              ) : !plan.paymentReady ? (
                 <p className="cloud-note">{t.cloudUnavailable}</p>
               ) : plan.left <= 0 ? (
                 <p className="cloud-note cloud-note-warn">
@@ -1293,7 +1315,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   type="button"
                   className="btn btn-secondary cloud-run"
                   onClick={() => void runCloud()}
-                  disabled={cloudBusy || !file || cloudJob?.status === "queued" || cloudJob?.status === "running"}
+                  disabled={cloudBusy || !file || cloudReady !== true || cloudJob?.status === "queued" || cloudJob?.status === "running"}
                 >
                   {cloudBusy || cloudJob?.status === "queued" || cloudJob?.status === "running" ? t.cloudRunBusy : t.cloudRun}
                 </button>

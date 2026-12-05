@@ -358,6 +358,16 @@ async function sweep(env) {
   for (const job of stale.results ?? []) await purgeJob(env, job);
 }
 
+export async function handleCloudStatus(env) {
+  // The tool asks this before it offers the cloud lane, so a paid visitor whose
+  // cloud model is not connected yet sees the plain "not available yet" line
+  // instead of a button that hangs or a file upload that cannot be processed.
+  return json({
+    storage_ready: !!(env.DB && env.R2),
+    model_connected: replicateConfigured(env),
+  });
+}
+
 export async function handleSplitCreate(request, env, ctx) {
   if (!env.DB || !env.R2) return json({ error: "cloud_not_connected", detail: "Cloud storage isn't connected on this copy yet." }, 503);
   const session = await sessionFor(request, env);

@@ -8,7 +8,7 @@ import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
 import { handleAuthMe, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
 import { handlePayPlan, handlePayStatus, handlePayCheckout, handlePayWebhook, handlePayPortal } from "./pay.mjs";
-import { handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
+import { handleCloudStatus, handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
 
 export async function handleApi(request, env, ctx) {
   // A handler that throws used to escape as a 500 handler_error with no body
@@ -44,6 +44,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
   if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);
 
+  if (path === "/api/split/cloud/status" && method === "GET") return handleCloudStatus(env);
   if (path === "/api/split/cloud" && method === "POST") return handleSplitCreate(request, env, ctx);
   let match = path.match(/^\/api\/split\/cloud\/([^/]+)$/);
   if (match && method === "GET") return handleSplitGet(request, env, ctx, match[1]);
