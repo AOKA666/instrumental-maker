@@ -11,7 +11,7 @@ export default function CookiePolicyPage() {
       <main id="main">
         <LegalBody doc={cookies} strings={uiStringsFor("en")} />
       </main>
-      <SiteFooter config={siteConfig} />
+      <SiteFooter config={siteConfig} lastUpdated={cookies.lastCheckedAt} />
     </>
   );
 }
