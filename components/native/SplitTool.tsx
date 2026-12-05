@@ -48,6 +48,12 @@ const SLOW_NOTE =
 // title, creator, source link and licence below complete the credit line.
 const SAMPLE_TRACK_CREDIT = "“Goodbar Good night” by Thespinwires";
 const SAMPLE_TRACK_SOURCE = "https://ccmixter.org/files/Thespinwires/66151";
+// The free tier's per-file limit from the pricing contract: a free split takes
+// a file up to 10 minutes. It is enforced here (the run stops before doing any
+// work on a longer file and says so inline); the paid Fast plan raises it to 20
+// minutes and Studio to 60, which only an account can unlock.
+// A song longer than this gets the soft note below (it still runs, on-device).
+const FREE_MAX_SEC = 900;
 
 // Funnel: tool_start marks the page's first real use of the tool — a file
 // chosen or dropped, or the split mode picked, whichever comes first — and
@@ -154,7 +160,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [dragOver, setDragOver] = useState(false);
   const [stalled, setStalled] = useState(false);
   const [slowStop, setSlowStop] = useState(false);
-
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const stalledRef = useRef(false);
@@ -217,14 +222,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setErrorKey("runtime");
       setNote("");
       setLongWarnMin(null);
-      setPlaying(false);
+            setPlaying(false);
       setPos(0);
       // cheap metadata probe: warn about long files before any work starts
       const probeUrl = URL.createObjectURL(f);
       const probe = new Audio();
       probe.preload = "metadata";
       probe.onloadedmetadata = () => {
-        if (Number.isFinite(probe.duration) && probe.duration > 600) {
+        if (Number.isFinite(probe.duration) && probe.duration > FREE_MAX_SEC) {
           setLongWarnMin(Math.round(probe.duration / 60));
         }
         URL.revokeObjectURL(probeUrl);
@@ -297,9 +302,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setEtaSec(null);
     try {
       const decoded = await decodeAudio(source);
-      if (decoded.duration > 600 && longWarnMin === null) {
-        setLongWarnMin(Math.round(decoded.duration / 60));
-      }
       // The split runs on its own thread whenever Workers are available: the
       // job cannot be starved by everything else the tab is doing, and the
       // page keeps painting. The in-tab path stays as the fallback.
@@ -461,7 +463,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setErrorKey("runtime");
     setNote("");
     setLongWarnMin(null);
-    setPos(0);
+        setPos(0);
     setPlaying(false);
     setStage("reading");
     setFrac(0);
@@ -578,6 +580,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         pauseAll();
         return;
       }
+      // Solo the lane first, so the label, icon and pressed state flip to
+      // Pause even when the mix was already playing something else.
       setSolos(Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<Record<LaneKey, boolean>>);
       if (!playing) startAt(pos >= duration - 0.05 ? 0 : pos);
     },

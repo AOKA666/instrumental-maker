@@ -22,6 +22,8 @@ export type PlanData = {
  * first (no payment connection is turned on by a repair), so each paid card
  * carries exactly ONE disabled "Coming soon" button — one per card, never one
  * per billing period — and the free card keeps its single link into the tool.
+ * The plans themselves are sold by the owner's Waffo checkout, which the
+ * platform's free-first launch turns on once the owner connects it.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);

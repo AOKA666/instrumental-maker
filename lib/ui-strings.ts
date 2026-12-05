@@ -78,7 +78,7 @@ export const uiStrings = {
     retryLabel: "Try again",
     etaNote: "about {minutes} min left",
     progressLabel: "Split progress",
-    longFileWarn: "{minutes} min is past the free 10-minute limit — the split still runs right here, just slower. Paid plans move long files to the cloud instead.",
+    longFileWarn: "{minutes} min is a long song — the split still runs here on your device, but it takes longer with every extra minute.",
     chipDownload: "Model",
     chipReading: "Read",
     chipSeparating: "Separate",
@@ -92,6 +92,9 @@ export const uiStrings = {
     sampleLoading: "Loading the sample…",
     sampleUnavailable: "The sample is still preparing — try again shortly.",
     sampleCreditValue: "Sample song by Sackjo22 — ccMixter, CC BY 3.0",
+    closingTitle: "Ready to hear your own song without its vocals?",
+    closingBody: "Pick a track and the instrumental comes back in this tab, with the vocal stem beside it.",
+    closingAction: "Choose a song and split it",
   },
 
   errors: {

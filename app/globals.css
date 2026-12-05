@@ -209,9 +209,11 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
   align-items: center;
   gap: var(--space-group);
   min-height: 64px;
+  width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 32px);
+  box-sizing: border-box;
+  padding-inline: clamp(18px, 4vw, 32px);
 }
 .brand {
   display: inline-flex;

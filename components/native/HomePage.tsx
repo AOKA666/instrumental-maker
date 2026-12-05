@@ -1,7 +1,6 @@
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 import { SplitTool, SampleSplit } from "@/components/native/SplitTool";
-import { privacyFact } from "@/components/native/privacy-fact";
 import { uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 import { rich } from "@/lib/rich";
 import home from "@/content/home.json";
@@ -22,9 +21,9 @@ const strings: UiStrings = uiStringsFor("en");
 const content = home as HomeContent;
 
 // Each section's plate image, chosen for the section's subject; the sections
-// themselves render in content.home.sections array order. Privacy is a short
-// note beside the tool on the first screen, so privacy-first renders as a
-// plain reading section below, without its own plate.
+// themselves render in content.home.sections array order. Privacy is one short
+// line under the tool on the first screen (moved here from the old aside), and
+// the fuller privacy reading keeps its plate below.
 const sectionPlates: Record<string, { src: string; alt: string; w: number; h: number }> = {
   uses: {
     src: "/images/uses-drummer.jpg",
@@ -37,6 +36,12 @@ const sectionPlates: Record<string, { src: string; alt: string; w: number; h: nu
     alt: "The fader strip of a mixing console — four stems you can balance, mute and solo.",
     w: 867,
     h: 1300,
+  },
+  privacy: {
+    src: "/images/privacy-laptop.jpg",
+    alt: "A laptop open on a home desk in daylight — where the free split runs, on your own device.",
+    w: 800,
+    h: 1000,
   },
 };
 
@@ -52,38 +57,29 @@ export default function HomePage() {
           <img src="/images/hero-practice-room.jpg" alt="" className="hero-bg" aria-hidden="true" />
           <section className="hero container">
             <h1>{content.h1}</h1>
+            <p className="hero-lede">{rich(content.heroText)}</p>
           </section>
-          <p className="hero-lede container">{rich(content.heroText)}</p>
-          <div className="hero-ctas container">
-            {content.ctas.map((cta, i) => (
-              <a key={cta.label} className="quiet-link" href={i === 0 ? "#tool" : cta.href}>
-                {cta.label}
-              </a>
-            ))}
-          </div>
 
-          <section className="tool-row container" id="tool">
+          <section className="tool-zone container" id="tool">
             <div className="tool-col">
               <SplitTool strings={strings} />
               <SampleSplit strings={strings} />
             </div>
-            <aside className="tool-aside">
-              <p className="aside-privacy">{privacyFact}</p>
-              <figure className="aside-plate">
-                <img
-                  src="/images/privacy-laptop.jpg"
-                  alt="A laptop open on a home desk in daylight — where the free split runs, on your own device."
-                  width={800}
-                  height={1000}
-                  loading="lazy"
-                />
-              </figure>
-              <div className="alert">
-                <strong>{strings.tool.hurryNote}</strong>
-                <a href="/pricing/">{seePlansLabel}</a>
-              </div>
-            </aside>
           </section>
+
+          <div className="tool-below container">
+            <div className="alert">
+              <strong>{strings.tool.hurryNote}</strong>
+              <a href="/pricing/">{seePlansLabel}</a>
+            </div>
+            <div className="hero-ctas">
+              {content.ctas.map((cta) => (
+                <a key={cta.label} className="quiet-link" href={cta.href}>
+                  {cta.label}
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
 
         {content.sections.map((sec, idx) => {
@@ -156,6 +152,14 @@ export default function HomePage() {
             </section>
           );
         })}
+
+        <section className="home-sec container plain closing-entry">
+          <h2>{strings.tool.closingTitle}</h2>
+          <p className="sec-lede">{strings.tool.closingBody}</p>
+          <a className="btn btn-primary" href="#tool">
+            {strings.tool.closingAction}
+          </a>
+        </section>
       </main>
       <SiteFooter config={siteConfig} lastUpdated={home.lastCheckedAt} />
     </>
