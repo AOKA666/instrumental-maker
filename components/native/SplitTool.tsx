@@ -200,7 +200,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const runningRef = useRef(false);
   // one-shot auto-preview guard, reset at every split start and at reset
   const autoPlayedRef = useRef(false);
-  const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
+  // Keyed by lane, never by index: a second element (the promo player in the
+  // 4-stem result head) used to overwrite index 0, so the instrumental lane
+  // element was left sourceless and never played (WebKit media error 4).
+  const audioRefs = useRef<Partial<Record<LaneKey, HTMLAudioElement | null>>>({});
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
 
@@ -341,13 +344,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       if (!f) return;
       trackToolStart(stems);
       releaseUrls();
-      audioRefs.current.forEach((el) => {
+      Object.values(audioRefs.current).forEach((el) => {
         if (el) {
           el.pause();
           el.removeAttribute("src");
         }
       });
-      audioRefs.current = [];
+      audioRefs.current = {};
       setLanes([]);
       setUrls({});
       mp3UrlRef.current = {};
@@ -580,13 +583,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const resetAll = useCallback(() => {
     abortRef.current?.abort();
     autoPlayedRef.current = false;
-    audioRefs.current.forEach((el) => {
+    Object.values(audioRefs.current).forEach((el) => {
       if (el) {
         el.pause();
         el.removeAttribute("src");
       }
     });
-    audioRefs.current = [];
+    audioRefs.current = {};
     releaseUrls();
     setLanes([]);
     setUrls({});
@@ -655,16 +658,25 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
   const pauseAll = useCallback(() => {
-    audioRefs.current.forEach((el) => el?.pause());
+    Object.values(audioRefs.current).forEach((el) => el?.pause());
     setPlaying(false);
   }, []);
 
   const startAt = useCallback(
     (p: number) => {
-      audioRefs.current.forEach((el, i) => {
+      laneKeys.forEach((key) => {
+        const el = audioRefs.current[key];
         if (!el) return;
-        const key = laneKeys[i];
-        if (!key) return;
+        // A lane left without a loaded source (an earlier media error, or a
+        // src assigned while the element was still attached) is repaired here
+        // with a fresh src, which also clears the element's error state.
+        const src = urls[key];
+        if (src && (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) {
+          el.removeAttribute("src");
+          el.load();
+          el.src = src;
+          el.load();
+        }
         el.muted = !audible(key);
         el.volume = Math.max(0, Math.min(1, vols[key] ?? 1));
         if (Math.abs(el.currentTime - p) > 0.1) {
@@ -676,21 +688,22 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         }
         if (!el.muted) void el.play().catch((error: unknown) => {
           setPlaying(false);
-          audioRefs.current.forEach((audio) => audio?.pause());
+          laneKeys.forEach((k) => audioRefs.current[k]?.pause());
           setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
         });
       });
       setPlaying(true);
       setPos(p);
     },
-    [audible, vols, laneKeys],
+    [audible, vols, laneKeys, urls],
   );
 
   const seek = useCallback(
     (p: number) => {
       const target = Math.max(0, Math.min(duration, p));
       setPos(target);
-      audioRefs.current.forEach((el) => {
+      laneKeys.forEach((key) => {
+        const el = audioRefs.current[key];
         if (!el) return;
         try {
           el.currentTime = target;
@@ -733,7 +746,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
-      const el = audioRefs.current[0];
+      const key = laneKeys.find((k) => audible(k)) ?? laneKeys[0];
+      const el = key ? audioRefs.current[key] : null;
       if (!el) return;
       setPos(el.currentTime);
       if (el.ended || (duration > 0 && duration - el.currentTime < 0.03)) {
@@ -742,13 +756,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       }
     }, 250);
     return () => clearInterval(timer);
-  }, [playing, duration]);
+  }, [playing, duration, audible, laneKeys]);
 
   // apply mute / solo / volume changes to the live elements
   useEffect(() => {
-    audioRefs.current.forEach((el, i) => {
-      const key = laneKeys[i];
-      if (!el || !key) return;
+    laneKeys.forEach((key) => {
+      const el = audioRefs.current[key];
+      if (!el) return;
       el.muted = !audible(key);
       el.volume = Math.max(0, Math.min(1, vols[key] ?? 1));
     });
@@ -1209,19 +1223,20 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                       <audio
                         key={lane.key}
                         ref={(el) => {
-                          audioRefs.current[i] = el;
+                          audioRefs.current[lane.key] = el;
                         }}
                         className="lane-player"
                         data-stem-preview={lane.key}
                         controls
                         preload="auto"
+                        /* The bytes are a 16-bit PCM WAV blob URL. The src is
+                           set on the element itself (not a <source> child):
+                           after one media error the element keeps its error
+                           state and a later <source> is never loaded, while a
+                           fresh src resets it. */
+                        src={urls[lane.key]}
                         aria-label={`${laneLabel(lane.key)} preview player`}
-                      >
-                        {/* The bytes are a 16-bit PCM WAV; saying so on the
-                            <source> is what lets WebKit/Safari play a blob:
-                            URL instead of failing with media error 4. */}
-                        <source src={urls[lane.key]} type="audio/wav" />
-                      </audio>
+                      />
                     ) : null}
                   </li>
                 );
@@ -1298,7 +1313,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               <p className="cloud-note">
                 {longWarnMin ? format(t.cloudTooLong, { minutes: longWarnMin, free: 10, paid: 20 }) : t.cloudNeedPlan}
               </p>
-              <a className="btn btn-primary cloud-run" href="/pricing/" data-cloud-upgrade>
+              <a className="btn btn-secondary cloud-run" href="/pricing/" data-cloud-upgrade>
                 {t.cloudUpgrade}
               </a>
             </>
