@@ -744,10 +744,30 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [audible, vols, laneKeys, urls],
   );
 
+  // Seeking must not commit React state on every pointermove or arrow key:
+  // a state commit re-renders the whole result (every lane, canvas and
+  // control) and Chromium stalls for seconds while it does. The slider, the
+  // time readout and the fill are written straight to the DOM, and one state
+  // commit follows a frame later, so the label and the result stay in step
+  // without the lag.
+  const posCommitRef = useRef<number | null>(null);
+  const seekUiRef = useRef<{ input: HTMLInputElement | null; time: HTMLElement | null; fill: HTMLElement | null }>({
+    input: null,
+    time: null,
+    fill: null,
+  });
+
+  const paintPos = useCallback((p: number) => {
+    const ui = seekUiRef.current;
+    if (ui.input && Math.abs(Number(ui.input.value) - p) > 0.02) ui.input.value = String(p);
+    if (ui.fill) ui.fill.style.setProperty("--fill", `${duration ? Math.min(100, (p / duration) * 100) : 0}%`);
+    if (ui.time) ui.time.textContent = `${fmtTime(p)} / ${fmtTime(duration)}`;
+  }, [duration]);
+
   const seek = useCallback(
     (p: number) => {
       const target = Math.max(0, Math.min(duration, p));
-      setPos(target);
+      paintPos(target);
       laneKeys.forEach((key) => {
         const el = audioRefs.current[key];
         if (!el) return;
@@ -757,8 +777,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           /* not seekable yet */
         }
       });
+      if (posCommitRef.current !== null) return;
+      posCommitRef.current = window.requestAnimationFrame(() => {
+        posCommitRef.current = null;
+        setPos(target);
+      });
     },
-    [duration],
+    [duration, laneKeys, paintPos],
   );
 
   const toggleTransport = useCallback(() => {
@@ -788,14 +813,24 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [playing, isLaneAudition, pauseAll, laneKeys, startAt, pos, duration],
   );
 
-  // position ticker + end-of-song
+  // position ticker + end-of-song. The playhead is painted straight into the
+  // DOM; state commits once a frame at most, so a seek (arrow keys, a drag)
+  // queued mid-playback still lands on the position the visitor set instead of
+  // being overwritten by the next tick.
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
       const key = laneKeys.find((k) => audible(k)) ?? laneKeys[0];
       const el = key ? audioRefs.current[key] : null;
       if (!el) return;
-      setPos(el.currentTime);
+      paintPos(el.currentTime);
+      if (posCommitRef.current === null) {
+        const at = el.currentTime;
+        posCommitRef.current = window.requestAnimationFrame(() => {
+          posCommitRef.current = null;
+          setPos(at);
+        });
+      }
       if (el.ended || (duration > 0 && duration - el.currentTime < 0.03)) {
         setPlaying(false);
         setPos(duration);
@@ -823,11 +858,18 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     autoPlayedRef.current = false;
   }, [phase]);
 
-  // draw waveforms once lanes exist
+  // Draw each waveform once per lane result, never on a pose/playback render:
+  // a seek changes `pos`, and redrawing three full canvases on every drag tick
+  // is what froze the page for ~2 s after a seek.
+  const drawnLanesRef = useRef<WeakSet<Float32Array>>(new WeakSet());
   useEffect(() => {
+    if (!lanes.length) drawnLanesRef.current = new WeakSet();
     canvasRefs.current.forEach((c, i) => {
       const lane = lanes[i];
-      if (c && lane) drawWave(c, lane.left, lane.right);
+      if (!c || !lane) return;
+      if (drawnLanesRef.current.has(lane.left)) return;
+      drawnLanesRef.current.add(lane.left);
+      drawWave(c, lane.left, lane.right);
     });
   }, [lanes]);
 
@@ -870,6 +912,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
   const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
   const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
+  const [mp3Busy, setMp3Busy] = useState<Partial<Record<LaneKey, boolean>>>({});
 
   // Lands each lane's finished MP3 blob: create its object URL and wake any
   // visitor waiting on that lane's download link.
@@ -905,9 +948,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             rej(new Error("missing-lane"));
             return;
           }
+          setMp3Busy((s) => ({ ...s, [key]: true }));
           encodeMp3([lane.left, lane.right], SR, 192)
-            .then((b) => receiveMp3(key, b))
+            .then((b) => {
+              setMp3Busy((s) => ({ ...s, [key]: false }));
+              receiveMp3(key, b);
+            })
             .catch((e) => {
+              setMp3Busy((s) => ({ ...s, [key]: false }));
               const waiting = mp3WaitersRef.current[key] ?? [];
               mp3WaitersRef.current[key] = [];
               mp3FallbackStartedRef.current[key] = false;
@@ -920,27 +968,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [lanes, receiveMp3],
   );
 
-  // MP3 encodes run on the page once the result is up (see ensureMp3): the
-  // lane's pending note swaps to a real <a download> as each blob lands.
-  // Lanes that already have their MP3 are skipped.
-  useEffect(() => {
-    if (phase !== "success" || lanes.length === 0) return;
-    let cancelled = false;
-    (async () => {
-      for (const lane of lanes) {
-        if (cancelled) return;
-        if (mp3UrlRef.current[lane.key]) continue;
-        try {
-          await ensureMp3(lane.key);
-        } catch {
-          /* leave the pending note; the next split retries */
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [phase, lanes, ensureMp3]);
+  // MP3 is encoded only when the visitor asks for it (the MP3 link under a
+  // lane). A seek drag right after a split must never contend with a lamejs
+  // encode on the main thread, so nothing is encoded in the background.
 
   const waveSeek = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -1153,9 +1183,18 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               >
                 {playing ? <PauseIcon /> : <PlayIcon />}
               </button>
-              <span className="seek" style={{ "--fill": `${duration ? Math.min(100, (pos / duration) * 100) : 0}%` } as CSSProperties}>
+              <span
+                className="seek"
+                ref={(el) => {
+                  seekUiRef.current.fill = el;
+                }}
+                style={{ "--fill": `${duration ? Math.min(100, (pos / duration) * 100) : 0}%` } as CSSProperties}
+              >
                 <input
                   type="range"
+                  ref={(el) => {
+                    seekUiRef.current.input = el;
+                  }}
                   min={0}
                   max={duration || 1}
                   step={0.1}
@@ -1164,7 +1203,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   aria-label={t.seek}
                 />
               </span>
-              <span className="time">
+              <span
+                className="time"
+                ref={(el) => {
+                  seekUiRef.current.time = el;
+                }}
+                aria-hidden="true"
+              >
                 {fmtTime(pos)} / {fmtTime(duration)}
               </span>
             </div>
@@ -1261,9 +1306,30 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         </a>
                       ) : null}
                       {urls[lane.key] && !mp3Urls[lane.key] ? (
-                        <span className="dl-pending" aria-live="polite">
-                          {t.encodingMp3}
-                        </span>
+                        <a
+                          href="#"
+                          className="quiet-link dl-mp3"
+                          aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.mp3Label}`}
+                          onClick={(e) => {
+                            // The encode only starts when the visitor asks for
+                            // the file: done up front, it stalled playback and
+                            // scrubbing for seconds after every split.
+                            e.preventDefault();
+                            ensureMp3(lane.key)
+                              .then((url) => {
+                                const a = document.createElement("a");
+                                a.href = url;
+                                a.download = stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3");
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                jobNext("download");
+                              })
+                              .catch(() => {});
+                          }}
+                        >
+                          {mp3Busy[lane.key] ? t.encodingMp3 : t.mp3Label}
+                        </a>
                       ) : null}
                     </span>
                     {urls[lane.key] ? (

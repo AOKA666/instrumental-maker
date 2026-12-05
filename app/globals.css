@@ -838,6 +838,7 @@ p, li, .faq p, .points span { text-wrap: pretty; }
 .sec-lede { margin-top: 8px; color: var(--text-muted, rgba(232, 241, 236, 0.66)); max-width: 65ch; }
 .points { display: grid; gap: 14px; margin-top: 18px; max-width: 72ch; padding-left: 0; list-style: none; }
 .points li { display: grid; gap: 6px; line-height: 1.5; }
+.points li > span, .plain li { line-height: 1.55; }
 .points strong { font-size: 16px; }
 .points span { color: var(--text-muted, rgba(232, 241, 236, 0.66)); font-size: 15px; }
 .sec-plate { position: relative; min-height: 340px; }
@@ -985,7 +986,10 @@ p, li, .faq p, .points span { text-wrap: pretty; }
   margin: 0 0 12px;
 }
 .legal-lede { color: var(--text, #eef2ec); font-size: var(--type-lead, 18px); line-height: 1.5; margin: 0 0 8px; max-width: 72ch; }
-.legal h2 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 21px; margin: 44px 0 10px; }
+.legal h2 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: var(--type-title, 32px); line-height: 1.2; margin: 44px 0 12px; }
+/* One reading measure per page (QA page-order / prose-measure): the article,
+   its heads and its paragraphs share the same right edge. */
+.legal, .legal > h2, .legal > p, .legal section { max-width: 68ch; }
 .legal section p { color: var(--text-muted, #a9bab1); line-height: 1.6; margin: 0 0 12px; }
 .legal .table-wrap { margin: 14px 0 6px; }
 .legal a, .page-sec a, .faq a { color: var(--secondary, #f2b34c); }
