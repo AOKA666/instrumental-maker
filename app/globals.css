@@ -1076,3 +1076,44 @@ a.btn-primary {
 @media (max-width: 720px) {
   .cloud-run { width: 100%; }
 }
+
+/* /account/ — sign-in, session and plan panel */
+.account-shell { padding-block: clamp(28px, 5vw, 56px); }
+.account-panel-card {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line, #2a3a32);
+  border-radius: 18px;
+  background: var(--surface, #121c17);
+}
+.account-intro,
+.account-lede,
+.account-status { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0; }
+.account-signed-out,
+.account-signed-in { display: grid; gap: 14px; }
+.account-email { margin: 0; font-size: 17px; }
+.account-email-label { color: var(--text-muted, #a9bab1); }
+.account-plan-line { margin: 0; color: var(--text-muted, #a9bab1); line-height: 1.55; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0; }
+.account-notes { display: grid; gap: 20px; border-top: 1px solid var(--line, #2a3a32); padding-top: 20px; }
+.account-note h2 { margin: 0 0 6px; }
+.account-note p { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0 0 8px; }
+
+/* /pricing/ sign-in line under the h1 */
+.pricing-signin { margin: 6px 0 0; }
+.quiet-link.account-signout,
+.pricing-signin .quiet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text, #eef2ec);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

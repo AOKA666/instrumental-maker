@@ -166,9 +166,12 @@ export const uiStrings = {
       checkoutConfirming: "Payment received — confirming your plan…",
       checkoutCancelled: "Checkout closed; nothing was charged.",
       checkoutError: "Checkout couldn’t start — please try again in a moment.",
+      checkoutPendingKeys:
+        "Checkout can’t open yet — the live Waffo merchant id and private key aren’t bound on this site. Nothing was charged; the free tool keeps working.",
       notConnected:
         "Buying isn’t switched on yet — nothing was charged. The free tool keeps working without it.",
       paySoon: "Buying opens soon",
+      checkingPayments: "Checking whether buying is open…",
     },
     contact: {
       emailLabel: "Your email",
@@ -184,6 +187,8 @@ export const uiStrings = {
       signedOutBody:
         "Signing in is for customers. It shows your plan, the cloud generations left this month, and your billing settings. The free tool needs no account.",
       signInGoogle: "Sign in with Google",
+      signOutLabel: "Sign out",
+      signingOut: "Signing out…",
       planHeading: "Your plan",
       cloudLeft: "{left} of {total} cloud generations left this month",
       resetsOn: "Allowance resets on {date}",
@@ -191,6 +196,13 @@ export const uiStrings = {
       notConnected:
         "Sign-in isn't connected on this copy yet — the free tool still works without an account.",
       seePlans: "See plans and pricing",
+      accountIntro:
+        "Sign in with Google to see your plan, what is left of this month's cloud generations, and the button that changes your billing in Waffo.",
+      checking: "Checking your account…",
+      signedInAs: "Signed in as",
+      signInFailed: "Sign-in did not finish. Try again.",
+      signOut: "Sign out",
+      working: "Working…",
     },
   },
 } as const;

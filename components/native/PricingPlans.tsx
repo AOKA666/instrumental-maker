@@ -176,7 +176,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
         kind: "error",
         text:
           body?.error === "payment_not_connected"
-            ? p.notConnected
+            ? typeof body?.detail === "string" &&
+              body.detail.includes("PAYMENT_LIVE_PRIVATE_KEY")
+              ? p.checkoutPendingKeys
+              : p.notConnected
             : typeof body?.detail === "string" && body.detail
               ? body.detail
               : p.checkoutError,
@@ -245,9 +248,18 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
     // payment_ready alone decides the card: the Worker's `true` draws a real
     // Waffo checkout control, anything else (its `false`, no answer, no Worker)
     // draws the quiet not-connected line. There is never a button that cannot
-    // open checkout, and the server-rendered card is already the not-connected
-    // one, so no visitor sees a false "coming soon" on a selling copy or a
-    // clickable dead end on a copy without the live keys.
+    // open checkout. Neither copy claims anything before the Worker has
+    // answered: the server-rendered card and the fetching state hold the
+    // button's room with the quiet label, and only the Worker's own `false`
+    // shows the not-connected line — so a selling copy never flashes "Buying
+    // opens soon" while /api/pay/plan is on the wire.
+    if (state.paymentReady === null) {
+      return (
+        <div className="plan-active" role="status" data-plan-state="checking" aria-busy="true">
+          <p className="plan-active-line">{p.checkingPayments}</p>
+        </div>
+      );
+    }
     if (state.paymentReady !== true) {
       return (
         <div className="plan-active" data-plan-state="not-connected">

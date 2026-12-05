@@ -9,6 +9,8 @@
 //
 // Secrets (server-side only, never in a page or a response):
 //   PAYMENT_PROVIDER            "waffo"
+//   PAYMENT_LIVE_MERCHANT_ID    live-mode merchant id  (MER_...)  — production charges with this pair
+//   PAYMENT_LIVE_PRIVATE_KEY    live-mode RSA private key (PEM)  — read below as env[LIVE_KEY_BINDING]
 //   PAYMENT_TEST_MERCHANT_ID    test-mode merchant id  (MER_...)
 //   PAYMENT_TEST_PRIVATE_KEY    test-mode RSA private key (PEM)
 //   PAYMENT_LIVE_MERCHANT_ID    live-mode merchant id, once the owner adds it
@@ -34,15 +36,24 @@ export function waffoMode(env) {
   const live = Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY);
   const test = Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY);
   const isProduction = env.SHIPSITE_ENVIRONMENT === "production";
-  if (isProduction) return live ? "live" : null;
-  return test ? "test" : live ? "live" : null;
+  if (isProduction) {
+    // Production charges real buyers with the live pair only; a test pair
+    // there never opens a checkout.
+    return live ? "live" : null;
+  }
+  // Preview: the live pair opens the same checkout production will, so QA and
+  // the owner can walk it; otherwise the test pair keeps the preview's test
+  // checkout working. Only when neither pair is bound is buying not open.
+  if (live) return "live";
+  if (test) return "test";
+  return null;
 }
 
 export function waffoReady(env) {
   return waffoMode(env) !== null;
 }
 
-function credentials(env) {
+export function credentials(env) {
   const mode = waffoMode(env);
   if (mode === "live") {
     return { mode, merchantId: env.PAYMENT_LIVE_MERCHANT_ID, privateKey: env.PAYMENT_LIVE_PRIVATE_KEY };

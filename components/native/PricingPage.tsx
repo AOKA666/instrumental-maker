@@ -67,6 +67,15 @@ export default function PricingPage() {
         <article className="reading page-head">
           <h1>{doc.h1 ?? doc.title}</h1>
           {doc.heroText ? <p className="lede">{rich(doc.heroText)}</p> : null}
+          <p className="pricing-signin">
+            <a
+              className="quiet-link"
+              href="/api/auth/google/start"
+              data-shipsite-google-login
+            >
+              {strings.pages.account.signInGoogle}
+            </a>
+          </p>
         </article>
 
         <div className="container">

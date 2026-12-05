@@ -32,7 +32,7 @@ import {
   nextPeriodStartIso,
   withTimeout,
 } from "./util.mjs";
-import { createWaffoCheckout, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
+import { createWaffoCheckout, credentials, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
 
 /** The approved price catalog, one Waffo product per entry. */
 export const PLANS = {
@@ -179,15 +179,13 @@ function siteBase(env, request) {
 // charges with, read from the environment (SHIPSITE_ENVIRONMENT), never from
 // which keys happen to exist. Keys are bound means a checkout can be opened.
 export async function handlePayStatus(request, env) {
-  const mode = waffoMode(env);
-  const keysBound =
-    mode === "live"
-      ? Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY)
-      : mode === "test"
-        ? Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY)
-        : false;
+  // The mode is the store the checkout would charge with. With nothing bound
+  // there is no store, so answering "test" would claim a checkout that cannot
+  // open: live only when the live pair is bound, test only when the test pair
+  // is (preview), null when neither is.
+  const bound = credentials(env);
   return json(
-    { keysBound, mode: mode === "live" ? "live" : "test" },
+    { keysBound: Boolean(bound), mode: bound ? bound.mode : null },
     200,
     { "cache-control": "no-store" },
   );
@@ -251,6 +249,10 @@ export async function handlePayPlan(request, env) {
       intro_amount_usd: plan.intro_amount_usd,
     })),
     payment_ready: waffoReady(env),
+    // Which key pair a checkout here would charge with (live on production
+    // once the live merchant id and signing key are bound, test on the
+    // preview), null when neither pair is bound.
+    payment_mode: credentials(env)?.mode ?? null,
   });
 }
 
@@ -299,7 +301,20 @@ export async function handlePayCheckout(request, env) {
   );
 
   if (!waffoReady(env)) {
-    return json({ error: "payment_not_connected", detail: NOT_CONNECTED }, 503);
+    const productId = String(plan.product_id ?? "");
+    const needsLive = productId.startsWith("PROD_");
+    return json(
+      {
+        error: "payment_not_connected",
+        // Waffo's product ids live under the merchant account: the ones bound
+        // here are the live merchant's, and the sandbox merchant cannot create
+        // a checkout from them. Say so instead of letting Waffo answer 404.
+        detail: needsLive
+          ? "Paid plans open once the owner saves the Waffo merchant id and private key (PAYMENT_LIVE_MERCHANT_ID, PAYMENT_LIVE_PRIVATE_KEY) on this site's Worker; until then the free tool is complete."
+          : NOT_CONNECTED,
+      },
+      503,
+    );
   }
 
   const base = siteBase(env, request);

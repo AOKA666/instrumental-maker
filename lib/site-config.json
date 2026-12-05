@@ -212,6 +212,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-11-30"
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Your Account — Instrumental Maker",
+      "description": "Sign in to see your plan, your remaining cloud generations this month, and your billing settings.",
+      "index": false,
+      "canonical": "https://instrumental-maker.com/account/",
+      "navLabel": "Account",
+      "routeArchetype": "account",
+      "publicExposure": false
     }
   ],
   "nav": [
