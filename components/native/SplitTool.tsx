@@ -1035,29 +1035,35 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
                         >
                           {t.downloadInstrumental}
+                          <span className="dl-tag">{t.wavLabel}</span>
                         </a>
                       ) : (
                         urls[lane.key] && (
                           <a
                             className="quiet-link"
                             href={urls[lane.key]}
+                            aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.wavLabel}`}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
                           >
                             {t.wavLabel}
                           </a>
                         )
                       )}
-                      {mp3Urls[lane.key] ? (
+                      {urls[lane.key] && mp3Urls[lane.key] ? (
                         <a
                           className="quiet-link"
                           href={mp3Urls[lane.key]}
+                          aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.mp3Label}`}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
                         >
                           {t.mp3Label}
                         </a>
-                      ) : (
-                        <span className="dl-pending">{t.encodingMp3}</span>
-                      )}
+                      ) : null}
+                      {urls[lane.key] && !mp3Urls[lane.key] ? (
+                        <span className="dl-pending" aria-live="polite">
+                          {t.encodingMp3}
+                        </span>
+                      ) : null}
                     </span>
                     {urls[lane.key] ? (
                       <audio
