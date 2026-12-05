@@ -167,10 +167,10 @@ export const uiStrings = {
       checkoutCancelled: "Checkout closed; nothing was charged.",
       checkoutError: "Checkout couldn’t start — please try again in a moment.",
       checkoutPendingKeys:
-        "Checkout can’t open yet — the live Waffo merchant id and private key aren’t bound on this site. Nothing was charged; the free tool keeps working.",
+        "Checkout can’t open just yet. Nothing was charged, and the free tool keeps working.",
       notConnected:
         "Buying isn’t switched on yet — nothing was charged. The free tool keeps working without it.",
-      paySoon: "Buying opens soon",
+      paySoon: "Collected payments open soon — the free tool works today, no account needed.",
       checkingPayments: "Checking whether buying is open…",
     },
     contact: {

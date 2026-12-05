@@ -177,7 +177,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
         text:
           body?.error === "payment_not_connected"
             ? typeof body?.detail === "string" &&
-              body.detail.includes("PAYMENT_LIVE_PRIVATE_KEY")
+              /\bprivate key|merchant id/i.test(body.detail)
               ? p.checkoutPendingKeys
               : p.notConnected
             : typeof body?.detail === "string" && body.detail
@@ -261,9 +261,14 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
       );
     }
     if (state.paymentReady !== true) {
+      // Not open: one plain sentence where the button would be, with a way
+      // straight to the free tool. Never a dimmed or broken-looking control.
       return (
         <div className="plan-active" data-plan-state="not-connected">
           <p className="plan-active-line">{p.paySoon}</p>
+          <a className="quiet-link plan-alt" href="/#tool">
+            {p.chooseFree}
+          </a>
         </div>
       );
     }

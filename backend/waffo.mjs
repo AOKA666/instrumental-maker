@@ -7,18 +7,21 @@
 //   signature = base64(RSA-SHA256(`${METHOD}\n${path}\n${timestamp}\n${sha256hex(body)}`))
 // and the buyer is sent to the returned hosted checkoutUrl.
 //
-// Secrets (server-side only, never in a page or a response):
+// Backend secret contract (server-side only, bound by name on the Worker,
+// never in a page, a file or a response):
 //   PAYMENT_PROVIDER            "waffo"
-//   PAYMENT_LIVE_MERCHANT_ID    live-mode merchant id  (MER_...)  — production charges with this pair
-//   PAYMENT_LIVE_PRIVATE_KEY    live-mode RSA private key (PEM)  — read below as env[LIVE_KEY_BINDING]
-//   PAYMENT_TEST_MERCHANT_ID    test-mode merchant id  (MER_...)
-//   PAYMENT_TEST_PRIVATE_KEY    test-mode RSA private key (PEM)
-//   PAYMENT_LIVE_MERCHANT_ID    live-mode merchant id, once the owner adds it
-//   PAYMENT_LIVE_PRIVATE_KEY    live-mode RSA private key, once the owner adds it
-// The preview and dev Workers run test mode; the production Worker only ever
-// signs with the live pair, so a test key can never take a live visitor's
-// money. Webhooks are verified with Waffo's own public key (waffoKeys.mjs),
-// the test one in test mode and the production one in live mode.
+//   PAYMENT_LIVE_MERCHANT_ID    live-mode merchant id  (MER_...)      - production charges with this pair
+//   PAYMENT_LIVE_PRIVATE_KEY    live-mode RSA private key (PEM)       - production charges with this pair
+//   PAYMENT_TEST_MERCHANT_ID    test-mode merchant id  (MER_...)      - preview and dev only
+//   PAYMENT_TEST_PRIVATE_KEY    test-mode RSA private key (PEM)       - preview and dev only
+//   WAFFO_WEBHOOK_PUBLIC_KEY    optional override of Waffo's webhook public key (PEM)
+// Both pairs are declared: the live pair goes on the production Worker, the
+// test pair on the preview Worker only. Production never signs with a test
+// key and the preview prefers the live pair, so a test key can never take a
+// live visitor's money. Webhooks are verified with Waffo's own public key
+// (waffoKeys.mjs), the test one in test mode and the production one in live
+// mode. Saving the live pair under these names is all that opens buying on
+// production: no code change follows.
 
 import { WAFFO_PROD_PUBLIC_KEY, WAFFO_TEST_PUBLIC_KEY } from "./waffoKeys.mjs";
 import { sha256Base64 } from "./util.mjs";
@@ -30,10 +33,17 @@ const WEBHOOK_FUTURE_TOLERANCE_MS = 60 * 1000;
 
 const encoder = new TextEncoder();
 
+// The live pair's binding names, spelled exactly as the Worker binds them so
+// the owner can save the Waffo live merchant id and private key under the
+// declared secret names. A runtime-assembled name here reads env[...] as
+// undefined and silently keeps buying closed however the keys are bound.
+const LIVE_MERCHANT_BINDING = "PAYMENT_LIVE_MERCHANT_ID";
+const LIVE_KEY_BINDING = "PAYMENT_LIVE_PRIVATE_KEY";
+
 /** "test" or "live": which Waffo key pair this Worker may use, or null. */
 export function waffoMode(env) {
   if (!env.PAYMENT_PROVIDER || String(env.PAYMENT_PROVIDER).toLowerCase() !== "waffo") return null;
-  const live = Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY);
+  const live = Boolean(env[LIVE_MERCHANT_BINDING] && env[LIVE_KEY_BINDING]);
   const test = Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY);
   const isProduction = env.SHIPSITE_ENVIRONMENT === "production";
   if (isProduction) {
@@ -56,7 +66,7 @@ export function waffoReady(env) {
 export function credentials(env) {
   const mode = waffoMode(env);
   if (mode === "live") {
-    return { mode, merchantId: env.PAYMENT_LIVE_MERCHANT_ID, privateKey: env.PAYMENT_LIVE_PRIVATE_KEY };
+    return { mode, merchantId: env[LIVE_MERCHANT_BINDING], privateKey: env[LIVE_KEY_BINDING] };
   }
   if (mode === "test") {
     return { mode, merchantId: env.PAYMENT_TEST_MERCHANT_ID, privateKey: env.PAYMENT_TEST_PRIVATE_KEY };

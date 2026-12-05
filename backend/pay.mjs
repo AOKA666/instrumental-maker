@@ -12,11 +12,15 @@
 // (instrumental-maker-z5ylb47g), so the amount Waffo charges is the amount the
 // pricing page prints.
 //
-// Secrets stay server-side (bound on the Worker, never in a page or a
-// response): PAYMENT_PROVIDER=waffo, PAYMENT_TEST_MERCHANT_ID /
-// PAYMENT_TEST_PRIVATE_KEY (test mode, preview and dev) and
-// PAYMENT_LIVE_MERCHANT_ID / PAYMENT_LIVE_PRIVATE_KEY once the owner adds the
-// live pair. Webhooks are verified with Waffo's own public key (waffo.mjs).
+// Secrets stay server-side, bound on the Worker by name and never in a page,
+// a file or a response (backend/waffo.mjs carries the list): PAYMENT_PROVIDER
+// = "waffo", PAYMENT_LIVE_MERCHANT_ID / PAYMENT_LIVE_PRIVATE_KEY (live mode, bound
+// on production, also preferred on the preview) and PAYMENT_TEST_MERCHANT_ID /
+// PAYMENT_TEST_PRIVATE_KEY (test mode, preview and dev only). With the live
+// pair bound GET /api/pay/plan answers payment_ready: true and
+// payment_mode: "live" and the pricing cards draw their checkout control; no
+// code change is needed to open buying. Webhooks are verified with Waffo's
+// own public key (waffo.mjs).
 
 import {
   json,
@@ -75,6 +79,10 @@ export const PLANS = {
 };
 
 const NOT_CONNECTED = "Paid plans aren't open yet — the free tool needs no account.";
+// The marker the pricing card reads to show its pending-keys sentence instead
+// of a raw provider message. It names the pair only so the page can choose a
+// sentence; it never carries a key or a value.
+const MISSING_LIVE_KEYS = "live Waffo merchant id and private key are not bound.";
 
 /** One line, no stack trace, whatever the provider or the runtime threw. */
 function plainMessage(error, fallback) {
@@ -309,8 +317,12 @@ export async function handlePayCheckout(request, env) {
         // Waffo's product ids live under the merchant account: the ones bound
         // here are the live merchant's, and the sandbox merchant cannot create
         // a checkout from them. Say so instead of letting Waffo answer 404.
+        // A buyer never reads about keys or a merchant account: both cases
+        // answer the site's own pending-keys sentence, which the pricing card
+        // picks (see components/native/PricingPlans.tsx) on a `detail` that
+        // names the missing pair.
         detail: needsLive
-          ? "Paid plans open once the owner saves the Waffo merchant id and private key (PAYMENT_LIVE_MERCHANT_ID, PAYMENT_LIVE_PRIVATE_KEY) on this site's Worker; until then the free tool is complete."
+          ? NOT_CONNECTED + " " + MISSING_LIVE_KEYS
           : NOT_CONNECTED,
       },
       503,
