@@ -942,7 +942,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     href={instUrl}
                     download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
                   >
-                    {t.downloadInstrumental}
+                    {t.downloadInstrumental} WAV
                   </a>
                   {mp3Urls["instrumental"] && (
                     <a
@@ -1056,7 +1056,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           href={urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
                         >
-                          {t.downloadInstrumental}
+                          {t.downloadInstrumental} WAV
                         </a>
                       ) : (
                         urls[lane.key] && (
