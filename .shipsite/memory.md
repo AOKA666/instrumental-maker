@@ -34,7 +34,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-30 · 隐私事实的表述规则：免费 on-device 分离"音频文件从不发送到任何地方"；只有付费 cloud 分流才把文件发到站点服务器。每页只写这一个值，不许写裸的 "nothing is uploaded" 这种与付费分流冲突的平句。 — why: 事实表（tool-specs.json privacyNote）是唯一来源；QA 以 site-fact-conflict 挡过 / 与 /pricing/ 因两种说法并存。 (from run_3f5a4fe4-b69-infra-qa)
 
 ## Open issues
-_(none yet)_
+- 2026-12-06 · QA keeps finding: real-use-playback:stem-splitter:audio: the audio (it started by itself) did not start playback within 6 s (the browser reported media error 4), in WebKit — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_6d3481a9-bd6-infra-qa)
 
 ## Lessons
 - 2026-12-06 · WebKit preview playback: do not use the raw PCM WAV blob as an <audio> src — WebKit reports media error 4 on it; the preview must play through WebAudio (decodeAudioData → AudioBufferSourceNode) with the MP3 blob as eleme — why: QA run_0404c698-dc7: sole blocker was WebKit auto-playback media error 4 after the earlier PCM-canonical fix (run_0ee82fe8) failed to hold; real-path downloads were all byte-valid, isolating the cause to the playback source, not the encoding or the split. (from run_0404c698-dc7-infra-qa)

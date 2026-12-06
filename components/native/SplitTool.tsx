@@ -171,6 +171,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   // one-shot auto-preview guard, reset at every split start and at reset
   const autoPlayedRef = useRef(false);
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
+  const playGenRef = useRef(0);
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
 
@@ -570,6 +571,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
   const pauseAll = useCallback(() => {
+    // Cancel any pending startAt() loop first: a play() still awaiting its
+    // load (WebKit can take seconds) must never fire after the visitor
+    // pressed pause — that read as "Play again did not stop playback".
+    playGenRef.current += 1;
     audioRefs.current.forEach((el) => el?.pause());
     setPlaying(false);
   }, []);
@@ -609,6 +614,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       // load — reload an errored element once — before each play(), and
       // re-seek after a reload (load() discards the pending currentTime).
       void (async () => {
+        const gen = ++playGenRef.current;
+        const cancelled = () => playGenRef.current !== gen;
         const ready = (el: HTMLAudioElement) =>
           new Promise<void>((resolve) => {
             if (el.readyState >= 2) {
@@ -635,21 +642,45 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           }
         };
         for (const el of toPlay) {
+          if (cancelled()) {
+            el.pause();
+            return;
+          }
           try {
             if (el.error || el.readyState === 0) {
               el.preload = "auto";
               el.load();
               await ready(el);
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
               seekEl(el);
+            }
+            if (cancelled()) {
+              el.pause();
+              return;
             }
             await el.play();
           } catch (error: unknown) {
+            if (cancelled()) {
+              el.pause();
+              return;
+            }
             try {
               el.preload = "auto";
               el.load();
               await ready(el);
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
               seekEl(el);
               await new Promise((r) => setTimeout(r, 120));
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
               await el.play();
             } catch {
               setPlaying(false);
