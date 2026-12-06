@@ -168,12 +168,10 @@ a.skip-link {
   border-radius: var(--radius-control);
   font-weight: 600;
   text-decoration: none;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.15s var(--ease);
+  transform: translateY(-200%);
+  transition: transform 0.15s var(--ease);
 }
-a.skip-link:focus-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+a.skip-link:focus-visible { transform: none; }
 
 /* ---------- layout ---------- */
 
@@ -773,6 +771,7 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .vol input[type="range"] { width: 80px; }
 .btn-dl { padding: 8px 16px; }
 .sample-strip { margin-top: var(--space-related, 20px); padding: 16px 18px; background: var(--surface-alt, rgba(255, 255, 255, 0.05)); border-radius: var(--radius-control, 14px); display: grid; gap: 10px; }
+@media (min-width: 760px) { .sample-strip { margin-inline: -18px; } }
 .sample-title { font-weight: 600; }
 .sample-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .sample-toggle { display: inline-flex; gap: 8px; }
@@ -942,9 +941,6 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .account-flow h2 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 21px; margin: 0 0 6px; }
 .account-flow section p { color: var(--text-muted, #a9bab1); line-height: 1.55; margin: 0; }
 .contact-form {
-  background: var(--surface, #16261f);
-  border-radius: var(--radius, 16px);
-  padding: 26px 24px;
   display: grid;
   gap: 16px;
   align-content: start;

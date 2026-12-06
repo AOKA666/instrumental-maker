@@ -10,32 +10,24 @@
       "primary": true
     },
     {
-      "label": "Get Fast – $4.50 first month",
+      "label": "Get Fast – coming soon",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "fast"
+      "primary": false
     },
     {
-      "label": "Get Fast yearly – $90/yr",
+      "label": "Get Fast yearly – coming soon",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "fast-yearly"
+      "primary": false
     },
     {
-      "label": "Get Studio – $19/mo",
+      "label": "Get Studio – coming soon",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio"
+      "primary": false
     },
     {
-      "label": "Get Studio yearly – $180/yr",
+      "label": "Get Studio yearly – coming soon",
       "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-yearly"
+      "primary": false
     }
   ],
   "sections": [
@@ -54,14 +46,14 @@
         },
         {
           "title": "Studio",
-          "body": "For producers, dance teams and creators who split many tracks a week. Everything in Fast, plus 120 cloud separations a month at the same speed, room for longer files and bigger batches. $19 a month."
+          "body": "For producers, dance teams and creators who split many tracks a week. Everything in Fast, plus 120 cloud separations a month at the same speed, room for longer files and bigger batches, and a 6-stem split that adds separate guitar and piano stems. $19 a month."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "What separates the plans",
-      "body": "The split quality is identical on every plan: the same stems, the same formats, no watermark anywhere.",
+      "body": "The split quality is the same on every plan: the same 2- or 4-stem separation, the same formats and no watermark anywhere. Studio adds a 6-stem split with separate guitar and piano stems.",
       "table": {
         "caption": "Plan comparison",
         "columns": [
@@ -114,14 +106,14 @@
             "cells": [
               "Stems, formats, watermark",
               "2 or 4 stems, WAV/MP3, no watermark",
-              "Same"
+              "2 or 4 stems plus a 6-stem split (guitar, piano), WAV/MP3, no watermark"
             ],
             "status": "working",
             "recordKey": "cmp-output",
             "observedAt": "2026-12-06"
           }
         ],
-        "lastCheckedAt": "2026-12-06"
+        "lastCheckedAt": ""
       }
     },
     {

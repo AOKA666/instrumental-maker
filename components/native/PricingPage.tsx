@@ -56,6 +56,7 @@ export default function PricingPage() {
 
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/pricing/" />
       <main id="main">
         <div className="container">

@@ -30,6 +30,7 @@ const heroLede =
 export default function HomePage() {
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/" />
       <main id="main">
         <div className="top-zone">

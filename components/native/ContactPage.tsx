@@ -26,6 +26,7 @@ export default function ContactPage() {
 
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/contact/" />
       <main id="main">
         <div className="container">

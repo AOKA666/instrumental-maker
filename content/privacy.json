@@ -25,7 +25,7 @@
     {
       "id": "cloud-generations",
       "title": "Paid cloud generations",
-      "body": "When you use a paid cloud generation, the song you submit is sent to our server so a stronger cloud model can process it. We use it to produce your stems and do not keep it as a library or share it. Each cloud generation sends only the file you chose and nothing else from your device."
+      "body": "When you use a paid cloud generation, the song you submit is sent to our server so the same separation can run on faster cloud hardware. We use it to produce your stems and do not keep it as a library or share it. Each cloud generation sends only the file you chose and nothing else from your device."
     },
     {
       "id": "accounts",
