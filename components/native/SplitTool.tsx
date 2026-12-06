@@ -837,22 +837,22 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             )}
           </div>
           <div className="field">
-            <label htmlFor="im-stems">{t.stemsLabel}</label>
+            <label htmlFor="layout">{t.stemsLabel}</label>
             <select
-              id="im-stems"
-              name="stems"
+              id="layout"
+              name="layout"
               className="select"
-              data-tool-input="stems"
-              aria-label="stems"
-              value={stems}
+              data-tool-input="layout"
+              aria-label="Stem layout"
+              value={stems === "4" ? "four-stem" : "two-stem"}
               onChange={(e) => {
-                const v = e.currentTarget.value === "4" ? "4" : "2";
+                const v = e.currentTarget.value === "four-stem" ? "4" : "2";
                 setStems(v);
                 trackToolStart(v);
               }}
             >
-              <option value="2">{t.option2}</option>
-              <option value="4">{t.option4}</option>
+              <option value="two-stem">{t.option2}</option>
+              <option value="four-stem">{t.option4}</option>
             </select>
           </div>
         </div>
