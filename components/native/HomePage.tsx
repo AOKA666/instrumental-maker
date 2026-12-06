@@ -46,6 +46,18 @@ const sectionPlates: Record<string, { src: string; alt: string; w: number; h: nu
     h: 1300,
   },
   "start-your-file": {
+    src: "/images/uses-drummer.jpg",
+    alt: "A drummer wearing headphones plays along at a home kit, hearing the original drums in the mix.",
+    w: 867,
+    h: 1084,
+  },
+  "quality-and-limits": {
+    src: "/images/limits-mixer.jpg",
+    alt: "The fader strip of a mixing console, where stems can be balanced, muted and soloed.",
+    w: 867,
+    h: 1300,
+  },
+  "privacy-first": {
     src: "/images/privacy-laptop.jpg",
     alt: "A laptop open on a home desk in daylight, where the free split runs on the visitor's own device.",
     w: 800,
