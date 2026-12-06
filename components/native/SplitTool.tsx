@@ -447,6 +447,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
+      track("tool_job", { stems: mode, result: "ok" });
       setPlaying(false);
       setPhase("success");
     } catch (err) {
@@ -454,26 +455,33 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setStalled(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { stems: mode, error: "stalled" });
+        track("tool_job", { stems: mode, result: "error", error: "stalled" });
       } else if (slowRef.current) {
         setSlowStop(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { stems: mode, error: "too_slow" });
+        track("tool_job", { stems: mode, result: "error", error: "too_slow" });
       } else if (ac.signal.aborted || err instanceof StopError) {
         setNote(t.stoppedNote);
         setPhase("ready");
       } else if (err instanceof NotAudioError) {
         setErrorKey("notAudio");
         setPhase("error");
+        track("task_error", { stems: mode, error: "not_audio" });
+        track("tool_job", { stems: mode, result: "error", error: "not_audio" });
       } else {
         const msg = err instanceof Error ? err.message : "";
-        setErrorKey(
-          msg.startsWith("model-sha") || msg.startsWith("model-checksum")
-            ? "modelSha"
-            : msg.startsWith("model")
-              ? "modelFailed"
-              : "runtime",
-        );
+        const key = msg.startsWith("model-sha") || msg.startsWith("model-checksum")
+          ? "modelSha"
+          : msg.startsWith("model")
+            ? "modelFailed"
+            : "runtime";
+        setErrorKey(key);
         setPhase("error");
+        track("task_error", { stems: mode, error: key });
+        track("tool_job", { stems: mode, result: "error", error: key });
       }
     } finally {
       window.clearInterval(stallTimer);
