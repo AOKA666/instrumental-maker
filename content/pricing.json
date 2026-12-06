@@ -46,15 +46,15 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Split a song on your own device into an instrumental version and vocals, or into four stems. Preview each stem and download WAV or MP3. No sign-up, no watermark, nothing uploaded."
+          "body": "$0. Split a song on your own device into an instrumental version and vocals, or into four stems. Preview each stem and download WAV or MP3. No sign-up, no watermark, nothing uploaded. Files up to 10 minutes, with no limit on how many songs you split."
         },
         {
           "title": "Fast",
-          "body": "For one person splitting songs regularly: 60 cloud generations a month, each a full stem separation in seconds. New customers pay $4.50 for the first month, then $9/mo."
+          "body": "For one person splitting songs regularly. 60 cloud separations a month, each a full stem separation finished in seconds. No wait on your own device, and files longer than your machine can handle. New customers pay $4.50 for the first month, then $9/mo."
         },
         {
           "title": "Studio",
-          "body": "$19 a month for producers, dance teams and creators who split many tracks a week: 120 cloud generations a month at the same speed as Fast."
+          "body": "For producers, dance teams and creators who split many tracks a week. Everything in Fast, plus 120 cloud separations a month at the same speed, room for longer files and bigger batches. $19 a month."
         }
       ]
     },
@@ -135,5 +135,27 @@
     "@type": "WebPage",
     "name": "Instrumental Maker pricing",
     "url": "https://instrumentalmaker.online/pricing/"
-  }
+  },
+  "faq": [
+    {
+      "question": "What is the $4.50 first month?",
+      "answer": "It is a standing offer for new customers: your first month of the Fast plan costs $4.50 instead of $9, then the regular $9/mo applies until you cancel. It has no end date and each customer gets it once."
+    },
+    {
+      "question": "How do I cancel?",
+      "answer": "Cancel any time from your account page. Cancelling stops the next charge immediately; you keep your plan and its remaining cloud generations until the end of the period you already paid for. There is no cancellation fee."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "We refund charges made in error: a double charge, a charge after you cancelled, or a plan bought by mistake in the current billing cycle. Write to us through the contact page with the date, the amount and the email on the account. A month you used is not refundable afterwards."
+    },
+    {
+      "question": "Do unused cloud generations roll over?",
+      "answer": "No. Your generations reset at the start of each billing month. Anything you did not use does not carry over."
+    },
+    {
+      "question": "Does the free tool have a limit?",
+      "answer": "No count limit and no sign-up. It runs on your own device, handles files up to 10 minutes, and produces the same 2- or 4-stem WAV and MP3 downloads the paid plans use. Paid plans add the cloud fast lane."
+    }
+  ]
 }

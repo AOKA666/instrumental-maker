@@ -33,7 +33,8 @@
           "title": "A four-stem option",
           "body": "When the vocal is not the only part you need, split song into stems instead: vocals, drums, bass and other, each on its own track."
         }
-      ]
+      ],
+      "image": null
     },
     {
       "id": "how-it-works",
@@ -42,15 +43,15 @@
       "steps": [
         {
           "title": "Add your song",
-          "body": "Choose the file from your device. It stays there: the split runs locally, on this page."
+          "body": "Choose the file from your device, or press \"Try the split on a sample song\" first to hear what the split sounds like. The file stays there: the split runs locally, on this page."
         },
         {
           "title": "Wait for the split",
-          "body": "The page shows progress while the model separates the vocal from the music. A typical song takes a few minutes on a laptop."
+          "body": "The button becomes a progress bar with the current stage — reading the audio, separating, assembling the stems — plus a time estimate. A typical song takes a few minutes on a laptop."
         },
         {
           "title": "Play and download",
-          "body": "Listen to the instrumental, then the vocal. Save either or both as WAV or MP3."
+          "body": "Each stem gets its own strip: play/pause, mute, solo, volume, seek. Listen to the instrumental, then the vocal. Save either or both as WAV or MP3."
         }
       ],
       "image": {
@@ -63,7 +64,7 @@
     {
       "id": "quality",
       "title": "What to expect from the result",
-      "body": "The split uses the Demucs model, a music source separation model introduced in [research from Meta AI](https://arxiv.org/abs/1909.01174). It is honest about its limits: vocals that sit deep inside the mix separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
+      "body": "The split is built on published signal-processing methods — [REPET](https://ieeexplore.ieee.org/document/6269059) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
       "items": [
         {
           "title": "Best on clear mixes",
@@ -77,7 +78,8 @@
           "title": "Preview before you save",
           "body": "Every stem is playable before download, so you know what you are taking."
         }
-      ]
+      ],
+      "image": null
     },
     {
       "id": "who-uses",
@@ -96,18 +98,20 @@
           "title": "Producers and DJs",
           "body": "Pull an acapella or an instrumental for a remix or a mashup."
         }
-      ]
+      ],
+      "image": null
     },
     {
       "id": "closing",
       "title": "Ready to strip the vocal",
-      "body": "The vocal remover is set up on [the home page](/) and waiting: drop your song, listen, download the stems."
+      "body": "The vocal remover is set up on [the home page](/) and waiting: drop your song, listen, download the stems.",
+      "ctas": null
     }
   ],
   "faq": [
     {
       "question": "Is the vocal removed perfectly?",
-      "answer": "Separation is a model's best estimate, not an edit. Clear mixes usually give a clean instrumental; vocals with heavy reverb or heavy layering can leave faint traces. Preview the result before downloading and you will know exactly what you have."
+      "answer": "Separation is a method's best estimate, not an edit. Clear mixes usually give a clean instrumental; vocals with heavy reverb or heavy layering can leave faint traces. Preview the result before downloading and you will know exactly what you have."
     },
     {
       "question": "Does removing vocals break copyright?",
@@ -116,6 +120,10 @@
     {
       "question": "Can I get the drums and bass separately too?",
       "answer": "Yes. Besides the vocal-and-instrumental split, the tool can split song into stems: vocals, drums, bass and other, each downloadable on its own."
+    },
+    {
+      "question": "Where does my song go when I use this?",
+      "answer": "Nowhere. The split runs in your browser tab on your own device, so the file is never uploaded or stored. Close the tab and it is gone."
     }
   ],
   "schema": {

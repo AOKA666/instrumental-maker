@@ -23,19 +23,19 @@
       "steps": [
         {
           "title": "Choose your song",
-          "body": "Pick an audio file from your device. It loads straight into the page and is processed where it already sits."
+          "body": "Drag an audio file onto the drop zone or press \"Choose a file\". It decodes in this tab and is processed where it already sits — nothing is uploaded anywhere."
         },
         {
           "title": "Pick the split",
-          "body": "Two stems for a clean backing track and vocal, or four stems when you also want the drums, bass and everything else on their own."
+          "body": "Choose \"Instrumental + Vocals\" for a clean backing track and its vocal, or \"Four stems\" when you also want the drums, bass and everything else on their own tracks."
         },
         {
-          "title": "Listen to each stem",
-          "body": "Preview every stem before you commit. Play the instrumental alone, then the vocal, then the drums, straight from the page."
+          "title": "Watch it separate",
+          "body": "Press \"Separate the stems\" and the button becomes a progress bar with named stages — reading the audio, separating, assembling the stems — with a time estimate and a cancel button. When a stage finishes, its step chip ticks off."
         },
         {
-          "title": "Download what you need",
-          "body": "Save any stem as WAV or MP3. If you only wanted the instrumental, one file is all you take."
+          "title": "Listen, then download",
+          "body": "Each stem arrives as its own strip with play/pause, mute, solo, volume and a seek bar, so you can check the split before committing. Save any stem as WAV or MP3 from the strip itself."
         }
       ],
       "image": {
@@ -48,7 +48,7 @@
     {
       "id": "why-free",
       "title": "Why it costs nothing",
-      "body": "The separation engine is the open-source Demucs model, developed at Meta AI Research, running inside your browser. Because the work happens on your device, there is nothing to charge for and no account to create.",
+      "body": "The separation is built on published signal-processing methods: REPET, which estimates a song's repeating background, and median-based harmonic/percussive separation, which divides the rest into drums and everything else. They run as plain code in your browser on your CPU — no model to download, no GPU, no server to pay for.",
       "items": [
         {
           "title": "Your file stays yours",
@@ -59,8 +59,8 @@
           "body": "No signup, no email, no password. Open the page, drop a song, take the stems."
         },
         {
-          "title": "Open technology",
-          "body": "Instrumental Maker builds on [the open-source Demucs model](https://github.com/facebookresearch/demucs), a research model first described in [the Demucs paper](https://arxiv.org/abs/1909.01174)."
+          "title": "Published methods",
+          "body": "The background estimate follows [the REPET method](https://ieeexplore.ieee.org/document/6269059) (Rafii & Pardo), and the drum split follows median-filtering [harmonic/percussive separation](https://www.aes.org/aes/pubs/proc.cfm?proc=147) (Fitzgerald, DAFx 2010). You can read exactly what the tool does, because the methods are written down."
         }
       ],
       "image": {
@@ -73,13 +73,14 @@
     {
       "id": "paid-lane",
       "title": "When you need it faster",
-      "body": "Splitting on your own device takes as long as your machine needs. A paid plan runs the same separation on a stronger cloud model, so a song finishes in seconds instead of minutes.",
+      "body": "Splitting on your own device takes as long as your machine needs — usually a few minutes for a typical song. Paid plans run the same separation on cloud hardware, so a song finishes in seconds, and the paid lane adds things the browser cannot: long files, batch uploads, and guitar and piano stems on Studio. The [pricing page](/pricing/) lists every limit in plain numbers.",
       "items": [
         {
           "title": "Cloud speed",
-          "body": "The Fast plan is $9 a month for 60 cloud generations, for long files and days when you split a whole setlist."
+          "body": "The Fast plan is $9 a month — $4.50 for your first month as a new customer — for 60 cloud generations. Studio, at $19 a month, adds six-stem splits with guitar and piano and batch uploads."
         }
-      ]
+      ],
+      "image": null
     },
     {
       "id": "closing",
