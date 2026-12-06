@@ -1,41 +1,30 @@
 {
-  "title": "Cookie Policy – Instrumental Maker",
-  "description": "The cookies Instrumental Maker uses: a sign-in session for paid accounts and nothing else. No advertising trackers, and the free tool sets no cookie at all.",
-  "h1": "Instrumental Maker cookie policy",
-  "heroText": "This site sets as few cookies as it can work with. If you only split songs with the free tool, no cookie is needed. An account or a paid plan sets a sign-in session so the site knows it is you.",
-  "ctas": [
-    {
-      "label": "Read the privacy policy",
-      "href": "/privacy/",
-      "primary": false
-    }
-  ],
+  "title": "Cookie Policy — Instrumental Maker",
+  "description": "Cookie Policy for Instrumental Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Instrumental Maker. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "cookies-we-use",
-      "title": "What we set",
-      "body": "Two kinds, both functional, not advertising:",
-      "items": [
-        {
-          "title": "Sign-in session",
-          "body": "Set when you sign in with Google for a paid plan, so your account and remaining cloud generations are recognised. Removed when you sign out."
-        },
-        {
-          "title": "Checkout state",
-          "body": "Set briefly during payment so the checkout can return you to the right account. Gone when the payment finishes."
-        }
-      ]
+      "id": "no-tracking-or-storage-cookies-on-free-tier",
+      "title": "No Tracking Or Storage Cookies On Free Tier",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "no-trackers",
-      "title": "What we do not set",
-      "body": "No advertising cookies, no cross-site trackers, no profiling. Songs you split in the browser involve no server at all, so no cookie is involved there either."
+      "id": "session-cookie-only-for-paid-sign-in",
+      "title": "Session Cookie Only For Paid Sign-In",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Instrumental Maker cookie policy",
-    "url": "https://instrumentalmaker.online/cookie-policy/"
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-06"
   }
 }

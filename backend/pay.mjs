@@ -254,6 +254,83 @@ export async function handlePayPlan(request, env) {
   });
 }
 
+/**
+ * GET /api/pay/checkout?plan=… — what the pricing page's checkout anchors
+ * open. Payment requires sign-in (owner rule): an anonymous click lands on
+ * the Google sign-in first, a signed-in click goes straight to Waffo's
+ * hosted checkout. Nothing here answers raw JSON — every path is a redirect
+ * a visitor can follow.
+ */
+export async function handlePayCheckoutLink(request, env) {
+  const url = new URL(request.url);
+  const plan = resolvePlan(url.searchParams.get("plan"), url.searchParams.get("period"));
+  const base = siteBase(env, request);
+  const back = `${base}/pricing/`;
+  if (!plan) return Response.redirect(`${back}?checkout=unknown_plan`, 302);
+
+  let session = null;
+  try {
+    session = await withTimeout(sessionFor(request, env), 4000, "checkout_session");
+  } catch {
+    session = null;
+  }
+  if (!session) {
+    const start = new URL("/api/auth/google/start", back);
+    start.searchParams.set("next", back);
+    return Response.redirect(start.toString(), 302);
+  }
+  if (!waffoReady(env)) return Response.redirect(`${back}?checkout=unavailable`, 302);
+
+  const prior = await priorPurchase(env, session, session.email ?? "");
+  const useIntro = plan.intro_amount_usd !== null && prior !== true;
+  const amount = useIntro ? plan.intro_amount_usd : plan.amount_usd;
+  const ref = `cs_${randomHex(10)}`;
+  await recordEvent(
+    env,
+    request,
+    "checkout_started",
+    {
+      plan: plan.id,
+      tier: plan.tier,
+      billing_period: plan.billing_period,
+      amount_usd: amount,
+      list_price_usd: plan.amount_usd,
+      intro: useIntro,
+      provider: "waffo",
+      where: "pricing_link",
+      signed_in: true,
+      checkout_ref: ref,
+    },
+    session?.user_sub ? `sub:${session.user_sub}` : undefined,
+  );
+
+  let checkout;
+  try {
+    checkout = await createWaffoCheckout(env, {
+      productId: plan.product_id,
+      successUrl: `${back}?checkout=success&ref=${ref}`,
+      cancelUrl: `${back}?checkout=cancel&ref=${ref}`,
+      metadata: {
+        shipsite_project_id: String(env.SHIPSITE_PROJECT_ID ?? ""),
+        shipsite_tier_id: plan.tier,
+        shipsite_plan_id: plan.id,
+        shipsite_billing_period: plan.billing_period,
+        checkout_ref: ref,
+        ...(session?.user_sub ? { shipsite_user_sub: String(session.user_sub) } : {}),
+      },
+      orderRef: ref,
+      withTrial: useIntro,
+      buyer: { sub: session.user_sub, email: session.email ?? "" },
+    });
+  } catch (error) {
+    console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
+    return Response.redirect(`${back}?checkout=unavailable`, 302);
+  }
+  const checkoutUrl = checkout?.checkoutUrl ?? checkout?.url ?? checkout?.redirectUrl;
+  if (!checkoutUrl) return Response.redirect(`${back}?checkout=unavailable`, 302);
+  return Response.redirect(checkoutUrl, 302);
+}
+
 export async function handlePayCheckout(request, env) {
   const body = await readJson(request, 8_000);
   const plan = resolvePlan(body?.plan ?? body?.tier ?? body?.plan_id, body?.billing_period ?? body?.period);
@@ -268,6 +345,12 @@ export async function handlePayCheckout(request, env) {
     session = await withTimeout(sessionFor(request, env), 4000, "checkout_session");
   } catch {
     session = null;
+  }
+  if (!session) {
+    return json(
+      { error: "sign_in_required", detail: "Sign in with Google before checking out — payment needs an account." },
+      401,
+    );
   }
   const email = typeof body?.email === "string" ? body.email.trim().slice(0, 254) : "";
   const where = typeof body?.where === "string" ? body.where.slice(0, 60) : "pricing";

@@ -5,7 +5,7 @@
   "heroText": "Upload a song and Instrumental Maker separates it into an instrumental and a vocal track, or into four stems: vocals, drums, bass and other. The free split is browser audio processing on your own device — no signup, nothing uploaded — and every stem downloads as WAV or MP3. Need a backing track for music practice? It is ready in a few minutes.",
   "ctas": [
     {
-      "label": "Make an instrumental now",
+      "label": "Split a song now",
       "href": "/vocal-remover/",
       "primary": true
     },
@@ -84,7 +84,19 @@
     {
       "id": "closing",
       "title": "Ready for your first split",
-      "body": "Drop a song on the page, listen to the stems, download the ones you want. [Make an instrumental now](/vocal-remover/)."
+      "body": "Drop a song on the page, listen to the stems, download the ones you want.",
+      "ctas": [
+        {
+          "label": "Split a song now",
+          "href": "#tool",
+          "primary": true
+        },
+        {
+          "label": "See the paid plan",
+          "href": "/pricing/",
+          "primary": false
+        }
+      ]
     }
   ],
   "faq": [
