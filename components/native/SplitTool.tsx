@@ -16,6 +16,7 @@ import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
+import { BottomSheet, OfferCard } from "@/components/Paywall";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -158,6 +159,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [slowStop, setSlowStop] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const primaryRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const stalledRef = useRef(false);
   const slowRef = useRef(false);
@@ -602,13 +604,51 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       // code paused every element on the first rejection, so the label fell
       // back to "Play" and nothing sounded. Start the audible lanes one at a
       // time, with one short retry, so a single rejection never tears the
-      // transport down.
+      // transport down. WebKit also fails a play() against a blob src it has
+      // not fetched (media error 4, SRC_NOT_SUPPORTED): wait for the media to
+      // load — reload an errored element once — before each play(), and
+      // re-seek after a reload (load() discards the pending currentTime).
       void (async () => {
+        const ready = (el: HTMLAudioElement) =>
+          new Promise<void>((resolve) => {
+            if (el.readyState >= 2) {
+              resolve();
+              return;
+            }
+            const cleanup = () => {
+              clearTimeout(timer);
+              el.removeEventListener("loadeddata", done);
+              el.removeEventListener("error", fail);
+            };
+            const done = () => { cleanup(); resolve(); };
+            const fail = () => { cleanup(); resolve(); };
+            const timer = setTimeout(fail, 3000);
+            el.preload = "auto";
+            el.addEventListener("loadeddata", done, { once: true });
+            el.addEventListener("error", fail, { once: true });
+          });
+        const seekEl = (el: HTMLAudioElement) => {
+          try {
+            el.currentTime = p;
+          } catch {
+            /* not seekable yet */
+          }
+        };
         for (const el of toPlay) {
           try {
+            if (el.error || el.readyState === 0) {
+              el.preload = "auto";
+              el.load();
+              await ready(el);
+              seekEl(el);
+            }
             await el.play();
           } catch (error: unknown) {
             try {
+              el.preload = "auto";
+              el.load();
+              await ready(el);
+              seekEl(el);
               await new Promise((r) => setTimeout(r, 120));
               await el.play();
             } catch {
@@ -908,9 +948,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               </button>
             </div>
             {longWarnMin !== null && (
-              <p className="tool-alert" role="status">
-                {format(t.longFileWarn, { minutes: String(longWarnMin) })}
-              </p>
+              <BottomSheet
+                moment="limit"
+                open={longWarnMin !== null}
+                onClose={() => {}}
+                notNowLabel={t.limitNotNow}
+                keepClear={primaryRef}
+              >
+                <OfferCard
+                  moment="limit"
+                  offer={{
+                    id: "fast-intro",
+                    tierId: "fast",
+                    button: t.limitButton,
+                    terms: t.limitTerms,
+                    href: "/api/pay/checkout?plan=fast",
+                  }}
+                  title={t.limitTitle}
+                  bullets={t.limitBullets}
+                  workaround={t.limitWorkaround}
+                />
+              </BottomSheet>
             )}
           </div>
           <div className="field">
@@ -936,6 +994,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         <div className="tool-actions capability-actions">
           <button
             type="submit"
+            ref={primaryRef}
             data-tool-primary
             data-jtbd-action
             className={`${primaryCls} primary`}

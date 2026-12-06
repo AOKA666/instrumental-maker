@@ -33,6 +33,7 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
+import { track } from "@/lib/track";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
@@ -195,9 +196,17 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 }
 
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
+  // Selling funnel: the buy button's click reports the moment, the offer and, when set, the variant.
+  const onCta = () => {
+    track("cta_click", {
+      moment,
+      offer_id: offer.id,
+      ...(marks.variant && TAG.test(marks.variant) ? { variant: marks.variant } : {}),
+    });
+  };
   return (
     <>
-      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <a href={offer.href} {...ctaMarks(moment, offer, marks)} onClick={onCta} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
@@ -206,8 +215,8 @@ function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: Payw
 // ---- OfferCard ----
 
 export type OfferCardProps = Marks & {
-  /** The result, the export or download, or a return visit. */
-  moment?: "result" | "export" | "return";
+  /** The result, the export or download, a return visit, or the free plan's limit met at a control. */
+  moment?: PaywallMoment;
   offer: PaywallOffer;
   /** The pain just met or the value just felt, in one line. */
   title: string;
