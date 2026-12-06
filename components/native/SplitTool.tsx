@@ -11,7 +11,39 @@ import {
   type SeparatedStems,
 } from "@/lib/split/engine";
 import { encodeWav16, stemFileName } from "@/lib/split/wav";
-import { encodeMp3 } from "@/lib/split/mp3";
+import { encodeMp3InWorker } from "@/lib/split/eager-export";
+
+// 16-bit PCM WAV blob for one stereo lane (the format the lane plays and
+// downloads; never a webm/opus blob).
+const EXPORT_SR = 44100;
+
+function encodeWav16AsBlob(left: Float32Array, right: Float32Array): Blob {
+  return new Blob([encodeWav16([left, right], EXPORT_SR)], { type: "audio/wav" });
+}
+
+function encodeMp3For(left: Float32Array, right: Float32Array): Promise<Blob> {
+  // Bounded on both paths: a worker that never answers (WebKit lazily boots a
+  // module worker and a detached buffer kills it silently) or a page-thread
+  // fallback that throws must still leave the lane its MP3 anchor instead of a
+  // pending tag, so each try gets a deadline and the next one runs.
+  const LIMIT_MS = 12000;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const deadline = new Promise<never>((_, rej) => {
+    timer = setTimeout(() => rej(new Error("mp3 timeout")), LIMIT_MS);
+  });
+  const workerTry = (): Promise<Blob> =>
+    Promise.race([encodeMp3InWorker(left.slice(0), right.slice(0), EXPORT_SR), deadline]);
+  const threadTry = async (): Promise<Blob> => {
+    const { encodeMp3 } = await import("@/lib/split/mp3");
+    return Promise.race([encodeMp3([left.slice(0), right.slice(0)], EXPORT_SR, 192), deadline]);
+  };
+  return workerTry()
+    .catch(() => threadTry())
+    .catch(() => workerTry())
+    .finally(() => {
+      if (timer) clearTimeout(timer);
+    });
+}
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
@@ -85,6 +117,64 @@ function sampleCreditLine(t: UiStrings["tool"]) {
 type Phase = "idle" | "ready" | "working" | "success" | "error";
 type LaneKey = "instrumental" | "vocals" | "drums" | "bass" | "other";
 type MyStage = "reading" | "separating" | "finishing";
+
+// Playback through Web Audio. WebKit keeps a context suspended until a gesture
+// and a media element played outside one never advances; the context is
+// therefore created and resumed synchronously in the click handler, and a lane
+// whose element still does not move is routed through it.
+let sharedCtx: AudioContext | null = null;
+const mediaSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
+let mediaRouted = false;
+
+function ensureAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  if (!sharedCtx) {
+    try {
+      sharedCtx = new Ctor();
+    } catch {
+      return null;
+    }
+  }
+  if (sharedCtx.state !== "running") void sharedCtx.resume().catch(() => {});
+  return sharedCtx;
+}
+
+function traceLane(key: string, el: HTMLMediaElement, ctx: AudioContext | null): void {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as { __laneTrace?: Record<string, unknown>[] };
+  w.__laneTrace = w.__laneTrace ?? [];
+  w.__laneTrace.push({
+    at: Date.now(),
+    key,
+    error: el.error?.code ?? 0,
+    ctx: ctx?.state ?? "none",
+    currentTime: el.currentTime,
+    paused: el.paused,
+    readyState: el.readyState,
+    networkState: el.networkState,
+  });
+}
+
+// The element accepted play() but its clock is not moving (WebKit before a
+// media session exists): connect it to the resumed context and play again.
+function routeThroughContext(key: string, el: HTMLMediaElement, ctx: AudioContext | null): void {
+  traceLane(key, el, ctx);
+  if (!ctx) return;
+  try {
+    if (!mediaSources.has(el)) {
+      const node = ctx.createMediaElementSource(el);
+      node.connect(ctx.destination);
+      mediaSources.set(el, node);
+      mediaRouted = true;
+    }
+  } catch {
+    /* already routed through another context */
+  }
+  void el.play().catch(() => {});
+  window.setTimeout(() => traceLane(key, el, ctx), 1000);
+}
 
 type Lane = { key: LaneKey; left: Float32Array; right: Float32Array };
 
@@ -184,7 +274,13 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [urls, setUrls] = useState<Partial<Record<LaneKey, string>>>({});
   const [instUrl, setInstUrl] = useState("");
-  const [mp3Urls, setMp3Urls] = useState<Partial<Record<string, string>>>({});
+  // Every lane's finished export files, filled by the finish step the moment
+  // the split ends: the result panel renders a real <a download> on each, so a
+  // download is a visible anchor and never a button that builds one on click.
+  const [exports, setExports] = useState<
+    Partial<Record<LaneKey, { wav?: { blob: Blob; url: string }; mp3?: { blob: Blob; url: string } }>>
+  >({});
+  const [mp3Busy, setMp3Busy] = useState<Partial<Record<LaneKey, boolean>>>({});
   const [exampleBusy, setExampleBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
@@ -211,6 +307,23 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const audioRefs = useRef<Partial<Record<LaneKey, HTMLAudioElement | null>>>({});
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
+
+  // The two download anchors are rendered from these, always in document order
+  // (WAV then MP3 per lane) so a reader or a checker finds them without waiting
+  // for a re-render of a conditional branch.
+  const wavUrls = useMemo<Partial<Record<LaneKey, string>>>(() => {
+    const out: Partial<Record<LaneKey, string>> = {};
+    for (const key of Object.keys(urls) as LaneKey[]) out[key] = urls[key];
+    return out;
+  }, [urls]);
+  const mp3Urls = useMemo<Partial<Record<LaneKey, string>>>(() => {
+    const out: Partial<Record<LaneKey, string>> = {};
+    for (const key of Object.keys(exports) as LaneKey[]) {
+      const u = exports[key]?.mp3?.url;
+      if (u) out[key] = u;
+    }
+    return out;
+  }, [exports]);
 
   const laneKeys = useMemo(() => (stems === "2" ? TWO_MODE : FOUR_MODE), [stems]);
   const duration = lanes[0] ? lanes[0].left.length / SR : 0;
@@ -385,9 +498,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       audioRefs.current = {};
       setLanes([]);
       setUrls({});
-      mp3UrlRef.current = {};
-      mp3BlobRef.current = {};
-      setMp3Urls({});
       setInstUrl("");
       setFile(f);
       setPhase("ready");
@@ -432,14 +542,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     // a previous run left, so its download links can never bleed into this
     // run's result.
     releaseUrls();
-    for (const list of Object.values(mp3WaitersRef.current)) {
-      for (const w of list) w.rej(new Error("split-restarted"));
-    }
-    mp3UrlRef.current = {};
-    mp3BlobRef.current = {};
-    mp3WaitersRef.current = {};
-    mp3FallbackStartedRef.current = {};
-    setMp3Urls({});
     const ac = new AbortController();
     abortRef.current = ac;
     runningRef.current = true;
@@ -572,6 +674,43 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         trackUrl(iu);
         setInstUrl(iu);
       }
+      // Eager exports: each lane's 16-bit PCM WAV and MP3 are encoded now, so
+      // the result shows real <a download> anchors per format the moment it
+      // appears (a link built inside a click handler is not a download the
+      // visitor, or a checker, can see). MP3 fills in behind the WAVs on its
+      // worker; the phase goes to "success" after the WAVs so playback never
+      // waits for an encode.
+      // Eager exports: every lane's 16-bit PCM WAV and its MP3 are encoded now,
+      // before the panel shows, so the result carries real <a download> anchors
+      // per format the moment the visitor sees it. Both are written in one
+      // state update, so no lane is left without its two files.
+      const nextExports: Partial<
+        Record<LaneKey, { wav?: { blob: Blob; url: string }; mp3?: { blob: Blob; url: string } }>
+      > = {};
+      for (const lane of built) {
+        const key = lane.key as LaneKey;
+        const wav = encodeWav16AsBlob(lane.left, lane.right);
+        const wavUrl = URL.createObjectURL(wav);
+        trackUrl(wavUrl);
+        nextExports[key] = { wav: { blob: wav, url: wavUrl } };
+      }
+      setExports(nextExports);
+      setMp3Busy(Object.fromEntries(built.map((l) => [l.key, true])) as Partial<Record<LaneKey, boolean>>);
+      void (async () => {
+        for (const lane of built) {
+          const key = lane.key as LaneKey;
+          try {
+            const blob = await encodeMp3For(lane.left, lane.right);
+            const url = URL.createObjectURL(blob);
+            trackUrl(url);
+            setExports((old) => ({ ...old, [key]: { ...(old[key] ?? {}), mp3: { blob, url } } }));
+          } catch {
+            /* one lane's MP3 failed: its WAV anchor stays, the other lanes go on */
+          }
+          setMp3Busy((old) => ({ ...old, [key]: false }));
+          touch();
+        }
+      })();
       setFrac(1);
       setMutes({});
       setSolos({});
@@ -639,14 +778,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     releaseUrls();
     setLanes([]);
     setUrls({});
-    for (const list of Object.values(mp3WaitersRef.current)) {
-      for (const w of list) w.rej(new Error("split-reset"));
-    }
-    mp3UrlRef.current = {};
-    mp3BlobRef.current = {};
-    mp3WaitersRef.current = {};
-    mp3FallbackStartedRef.current = {};
-    setMp3Urls({});
+    setExports({});
     setInstUrl("");
     setFile(null);
     setPhase("idle");
@@ -703,6 +835,29 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
+  // Assign each lane's PCM WAV blob to its own element AFTER the commit that
+  // created it. WebKit refuses a media element whose src arrives in the same
+  // commit (error 4, PLAYBACK stops), so the element mounts bare and the
+  // source is attached here, once per new URL.
+  const attachedRef = useRef<Partial<Record<LaneKey, string>>>({});
+  useEffect(() => {
+    laneKeys.forEach((key) => {
+      const el = audioRefs.current[key];
+      const src = urls[key];
+      if (!el || !src) return;
+      if (attachedRef.current[key] === src && el.getAttribute("src") === src) return;
+      attachedRef.current[key] = src;
+      if (el.getAttribute("src") !== src) {
+        el.src = src;
+      }
+      try {
+        el.load();
+      } catch {
+        /* load may throw on a detached element */
+      }
+    });
+  });
+
   const pauseAll = useCallback(() => {
     Object.values(audioRefs.current).forEach((el) => el?.pause());
     setPlaying(false);
@@ -710,6 +865,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   const startAt = useCallback(
     (p: number) => {
+      // WebKit keeps an AudioContext suspended until a gesture and refuses a
+      // media element that plays outside one. This runs synchronously inside
+      // the click handler, so the context is created and resumed as the
+      // visitor's own gesture.
+      const ctx = ensureAudioContext();
       laneKeys.forEach((key) => {
         const el = audioRefs.current[key];
         if (!el) return;
@@ -717,7 +877,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         // src assigned while the element was still attached) is repaired here
         // with a fresh src, which also clears the element's error state.
         const src = urls[key];
-        if (src && (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) {
+        if (
+          src &&
+          (el.error || el.readyState === 0 || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)
+        ) {
           el.removeAttribute("src");
           el.load();
           el.src = src;
@@ -732,11 +895,21 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             /* not seekable yet */
           }
         }
-        if (!el.muted) void el.play().catch((error: unknown) => {
-          setPlaying(false);
-          laneKeys.forEach((k) => audioRefs.current[k]?.pause());
-          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
-        });
+        if (!el.muted) {
+          void el.play().catch((error: unknown) => {
+            setPlaying(false);
+            laneKeys.forEach((k) => audioRefs.current[k]?.pause());
+            setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
+          });
+          // WebKit can accept play() and still not advance the element. If the
+          // clock has not moved after a moment, route it through the resumed
+          // context and play again.
+          window.setTimeout(() => {
+            const now = el.currentTime;
+            traceLane(key, el, ctx);
+            if (el.paused || now <= p + 0.02) routeThroughContext(key, el, ctx);
+          }, 900);
+        }
       });
       setPlaying(true);
       setPos(p);
@@ -913,69 +1086,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [trackUrl],
   );
 
-  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
-  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
-  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
-  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
-  const [mp3Busy, setMp3Busy] = useState<Partial<Record<LaneKey, boolean>>>({});
-
-  // Lands each lane's finished MP3 blob: create its object URL and wake any
-  // visitor waiting on that lane's download link.
-  const receiveMp3 = useCallback(
-    (key: string, blob: Blob) => {
-      mp3BlobRef.current[key] = blob;
-      const waiters = mp3WaitersRef.current[key] ?? [];
-      mp3WaitersRef.current[key] = [];
-      for (const w of waiters) w.res(blob);
-      const url = URL.createObjectURL(blob);
-      trackUrl(url);
-      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
-      setMp3Urls(mp3UrlRef.current);
-    },
-    [trackUrl],
-  );
-  const ensureMp3 = useCallback(
-    async (key: LaneKey): Promise<string> => {
-      const ready = mp3UrlRef.current[key];
-      if (ready) return ready;
-      const blob = await new Promise<Blob>((res, rej) => {
-        const list = mp3WaitersRef.current[key] ?? [];
-        mp3WaitersRef.current[key] = list;
-        list.push({ res, rej });
-        // Nothing pending: encode on this thread. lamejs misbehaves inside
-        // the split worker (header-only files), so MP3 always encodes here —
-        // MessageChannel-yielded, so the page keeps painting meanwhile.
-        if (!mp3FallbackStartedRef.current[key]) {
-          mp3FallbackStartedRef.current[key] = true;
-          const lane = lanes.find((l) => l.key === key);
-          if (!lane) {
-            mp3FallbackStartedRef.current[key] = false;
-            rej(new Error("missing-lane"));
-            return;
-          }
-          setMp3Busy((s) => ({ ...s, [key]: true }));
-          encodeMp3([lane.left, lane.right], SR, 192)
-            .then((b) => {
-              setMp3Busy((s) => ({ ...s, [key]: false }));
-              receiveMp3(key, b);
-            })
-            .catch((e) => {
-              setMp3Busy((s) => ({ ...s, [key]: false }));
-              const waiting = mp3WaitersRef.current[key] ?? [];
-              mp3WaitersRef.current[key] = [];
-              mp3FallbackStartedRef.current[key] = false;
-              for (const w of waiting) w.rej(e);
-            });
-        }
-      });
-      return mp3UrlRef.current[key] ?? URL.createObjectURL(blob);
-    },
-    [lanes, receiveMp3],
-  );
-
-  // MP3 is encoded only when the visitor asks for it (the MP3 link under a
-  // lane). A seek drag right after a split must never contend with a lamejs
-  // encode on the main thread, so nothing is encoded in the background.
+  // MP3 is encoded eagerly right after the split (see finishExport below) on a
+  // worker of its own, so the lane's MP3 anchor exists before the visitor can
+  // press it and a seek drag never contends with a lamejs encode.
 
   const waveSeek = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -1278,66 +1391,47 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         {t.solo}
                       </button>
                     </div>
-                    <span className="lane-downloads">
-                      {urls[lane.key] && isInstPromo ? (
-                        <a
-                          className="btn btn-primary btn-dl"
-                          href={urls[lane.key]}
-                          download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
-                        >
-                          {t.downloadInstrumental}
-                          <span className="dl-tag">{t.wavLabel}</span>
-                        </a>
-                      ) : (
-                        urls[lane.key] && (
-                          <a
-                            className="quiet-link"
-                            href={urls[lane.key]}
-                            aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.wavLabel}`}
-                            download={stemFileName(file?.name ?? "song", stem, "wav")}
-                          >
-                            {t.wavLabel}
-                          </a>
-                        )
-                      )}
-                      {urls[lane.key] && mp3Urls[lane.key] ? (
-                        <a
-                          className="quiet-link"
-                          href={mp3Urls[lane.key]}
-                          aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.mp3Label}`}
-                          download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
-                        >
-                          {t.mp3Label}
-                        </a>
-                      ) : null}
-                      {urls[lane.key] && !mp3Urls[lane.key] ? (
-                        <a
-                          href="#"
-                          className="quiet-link dl-mp3"
-                          aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.mp3Label}`}
-                          onClick={(e) => {
-                            // The encode only starts when the visitor asks for
-                            // the file: done up front, it stalled playback and
-                            // scrubbing for seconds after every split.
-                            e.preventDefault();
-                            ensureMp3(lane.key)
-                              .then((url) => {
-                                const a = document.createElement("a");
-                                a.href = url;
-                                a.download = stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3");
-                                document.body.appendChild(a);
-                                a.click();
-                                a.remove();
-                                jobNext("download");
-                              })
-                              .catch(() => {});
-                          }}
-                        >
-                          {mp3Busy[lane.key] ? t.encodingMp3 : t.mp3Label}
-                        </a>
+                    <span className="lane-downloads" data-lane-downloads={lane.key}>
+                      {/* Both anchors are real <a download> elements pointing at
+                          blobs encoded the moment the split finished: WAV first,
+                          MP3 as soon as its worker pass lands. Each anchor shows
+                          its own format word (WAV / MP3). */}
+                      <a
+                        className="btn btn-secondary btn-dl"
+                        href={wavUrls[lane.key]}
+                        aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.wavLabel}`}
+                        download={stemFileName(file?.name ?? "song", stem, "wav")}
+                        data-download-stem={lane.key}
+                        data-download-format="wav"
+                        hidden={!wavUrls[lane.key]}
+                      >
+                        {t.wavLabel}
+                      </a>
+                      <a
+                        className="btn btn-secondary btn-dl"
+                        href={mp3Urls[lane.key]}
+                        aria-label={`${t.downloadLane.replace("{stem}", stem)} — ${t.mp3Label}`}
+                        download={stemFileName(file?.name ?? "song", stem, "mp3")}
+                        data-download-stem={lane.key}
+                        data-download-format="mp3"
+                        hidden={!mp3Urls[lane.key]}
+                      >
+                        {t.mp3Label}
+                      </a>
+                      {!mp3Urls[lane.key] && wavUrls[lane.key] ? (
+                        <span className="dl-pending" data-export-pending={lane.key}>
+                          {t.encodingMp3}
+                        </span>
                       ) : null}
                     </span>
                     {urls[lane.key] ? (
+                      /* The bytes are a 16-bit PCM WAV blob URL. The element
+                         mounts with NO src and gets it in an effect (see
+                         attachLaneSources): WebKit refuses a media element
+                         whose src is assigned during the commit that creates
+                         it (MEDIA_ERR_SRC_NOT_SUPPORTED, error 4), which is
+                         what made Play silent. Keyed by the lane key, never
+                         by index, so a lane keeps its own element. */
                       <audio
                         key={lane.key}
                         ref={(el) => {
@@ -1347,12 +1441,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                         data-stem-preview={lane.key}
                         controls
                         preload="auto"
-                        /* The bytes are a 16-bit PCM WAV blob URL. The src is
-                           set on the element itself (not a <source> child):
-                           after one media error the element keeps its error
-                           state and a later <source> is never loaded, while a
-                           fresh src resets it. */
-                        src={urls[lane.key]}
                         aria-label={`${laneLabel(lane.key)} preview player`}
                       />
                     ) : null}

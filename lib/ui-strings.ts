@@ -19,7 +19,7 @@ export const uiStrings = {
     privacyNote: "Runs in this tab. Your song never leaves your device.",
     songLabel: "Your song",
     dropTitle: "Drop your song here",
-    dropHint: "or choose a file — MP3, WAV, FLAC or M4A",
+    dropHint: "or choose a file (MP3, WAV, FLAC, M4A)",
     choose: "Choose a file",
     option2: "Instrumental + vocals (2 stems)",
     option4: "4 stems — vocals, drums, bass, other",
