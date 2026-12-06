@@ -7,6 +7,35 @@
   "locales": [],
   "routes": [
     {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Your Account — Instrumental Maker",
+      "description": "Sign in to see your plan, your remaining cloud generations this month, and your billing settings.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "account",
+      "routeArchetype": "account",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "signed_out",
+        "signed_in"
+      ],
+      "requiredActions": [
+        "sign_in",
+        "review_plan"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": false,
+      "lastModified": "2026-11-30"
+    },
+    {
       "path": "/",
       "contentKey": "home",
       "title": "Instrumental Maker — Free Online Instrumental & Vocal Remover",
