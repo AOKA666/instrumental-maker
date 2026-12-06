@@ -127,27 +127,54 @@
     {
       "id": "how-it-works",
       "title": "How vocal separation works",
-      "body": "A separator model has learned what a voice sounds like inside a mix. It estimates which parts of the sound belong to the singer and which do not, then rebuilds the two halves as separate tracks.",
+      "body": "Three steps from song to instrumental. The free split needs no install and no account.",
       "steps": [
         {
-          "title": "Your song is read in the tab",
-          "body": "Pick an MP3, WAV, FLAC or M4A. Nothing is sent anywhere for the free split; the file is decoded by this browser."
+          "title": "Choose a song",
+          "body": "Pick an MP3, WAV or other common audio file from your device."
         },
         {
-          "title": "The voice is modelled and lifted out",
-          "body": "The model goes through the recording in short windows, deciding at each moment how much of the sound is the singer."
+          "title": "Split song into stems",
+          "body": "Your browser separates the song into an instrumental version and vocals, or into four stems: vocals, drums, bass and other. You choose the split after you hear the result."
         },
         {
-          "title": "Two tracks come back",
-          "body": "The instrumental and the vocal are rebuilt beside each other. Play either one on its own, then download what you need."
+          "title": "Preview and download",
+          "body": "Play each stem on its own, then download what you need: a clean backing track for music practice, a karaoke version, or the isolated vocal."
         }
       ]
     },
     {
-      "id": "quality-and-limits",
-      "title": "What the split can and cannot do",
-      "body": "Separation is an estimate, not a studio isolation booth. Knowing where it strains helps you choose the right file and the right mode.",
+      "id": "uses",
+      "title": "What people make with the stems",
+      "body": "The same split serves four very different jobs.",
       "items": [
+        {
+          "title": "Practice an instrument",
+          "body": "Play along with the backing track and put your own instrument in the room. Drummers and bass players use the drum and bass stems to hear the original part clearly."
+        },
+        {
+          "title": "Sing without the original voice",
+          "body": "A karaoke track cut from the real recording keeps the exact arrangement and key of the song, unlike generic backing tracks."
+        },
+        {
+          "title": "Sample and remix",
+          "body": "Chopping drum and bass stems into loops is how many remixes start. The rights question for released songs is answered in the FAQ below."
+        },
+        {
+          "title": "Study an arrangement",
+          "body": "Isolating the vocal makes phrasing and harmony lines easy to pick out by ear, a common exercise for singers learning a part."
+        }
+      ]
+    },
+    {
+      "id": "privacy-first",
+      "title": "Results, honestly",
+      "body": "What a browser split can and cannot do, so you can pick the right file and the right mode.",
+      "items": [
+        {
+          "title": "How clean the split is",
+          "body": "Modern open-source separation models pull vocals out cleanly on most pop and rock mixes. Dense mixes with heavy reverb leave a little bleed behind, so preview before you download."
+        },
         {
           "title": "Dense or reverb-heavy mixes",
           "body": "When the voice is drenched in reverb, or buried under loud guitars, a little of it can stay in the backing. A dry, clearly mixed recording separates best."
@@ -157,10 +184,11 @@
           "body": "The free split runs on your own processor, and a long file can take a while on an older laptop. Very long files belong on the paid cloud path."
         },
         {
-          "title": "Cymbals and breath",
-          "body": "High detail at the top of the spectrum is the first thing a lossy MP3 loses. A WAV source keeps it, and the separated tracks sound cleaner."
+          "title": "What you get",
+          "body": "Each stem downloads as its own file, so you can drop the drums straight into a practice loop or your recording software."
         }
-      ]
+      ],
+      "heading": "Your song stays yours"
     },
     {
       "id": "faq",

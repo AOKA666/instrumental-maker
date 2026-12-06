@@ -100,6 +100,10 @@ export const uiStrings = {
     cloudRunBusy: "Uploading your song…",
     cloudUpgrade: "Upgrade to the cloud",
     cloudUpgradeFallback: "See the plans",
+    // The tool area's one upgrade entry, read where the free run stops: the
+    // price is filled from the plan contract (never typed here).
+    cloudUpgradePriced: "Go faster in the cloud from {price} for your first month",
+    cloudUpgradePricedList: "Go faster in the cloud from {price} for your first month, then {list}/mo",
     cloudLimitLine:
       "Free runs on your own device cover songs up to {minutes} min. A paid plan adds {splits} cloud splits a month for longer songs and faster runs.",
     cloudLimitLineFree:

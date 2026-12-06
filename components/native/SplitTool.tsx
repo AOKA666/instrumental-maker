@@ -14,7 +14,7 @@ import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
-import { cloudSplitLimit, entryPlan, entryPrice, freeMinutes } from "@/lib/plan-contract";
+import { cloudSplitLimit, entryPlan, entryPrice, freeMinutes, listPrice } from "@/lib/plan-contract";
 import { track } from "@/lib/track";
 import { beginJob, endJob, jobNext } from "@/lib/tool-job";
 
@@ -183,6 +183,16 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     return freeMinutes
       ? format(t.cloudLimitLine, { splits, minutes: freeMinutes })
       : format(t.cloudLimitLineFree, { splits });
+  })();
+  // The upgrade entry's own words carry the contract's entry price (the plan a
+  // free visitor would buy first), so the tool area never types a price in.
+  const upgradeLabel = ((): string => {
+    const price = entryPrice(entryPlan);
+    if (!price) return t.cloudUpgradeFallback;
+    const list = listPrice(entryPlan);
+    return list && list !== price
+      ? format(t.cloudUpgradePricedList, { price, list })
+      : format(t.cloudUpgradePriced, { price });
   })();
   // A plan bought on /pricing/ and a preview that another browser tab left:
   // re-read the plan whenever the page regains focus and right after a cloud
@@ -1380,7 +1390,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   : planNote}
               </p>
               <a className="cloud-upgrade-link" href="/pricing/" data-cloud-upgrade>
-                {t.cloudUpgradeFallback}
+                {upgradeLabel}
               </a>
             </>
           )}
