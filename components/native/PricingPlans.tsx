@@ -25,13 +25,14 @@ function feats(text: string): string[] {
 
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads; both monthly and yearly
- * checkout links stay in the page's HTML and the toggle only hides one set.
- * Each checkout link is a real anchor to /api/pay/checkout, which the Worker
- * answers only for a signed-in visitor — signing in comes before paying.
+ * card shows and which yearly figures it reads. Checkout is not wired yet —
+ * the owner's payment keys are not live — so each paid card's CTA reads the
+ * plan's name ("Get Fast" / "Get Studio") and, when pressed, explains that
+ * buying opens soon. No control links into /api/pay until payments go live.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [soon, setSoon] = useState<string | null>(null);
   const p = strings.pages.pricing;
 
   return (
@@ -98,25 +99,19 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <div className="plan-cta-row" hidden={annual}>
-            <a
+          <div className="plan-cta-row">
+            <button
+              type="button"
               className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=fast_monthly&where=pricing"
-              data-shipsite-checkout
-              data-product="fast_monthly"
+              onClick={() => setSoon("fast")}
             >
-              {p.chooseFast}
-            </a>
-          </div>
-          <div className="plan-cta-row" hidden={!annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=fast_annual&where=pricing"
-              data-shipsite-checkout
-              data-product="fast_annual"
-            >
-              {p.chooseFastY}
-            </a>
+              {annual ? p.chooseFastY : p.chooseFast}
+            </button>
+            {soon === "fast" && (
+              <p className="plan-soon-note" role="status">
+                {p.comingSoonNote}
+              </p>
+            )}
           </div>
         </article>
 
@@ -143,25 +138,19 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <div className="plan-cta-row" hidden={annual}>
-            <a
+          <div className="plan-cta-row">
+            <button
+              type="button"
               className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=studio_monthly&where=pricing"
-              data-shipsite-checkout
-              data-product="studio_monthly"
+              onClick={() => setSoon("studio")}
             >
-              {p.chooseStudio}
-            </a>
-          </div>
-          <div className="plan-cta-row" hidden={!annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=studio_annual&where=pricing"
-              data-shipsite-checkout
-              data-product="studio_annual"
-            >
-              {p.chooseStudioY}
-            </a>
+              {annual ? p.chooseStudioY : p.chooseStudio}
+            </button>
+            {soon === "studio" && (
+              <p className="plan-soon-note" role="status">
+                {p.comingSoonNote}
+              </p>
+            )}
           </div>
         </article>
       </div>
