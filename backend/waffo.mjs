@@ -115,7 +115,9 @@ async function waffoRequest(env, method, path, body) {
   if (!creds) throw new Error("payment_not_connected");
   // Waffo signs the body's SHA-256 in base64 (SDK signRequest), not hex.
   const payload = body === undefined ? "" : JSON.stringify(body);
-  const timestamp = String(Date.now());
+  // X-Timestamp is in seconds (the vendor SDK: Math.floor(Date.now() / 1e3));
+  // a millisecond value falls outside Waffo's window and is refused.
+  const timestamp = String(Math.floor(Date.now() / 1000));
   const canonical = `${method}\n${path}\n${timestamp}\n${await sha256Base64(payload)}`;
   const key = await importPrivateKey(creds.privateKey);
   const signature = base64(

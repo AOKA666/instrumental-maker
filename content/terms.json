@@ -1,65 +1,52 @@
 {
-  "lastCheckedAt": "2026-12-01",
-  "title": "Terms of Service — Instrumental Maker",
-  "description": "The terms for using Instrumental Maker: free browser-based stem separation, paid cloud generations, subscription terms, and what you may do with the results.",
-  "h1": "Terms of Service",
-  "heroText": "These terms cover both ways to use Instrumental Maker: the free tool that splits a song in your browser, and the paid plans that add cloud generations. By using the site you agree to them.",
+  "title": "Terms of Service – Instrumental Maker",
+  "description": "The terms for using Instrumental Maker: what the service does, how paid plans bill, what you may do with the stems you get, and the limits of our responsibility.",
+  "h1": "Instrumental Maker terms of service",
+  "heroText": "These terms cover the free browser tool, paid plans and accounts on Instrumental Maker. In short: use the service, keep the rights to your own files straight, and do not use the site to break the law or someone else's rights.",
   "ctas": [
     {
-      "label": "See plans and prices",
-      "href": "/pricing/",
-      "primary": true
-    },
-    {
-      "label": "Read the refund policy",
-      "href": "/refund-policy/",
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "service",
-      "title": "What the service does",
-      "body": "Instrumental Maker separates an uploaded song into stems: an instrumental version with the vocals removed, a karaoke version for singing over, and where you ask for it, separate vocals, drums, bass and other. Free use runs on your own device; paid plans add cloud generations with the same limits stated on the pricing page."
+      "id": "the-service",
+      "title": "What the service is",
+      "body": "Instrumental Maker splits a song you provide into stems, such as an instrumental version and vocals, on your own device or, on a paid plan, in the cloud. We provide the splitting; we do not provide, host or license any music. You must hold the rights to the files you process."
     },
     {
-      "id": "plans",
-      "title": "Plans and billing",
-      "body": "Paid subscriptions are billed monthly or yearly through Waffo and renew until cancelled. Each plan includes a monthly allowance of cloud generations; unused allowance does not roll over. The current plans and prices are on the pricing page, and cancellation and refunds follow the refund policy."
+      "id": "your-rights",
+      "title": "What you may do with the results",
+      "body": "The stems and instrumental files you produce are yours to use to the extent your rights in the source song allow. How you may publish a karaoke version, a remix or a cover depends on the rights in the original recording, which sit with its rights holders, not with us."
     },
     {
-      "id": "acceptable-use",
-      "title": "What you may process",
-      "body": "Only process audio you have the right to use. Separating a song you do not hold rights to, and publishing or selling the result, may infringe other people's rights and is your responsibility, not ours. We may suspend accounts used for material they have no right to process."
+      "id": "accounts-and-billing",
+      "title": "Accounts, plans and billing",
+      "body": "The free tool needs no account. A paid plan requires signing in with Google before checkout. Plans renew at the price shown on the pricing page until you cancel; cancelling takes effect at the end of the paid period, as the pricing page's billing questions describe.",
+      "items": [
+        {
+          "title": "Fair use of the plans",
+          "body": "A plan's cloud generations are for your own use. Reselling access, sharing one account across a team beyond its plan, or automating the site outside its interface is not allowed."
+        }
+      ]
     },
     {
-      "id": "output-rights",
-      "title": "The results",
-      "body": "Stems you download are yours to use as your rights to the source recording allow. The tool adds no watermark and claims no ownership of your output."
+      "id": "liability",
+      "title": "Our responsibility",
+      "body": "We provide the service as it is, without a promise that every split is perfect: separation quality depends on the song. We are not responsible for how you use the results, for losses caused by the service being unavailable, or for disputes over rights in music you process."
     },
     {
-      "id": "as-is",
-      "title": "Availability and liability",
-      "body": "The service is provided as is. Separation is an estimate made from the audio, so results vary from song to song and are not guaranteed to be perfect. We are not liable for losses beyond what the law allows us to exclude, and we do not store your files for later recovery — download what you want to keep when you have it."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Can I use the instrumentals commercially?",
-      "answer": "That depends on your rights to the original recording, not on us. The tool does not add a watermark and does not claim ownership, but a commercial use needs the licence the source song requires."
-    },
-    {
-      "question": "How do I cancel a subscription?",
-      "answer": "From your account page, or by writing through the contact form. Cancelling stops future renewals; the refund policy explains what is refundable."
+      "id": "changes",
+      "title": "Changes to these terms",
+      "body": "We may update these terms as the service changes. Material changes are announced on the site, and continuing to use it after that means you accept the updated terms."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Terms of Service — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Instrumental Maker terms of service",
+    "url": "https://instrumentalmaker.online/terms/"
   }
 }

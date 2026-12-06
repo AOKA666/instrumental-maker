@@ -187,7 +187,15 @@ export default {
       headers.set("Cross-Origin-Embedder-Policy", "credentialless");
       headers.set("Cross-Origin-Resource-Policy", "same-origin");
     }
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://pancake.waffo.ai`);
+    // The owner's measurement tags (components/site/AnalyticsTags.tsx, loaded
+    // on the production build only) send from their own hosts: GA4/GTM through
+    // *.google-analytics.com, Clarity through *.clarity.ms, Cloudflare Web
+    // Analytics through cloudflareinsights.com, and the platform's Plausible
+    // through its own origin's /api/event. Allow the send as well as the load.
+    const analyticsConnect = preview
+      ? ""
+      : "; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io";
+    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://pancake.waffo.ai${analyticsConnect}`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");

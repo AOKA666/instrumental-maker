@@ -1,35 +1,51 @@
 {
-  "title": "Your Account — Instrumental Maker",
-  "description": "Sign in to see your plan, your remaining cloud generations this month, and your billing settings.",
-  "h1": "Your Account",
-  "heroText": "This page is for signed-in customers. It shows your current plan, how many of this month's cloud generations you have left, and your billing settings. The free tool needs no account: it runs in your browser without one.",
+  "title": "Your Account – Instrumental Maker",
+  "description": "Sign in to see your plan, your remaining cloud generations and your billing history.",
+  "h1": "Your Instrumental Maker account",
+  "heroText": "Sign in with Google to see your plan, the cloud generations left this month and your billing history. You do not need an account to use the free splitter in your browser.",
   "ctas": [
     {
-      "label": "Open the free tool",
-      "href": "/",
-      "primary": true
+      "label": "Sign in with Google",
+      "href": "/account/",
+      "primary": true,
+      "action": "google_login"
     },
     {
-      "label": "Compare plans",
+      "label": "Browse the plans",
       "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-you-see",
-      "title": "What you see here",
-      "body": "After signing in with the email you bought your plan with, this page shows your subscription state, the cloud generations remaining in the current month, and links to change billing details or cancel. Signing in is for customers only — if you have not bought a plan, there is nothing to sign in to."
+      "id": "signed-in",
+      "title": "Inside your account",
+      "body": "Once signed in you can see and manage:",
+      "items": [
+        {
+          "title": "Your plan",
+          "body": "Which plan you are on, when it renews, and the cloud generations remaining this month."
+        },
+        {
+          "title": "Billing history",
+          "body": "Every charge to date, with its date and amount, and the button to cancel the plan."
+        },
+        {
+          "title": "Your email",
+          "body": "The Google account email the subscription is tied to, shown here so you know which one to write from."
+        }
+      ]
     },
     {
-      "id": "billing-changes",
-      "title": "Changing or cancelling",
-      "body": "Plan changes take effect from the next billing period. Cancellation follows the refund policy: it stops future renewals and keeps your allowance until the period you paid for ends."
+      "id": "no-account-needed",
+      "title": "No account, no problem",
+      "body": "The free stem separation in your browser never asks for a sign-in. An account exists only to carry a paid plan."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Your Account — Instrumental Maker"
+    "name": "Your Instrumental Maker account",
+    "url": "https://instrumentalmaker.online/account/"
   }
 }

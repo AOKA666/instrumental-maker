@@ -1,53 +1,49 @@
 {
-  "lastCheckedAt": "2026-12-01",
-  "title": "Contact & Support — Instrumental Maker",
-  "description": "Write to the Instrumental Maker team through the message form. Report a wrong result, suggest a feature, or ask about a plan, billing or privacy question.",
-  "h1": "Contact & Support",
-  "heroText": "Send a message with the form below. A person reads every message and usually replies within two business days. For a result that looks wrong, include the song you processed, what you did, and what you expected instead — that is what makes a wrong result fixable.",
+  "title": "Contact Instrumental Maker",
+  "description": "Reach the Instrumental Maker team through the message form: questions about a split result, a missing feature, billing on a paid plan, or a privacy request.",
+  "h1": "Contact Instrumental Maker",
+  "heroText": "Write to us through the form on this page. A real person reads every message, and most get an answer within a few days. Tell us what you were doing in the tool and what happened, and we can actually help instead of guessing.",
   "ctas": [
     {
-      "label": "Back to the instrumental maker",
+      "label": "Back to the free splitter",
       "href": "/",
-      "primary": true
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "what-to-write",
-      "title": "What to write about",
-      "body": "Each kind of message needs slightly different details, so include what is listed for yours.",
+      "title": "What people write to us about",
+      "body": "Most messages fall into a few kinds. Whichever yours is, a little detail up front saves a round of replies.",
       "items": [
         {
           "title": "A result that looks wrong",
-          "body": "Include the song title, roughly how long the file is, what you asked the tool for, and what you expected. Example: the karaoke version still carries faint backing vocals."
+          "body": "Say which song you split, whether you used the free split or a cloud generation, and what you expected to hear in the vocal or instrumental stems."
         },
         {
-          "title": "A missing feature or a suggestion",
-          "body": "Tell us the job you were trying to finish — for example you wanted to download instrumental mp3 files longer than your file was — and what would have made it work."
+          "title": "A missing feature or a bug",
+          "body": "Tell us what you tried to do, in which browser, and what happened instead."
         },
         {
-          "title": "A plan, billing or account question",
-          "body": "Include the name on the subscription and roughly when you paid, so billing can find the right record. For a refund, the [refund policy](/refund-policy/) says what is covered."
+          "title": "A paid plan or billing question",
+          "body": "Include the plan name, the date of the charge and the email on the account. Refunds are covered on the refund policy page."
         },
         {
           "title": "A privacy or deletion request",
-          "body": "Say what you want deleted and the email address the purchase was made with. See the [privacy policy](/privacy/) for what is stored and for how long before you write."
+          "body": "Tell us which account to act on. We delete what you ask and confirm it in a reply."
         }
       ]
     },
     {
-      "id": "cannot-help",
-      "title": "What this site cannot help with",
-      "body": "Instrumental Maker processes the audio you give it and returns the stems. It cannot recover a file you did not download, identify or supply songs, settle a copyright dispute over material you processed, or provide legal advice about how you use a split. Questions about those belong elsewhere."
+      "id": "what-we-cannot-help",
+      "title": "What we cannot help with",
+      "body": "We cannot remove protection from music you do not have the rights to use, and we cannot settle copyright questions about how you use a karaoke version or a stem separation you made. If your question is about a different website or app, we will not be able to answer for it."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Contact & Support — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Contact Instrumental Maker",
+    "url": "https://instrumentalmaker.online/contact/"
   }
 }

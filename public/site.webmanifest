@@ -1,11 +1,11 @@
 {
   "name": "Instrumental Maker",
   "short_name": "Instrumental Maker",
-  "description": "Make an instrumental from any song right in your browser. Free, no sign-up, no upload — vocals removed, stems separated, download WAV or MP3.",
+  "description": "Make an instrumental from any song right in your browser. Remove vocals, split stems, and download WAV or MP3 — no sign-up, files never leave your device.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0e1f1b",
-  "theme_color": "#0e1f1b",
+  "background_color": "#161d19",
+  "theme_color": "#161d19",
   "icons": [
     {
       "src": "/favicon.svg",

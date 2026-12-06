@@ -1,8 +1,8 @@
 {
-  "title": "Cookie Policy — Instrumental Maker",
-  "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
-  "h1": "Cookies",
-  "heroText": "Instrumental Maker sets only the cookies it needs to run: keeping the site working during your visit and carrying your checkout session when you buy a plan. There are no advertising or tracking cookies, because the free tool shows no ads.",
+  "title": "Cookie Policy – Instrumental Maker",
+  "description": "The cookies Instrumental Maker uses: a sign-in session for paid accounts and nothing else. No advertising trackers, and the free tool sets no cookie at all.",
+  "h1": "Instrumental Maker cookie policy",
+  "heroText": "This site sets as few cookies as it can work with. If you only split songs with the free tool, no cookie is needed. An account or a paid plan sets a sign-in session so the site knows it is you.",
   "ctas": [
     {
       "label": "Read the privacy policy",
@@ -12,54 +12,30 @@
   ],
   "sections": [
     {
-      "id": "cookies-used",
-      "title": "Which cookies are set",
-      "body": "Only functional ones. A short-lived session cookie keeps your preferences on the tool page while you browse, and the checkout sets its own session cookie while a purchase is in progress. Both expire when they are no longer needed. No third-party advertising or analytics trackers are loaded.",
-      "table": {
-        "caption": "Cookies this site sets",
-        "columns": [
-          "Cookie",
-          "Purpose",
-          "Duration"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "session",
-              "Keeps your tool preferences during the visit",
-              "Until you close the browser"
-            ],
-            "status": "working",
-            "recordKey": "cookie-session",
-            "observedAt": "2026-11-30"
-          },
-          {
-            "cells": [
-              "checkout",
-              "Carries your Waffo checkout session during a purchase",
-              "Hours"
-            ],
-            "status": "working",
-            "recordKey": "cookie-checkout",
-            "observedAt": "2026-11-30"
-          }
-        ],
-        "lastCheckedAt": "2026-11-30"
-      }
+      "id": "cookies-we-use",
+      "title": "What we set",
+      "body": "Two kinds, both functional, not advertising:",
+      "items": [
+        {
+          "title": "Sign-in session",
+          "body": "Set when you sign in with Google for a paid plan, so your account and remaining cloud generations are recognised. Removed when you sign out."
+        },
+        {
+          "title": "Checkout state",
+          "body": "Set briefly during payment so the checkout can return you to the right account. Gone when the payment finishes."
+        }
+      ]
     },
     {
-      "id": "controlling",
-      "title": "Controlling cookies",
-      "body": "You can clear or block cookies in your browser at any time. Blocking them may stop checkout from completing, but the free tool works without any cookie at all, since your song is processed on your own device."
+      "id": "no-trackers",
+      "title": "What we do not set",
+      "body": "No advertising cookies, no cross-site trackers, no profiling. Songs you split in the browser involve no server at all, so no cookie is involved there either."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Cookie Policy — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Instrumental Maker cookie policy",
+    "url": "https://instrumentalmaker.online/cookie-policy/"
   }
 }
