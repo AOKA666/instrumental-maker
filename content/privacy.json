@@ -14,7 +14,7 @@
     {
       "id": "browser-processing",
       "title": "Songs split in your browser",
-      "body": "The free stem separation runs the open-source Demucs model entirely in your browser. Your audio file is never uploaded: the processing happens on your own device, and the downloaded stems come straight from your browser to your disk.",
+      "body": "The free stem separation runs the published signal-processing methods (REPET and median-based harmonic/percussive separation) as plain code entirely in your browser. Your audio file is never uploaded: the processing happens on your own device, and the downloaded stems come straight from your browser to your disk.",
       "items": [
         {
           "title": "What this means for you",

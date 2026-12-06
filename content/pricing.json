@@ -2,7 +2,7 @@
   "title": "Pricing – Instrumental Maker Plans",
   "description": "Instrumental Maker pricing: split songs free in your browser, or add a Fast or Studio plan for faster cloud processing, longer files and batch jobs. Cancel anytime.",
   "h1": "Instrumental Maker pricing",
-  "heroText": "Instrumental Maker pricing is simple: the stem separation tool itself is free and runs on your own device, and a paid plan only adds speed. Plans suit anyone who splits songs often and does not want to wait: a karaoke host preparing an evening, a dancer cutting rehearsal tracks, a content creator who needs an instrumental version of a song today. Pick a plan below, or keep using the free browser tool as long as you like.",
+  "heroText": "Instrumental Maker pricing is simple: the stem separation tool itself is free and runs on your own device, and a paid plan adds cloud separations that finish in seconds, room for longer files and batches, and — on Studio — a 6-stem split with separate guitar and piano stems. Plans suit anyone who splits songs often and does not want to wait: a karaoke host preparing an evening, a dancer cutting rehearsal tracks, a content creator who needs an instrumental version of a song today. Pick a plan below, or keep using the free browser tool as long as you like.",
   "ctas": [
     {
       "label": "Start free in your browser",
@@ -42,7 +42,7 @@
         },
         {
           "title": "Fast",
-          "body": "60 cloud separations a month, each a full stem separation finished in seconds. For one person splitting songs regularly. No wait on your own device, and files longer than your machine can handle. New customers pay $4.50 for the first month, then $9/mo."
+          "body": "60 cloud separations a month, each a full stem separation finished in seconds. For one person splitting songs regularly. No wait on your own device, and files longer than your machine can handle. Checkout for paid plans opens soon; when it does, new customers pay $4.50 for the first month, then $9/mo."
         },
         {
           "title": "Studio",
@@ -66,7 +66,8 @@
             "cells": [
               "Yearly option",
               "—",
-              "$90 a year ($7.50/mo equivalent)"
+              "$90 a year ($7.50/mo equivalent)",
+              "$180 a year ($15/mo equivalent)"
             ],
             "status": "working",
             "recordKey": "cmp-yearly",
@@ -76,7 +77,8 @@
             "cells": [
               "Cloud generations a month",
               "None",
-              "60"
+              "60",
+              "120"
             ],
             "status": "working",
             "recordKey": "cmp-quota",
@@ -86,6 +88,7 @@
             "cells": [
               "Processing time",
               "A few minutes on your device",
+              "Seconds in the cloud",
               "Seconds in the cloud"
             ],
             "status": "working",
@@ -96,7 +99,8 @@
             "cells": [
               "Long files and batches",
               "Depends on your device",
-              "Suited for longer files and several songs"
+              "Longer files and batch uploads",
+              "Longest files, batch uploads"
             ],
             "status": "working",
             "recordKey": "cmp-files",
@@ -105,6 +109,7 @@
           {
             "cells": [
               "Stems, formats, watermark",
+              "2 or 4 stems, WAV/MP3, no watermark",
               "2 or 4 stems, WAV/MP3, no watermark",
               "2 or 4 stems plus a 6-stem split (guitar, piano), WAV/MP3, no watermark"
             ],
@@ -131,7 +136,7 @@
   "faq": [
     {
       "question": "What is the $4.50 first month?",
-      "answer": "It is a standing offer for new customers: your first month of the Fast plan costs $4.50 instead of $9, then the regular $9/mo applies until you cancel. It has no end date and each customer gets it once."
+      "answer": "It is a standing offer for new customers: your first month of the Fast plan costs $4.50 instead of $9, then the regular $9/mo applies until you cancel. It has no end date and each customer gets it once. Checkout for paid plans opens soon; the $4.50 first month applies from then on."
     },
     {
       "question": "How do I cancel?",

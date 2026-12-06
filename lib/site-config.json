@@ -1029,7 +1029,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "The Demucs htdemucs model (ONNX, WebAssembly) loads into the page; the audio file is decoded and separated in the visitor's browser and never uploaded to any server."
+      "privacyNote": "Signal-processing code (REPET and median-based harmonic/percussive separation) runs in the page; the audio file is decoded and separated in the visitor's browser and never uploaded to any server."
     }
   ],
   "runtimeRequirements": {

@@ -39,7 +39,7 @@
     {
       "id": "how-it-works",
       "title": "How to remove vocals from a song",
-      "body": "Three steps and no settings to learn. The page is already set up for the vocal-plus-instrumental split.",
+      "body": "Three steps and one setting: pick the stem layout (Instrumental + Vocals, or Vocals, Drums, Bass, Other) — nothing else to learn. The page is already set up for the vocal-plus-instrumental split.",
       "steps": [
         {
           "title": "Add your song",
@@ -64,7 +64,7 @@
     {
       "id": "quality",
       "title": "What to expect from the result",
-      "body": "The split is built on published signal-processing methods — [REPET](https://ieeexplore.ieee.org/document/6269059) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
+      "body": "The split is built on published signal-processing methods — [REPET](https://github.com/zafarrafii/REPET) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
       "items": [
         {
           "title": "Best on clear mixes",

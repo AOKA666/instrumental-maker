@@ -32,7 +32,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
   return (
     <header className="site-header">
-      <div className="bar">
+      <div className="bar" data-shipsite-header-bar>
         <a className="brand" href="/">
           {config.brandLogo ? (
             <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />

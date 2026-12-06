@@ -60,7 +60,7 @@
         },
         {
           "title": "Published methods",
-          "body": "The background estimate follows [the REPET method](https://ieeexplore.ieee.org/document/6269059) (Rafii & Pardo), and the drum split follows median-filtering [harmonic/percussive separation](https://www.aes.org/aes/pubs/proc.cfm?proc=147) (Fitzgerald, DAFx 2010). You can read exactly what the tool does, because the methods are written down."
+          "body": "The background estimate follows [the REPET method](https://github.com/zafarrafii/REPET) (Rafii & Pardo), and the drum split follows median-filtering [harmonic/percussive separation](https://dafx10.iem.at/papers/DerryFitzGerald_DAFx10_P15.pdf) (FitzGerald, DAFx 2010). You can read exactly what the tool does, because the methods are written down."
         }
       ],
       "image": {
