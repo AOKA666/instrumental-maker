@@ -368,6 +368,11 @@ a.skip-link:focus-visible { opacity: 1; pointer-events: auto; }
 }
 .quiet-link:hover { color: var(--text); }
 
+/* A section's own way back into the tool, sat with the text it belongs to. */
+.sec-action { margin-top: 14px; }
+.sec-link { color: var(--accent); font-weight: 600; }
+.sec-link:hover { color: var(--accent-hover); }
+
 /* ---------- forms ---------- */
 
 .field { display: grid; gap: 8px; }

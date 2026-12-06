@@ -14,6 +14,7 @@ import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
+import { cloudSplitLimit, entryPlan, entryPrice, freeMinutes } from "@/lib/plan-contract";
 import { track } from "@/lib/track";
 import { beginJob, endJob, jobNext } from "@/lib/tool-job";
 
@@ -61,6 +62,11 @@ const FREE_MAX_SEC = 600;
 // /pricing/). The checkout is the site's own route and the Worker redirects
 // the browser to the hosted payment page.
 const UPGRADE_TIER = "fast";
+
+// The paid plans' limits are read at run time from the site's own plan
+// contract on the Worker (GET /api/pay/plan → "plans", built from
+// backend/util.mjs TIERS). The page never writes a cloud allowance of its own.
+export type ContractPlan = { tier: string; cloud_per_month: number; max_minutes: number };
 
 // Funnel: tool_start marks the page's first real use of the tool — a file
 // chosen or dropped, or the split mode picked, whichever comes first — and
@@ -168,6 +174,16 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   } | null>(null);
   const planRef = useRef<typeof plan>(null);
   planRef.current = plan;
+  // Where the free tier stops, in the contract's own numbers: the free on-device
+  // minutes from the pricing copy and the cloud allowance from the plan tiers
+  // the Worker serves. Nothing here is typed in by hand.
+  const planNote = ((): string => {
+    const splits = cloudSplitLimit;
+    if (!splits) return t.cloudCardBody;
+    return freeMinutes
+      ? format(t.cloudLimitLine, { splits, minutes: freeMinutes })
+      : format(t.cloudLimitLineFree, { splits });
+  })();
   // A plan bought on /pricing/ and a preview that another browser tab left:
   // re-read the plan whenever the page regains focus and right after a cloud
   // run, so the tool never keeps selling what the visitor already owns.
@@ -251,7 +267,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         tier,
         limit: Number(limits.cloud_runs_limit ?? 0) || 0,
         left: Number(limits.cloud_runs_remaining ?? 0) || 0,
-        maxMinutes: Number(limits.max_file_minutes ?? 10) || 10,
+        maxMinutes: Number(limits.max_file_minutes ?? freeMinutes ?? 0) || freeMinutes || 0,
         paymentReady: !!data.payment_ready,
       });
     } catch {
@@ -1017,11 +1033,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 {t.choose}
               </button>
             </div>
-            {longWarnMin !== null && (
-              <p className="tool-alert" role="status">
-                {format(t.longFileWarn, { minutes: String(longWarnMin) })}
-              </p>
-            )}
           </div>
           <div className="field">
             <label htmlFor="im-stems">{t.stemsLabel}</label>
@@ -1293,9 +1304,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         )}
 
         {/* The cloud lane: a paid plan runs the same split on the servers (for
-            a file over the free 10-minute span, or when a member wants the
-            faster run). A free visitor sees the honest upgrade prompt, and the
-            on-device split above it is never blocked or degraded. */}
+            a file over the free limit, or when a member wants the faster run).
+            A free visitor sees the honest note, and the on-device split above
+            it is never blocked or degraded. The free branch below is the tool
+            area's only upgrade entry, and it sits where the free run stops. */}
         <div className="cloud-lane" data-cloud-lane aria-live="polite">
           {plan && plan.tier !== "free" ? (
             <>
@@ -1357,10 +1369,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             <>
               <div className="cloud-head">
                 <p className="cloud-title">{t.cloudCardTitle}</p>
-                <p className="cloud-sub">{t.cloudPerks}</p>
               </div>
               <p className="cloud-note">
-                {longWarnMin ? format(t.cloudTooLong, { minutes: longWarnMin, free: 10, paid: 20 }) : t.cloudNeedPlan}
+                {longWarnMin
+                  ? format(t.cloudTooLong, {
+                      minutes: longWarnMin,
+                      free: freeMinutes ?? 0,
+                      paid: entryPlan?.maxMinutes ?? 0,
+                    })
+                  : planNote}
               </p>
               <a className="btn btn-secondary cloud-run" href="/pricing/" data-cloud-upgrade>
                 {t.cloudUpgrade}

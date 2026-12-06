@@ -7,7 +7,15 @@ import home from "@/content/home.json";
 
 type Step = { title: string; body: string };
 type Item = { title: string; body: string };
-type Section = { id: string; title: string; body?: string; steps?: Step[]; items?: Item[] };
+type SectionLink = { label: string; href: string };
+type Section = {
+  id: string;
+  title: string;
+  body?: string;
+  steps?: Step[];
+  items?: Item[];
+  link?: SectionLink;
+};
 type Faq = { question: string; answer: string };
 type HomeContent = {
   h1: string;
@@ -45,8 +53,11 @@ const sectionPlates: Record<string, { src: string; alt: string; w: number; h: nu
   },
 };
 
-const seePlansLabel =
-  content.ctas.find((c) => c.href === "/pricing/")?.label ?? strings.tool.viewPricing;
+// CHANGE 2: the tool area keeps one primary action (the free on-device split).
+// A single line under it says where the free run stops and opens the plans; the
+// tool's own cloud lane is the other, contract-priced entry and is not repeated
+// here. content.ctas holds secondary links only (no second plans button).
+const toolBelowLinks = content.ctas.filter((cta) => cta.href !== "/pricing/");
 
 export default function HomePage() {
   return (
@@ -67,19 +78,17 @@ export default function HomePage() {
             </div>
           </section>
 
-          <div className="tool-below container">
-            <div className="alert">
-              <strong>{strings.tool.hurryNote}</strong>
-              <a href="/pricing/">{seePlansLabel}</a>
+          {toolBelowLinks.length > 0 ? (
+            <div className="tool-below container">
+              <div className="hero-ctas">
+                {toolBelowLinks.map((cta) => (
+                  <a key={cta.label} className="quiet-link" href={cta.href}>
+                    {cta.label}
+                  </a>
+                ))}
+              </div>
             </div>
-            <div className="hero-ctas">
-              {content.ctas.map((cta) => (
-                <a key={cta.label} className="quiet-link" href={cta.href}>
-                  {cta.label}
-                </a>
-              ))}
-            </div>
-          </div>
+          ) : null}
         </div>
 
         {content.sections.map((sec, idx) => {
@@ -142,6 +151,13 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
+                ) : null}
+                {sec.link ? (
+                  <p className="sec-action">
+                    <a className="quiet-link sec-link" href={sec.link.href}>
+                      {sec.link.label}
+                    </a>
+                  </p>
                 ) : null}
               </div>
               {plate ? (

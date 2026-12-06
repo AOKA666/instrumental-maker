@@ -92,13 +92,18 @@ export const uiStrings = {
     sampleLoading: "Loading the sample…",
     sampleUnavailable: "The sample is still preparing — try again shortly.",
     sampleCreditValue: "Sample song by Sackjo22 — ccMixter, CC BY 3.0",
-    cloudCardTitle: "In a hurry? Run this split in the cloud",
+    cloudCardTitle: "Longer or faster? Run it in the cloud",
     cloudCardBody:
       "The free split runs on your own device and covers songs up to 10 minutes. A paid plan runs the same split on our servers in seconds — the song is uploaded for that run only.",
     cloudPerks: "Fast: 60 cloud splits a month, songs up to 20 min · Studio: 120 a month, songs up to 60 min.",
     cloudRun: "Split in the cloud",
     cloudRunBusy: "Uploading your song…",
     cloudUpgrade: "Upgrade to the cloud",
+    cloudUpgradeFallback: "See the plans",
+    cloudLimitLine:
+      "Free runs on your own device cover songs up to {minutes} min. A paid plan adds {splits} cloud splits a month for longer songs and faster runs.",
+    cloudLimitLineFree:
+      "Free runs on your own device. A paid plan adds {splits} cloud splits a month for longer songs and faster runs.",
     cloudNeedPlan: "The cloud split is part of a paid plan. Your free on-device split is unchanged — this button opens the plans.",
     cloudTooLong:
       "This file is {minutes} min. The free on-device split covers up to {free} min; a paid plan's cloud split covers {paid} min.",
