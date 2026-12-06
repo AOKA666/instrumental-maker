@@ -3,19 +3,24 @@
 /// immediately and the next split starts fresh. Creation failures (no Worker
 /// support) return null and the caller falls back to the in-page engine.
 ///
-/// done resolves on the job's final "done" message — after the WAV blobs and
-/// the transferred stems have arrived. The lane MP3s are encoded on the page
-/// after the result shows (lamejs misbehaves inside the worker: it produced
-/// header-only files there), so the job itself ends at "channels" + "done".
-/// The worker's finishing-stage progress posts keep the page's bar and
-/// watchdog alive through the WAV encodes.
+/// done resolves on the job's final "done" message — after the WAV blobs, the
+/// MP3 bytes of every lane and the transferred stems have all arrived, so a
+/// caller that renders the result on done renders every lane with its MP3
+/// ready. The worker's finishing-stage progress posts keep the page's bar and
+/// watchdog alive through both encode rounds.
 import { StopError, type ProgressInfo, type SeparatedStems } from "./engine";
 
-export type SplitJobResult = SeparatedStems & { wavs: Map<string, Blob> };
+export type SplitJobResult = SeparatedStems & {
+  wavs: Map<string, Blob>;
+  mp3s: Map<string, Blob>;
+};
 
 export type SplitJobHandle = {
   done: Promise<SplitJobResult>;
   stop: () => void;
+  /** Register a listener for each worker message, so a caller's watchdog can
+   *  count work that reports progress only per lane (e.g. the MP3 encode). */
+  onMessage: (fn: () => void) => void;
 };
 
 export function createSplitWorker(): Worker | null {
@@ -32,9 +37,10 @@ export function createSplitWorker(): Worker | null {
   }
 }
 
-type OutMsg =
+export type OutMsg =
   | { type: "progress"; id: number; p: ProgressInfo }
   | { type: "wav"; id: number; key: string; blob: Blob }
+  | { type: "mp3"; id: number; key: string; bytes: ArrayBuffer }
   | {
       type: "channels";
       id: number;
@@ -57,6 +63,7 @@ export function runSplitJob(
 ): SplitJobHandle {
   const id = ++jobSeq;
   const wavs = new Map<string, Blob>();
+  const mp3s = new Map<string, Blob>();
   let jobResult: SplitJobResult | null = null;
   let settled = false;
   let resolveDone: (r: SplitJobResult) => void = () => {};
@@ -72,6 +79,8 @@ export function runSplitJob(
     fn();
   };
 
+  /** A message for this job that is not its "done" yet (worker keepalive). */
+  let onAny: (() => void) | null = null;
   const onMessage = (ev: MessageEvent<OutMsg>) => {
     const m = ev.data;
     if (!m || m.id !== id) return;
@@ -79,6 +88,11 @@ export function runSplitJob(
       events.onProgress?.(m.p);
     } else if (m.type === "wav") {
       wavs.set(m.key, m.blob);
+    } else if (m.type === "mp3") {
+      // Copy the bytes into a Blob this thread owns right away: some browsers
+      // deliver a postMessage'd typed array as a view over moved memory.
+      const bytes = m.bytes instanceof ArrayBuffer ? m.bytes : new Uint8Array(m.bytes).buffer;
+      mp3s.set(m.key, new Blob([bytes], { type: "audio/mpeg" }));
     } else if (m.type === "channels") {
       // Stash the stems; done resolves only on "done", so the MP3 blobs posted
       // after this message are never lost to a removed listener or to the
@@ -89,6 +103,7 @@ export function runSplitJob(
         sampleRate: m.sampleRate,
         length: m.length,
         wavs,
+        mp3s,
       };
     } else if (m.type === "done") {
       settle(() => {
@@ -110,6 +125,7 @@ export function runSplitJob(
   };
   worker.addEventListener("message", onMessage);
   worker.addEventListener("error", onError);
+  worker.addEventListener("message", () => onAny?.());
 
   // Transfer the plane buffers: zero copy, and the page no longer needs them
   // (the lanes come back from the worker).
@@ -120,6 +136,10 @@ export function runSplitJob(
 
   return {
     done,
+    /** Called on every worker message of this job (keeps long encodes alive). */
+    onMessage: (fn: () => void) => {
+      onAny = fn;
+    },
     stop: () => {
       settle(() => rejectDone(new StopError()));
       try {

@@ -5,11 +5,11 @@
 /// exactly what crawled a main-thread run past the page's own watchdogs, so
 /// the heavy stages must not depend on it.
 ///
-/// The MP3 encodes deliberately run on the PAGE, not here: lamejs encodes
-/// correctly in the tab but returned header-only files inside this worker,
-/// and a download that is MP3 in name only is worse than a short wait — so
-/// the page encodes each lane after the result shows (mp3.ts yields through
-/// MessageChannel, which is not throttled, so the page keeps painting).
+/// The MP3 encodes run here too, one per lane, inside the finishing stage and
+/// before the job is reported done: the page only ever shows a lane once its
+/// MP3 blob has arrived, so every visible result carries a ready MP3 download.
+/// (The old lamejs path returned header-only files in this worker; the wasm
+/// encoder does not, and a lamejs fallback still completes here first.)
 ///
 /// Protocol (one job per worker instance; the client terminates the worker
 /// when the job ends or is stopped):
@@ -17,10 +17,12 @@
 ///        { type: "stop", id }
 ///   out: { type: "progress", id, p }
 ///        { type: "wav", id, key, blob }
+///        { type: "mp3", id, key, bytes }
 ///        { type: "channels", id, names, sampleRate, length, channels }
 ///        { type: "error", id, name, message }
 import { separate, StopError } from "./engine";
 import { encodeWav16 } from "./wav";
+import { encodeMp3, MP3_KBPS } from "./mp3";
 
 type RunMsg = {
   type: "run";
@@ -71,8 +73,8 @@ ctx.onmessage = (ev) => {
       const postFinishing = (frac: number) => {
         ctx.postMessage({ type: "progress", id, p: { stage: "finishing", frac } });
       };
-      // WAV per lane first: quick, and it lets the page show real download
-      // links as soon as the separation lands.
+      // WAV per lane first: quick, and it lets the page hold real download
+      // links. Both formats of every lane exist before the panels arrive.
       for (let l = 0; l < names.length; l++) {
         if (stopped) throw new StopError();
         const blob = encodeWav16(
@@ -80,10 +82,25 @@ ctx.onmessage = (ev) => {
           result.sampleRate,
         );
         ctx.postMessage({ type: "wav", id, key: names[l], blob });
-        postFinishing((0.9 * (l + 1)) / names.length);
+        postFinishing((0.3 * (l + 1)) / names.length);
+      }
+      // MP3 per lane, right here, before the page is told the job is done: a
+      // result panel only ever appears for a lane whose MP3 blob already
+      // exists, so its MP3 download is offered the instant it is visible.
+      for (let l = 0; l < names.length; l++) {
+        if (stopped) throw new StopError();
+        const bytes = await encodeMp3(
+          [result.channels[l * 2], result.channels[l * 2 + 1]],
+          result.sampleRate,
+          MP3_KBPS,
+        );
+        ctx.postMessage(
+          { type: "mp3", id, key: names[l], bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+        );
+        postFinishing(0.3 + (0.6 * (l + 1)) / names.length);
       }
       // Hand the stems to the page last (transferred — zero copy, and the
-      // worker is done with them). The page encodes the lane MP3s itself.
+      // worker is done with them).
       const buffers = result.channels.map((c) => c.buffer);
       ctx.postMessage(
         {

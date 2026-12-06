@@ -11,7 +11,6 @@ import {
   type SeparatedStems,
 } from "@/lib/split/engine";
 import { encodeWav16, stemFileName } from "@/lib/split/wav";
-import { encodeMp3InWorker } from "@/lib/split/eager-export";
 
 // 16-bit PCM WAV blob for one stereo lane (the format the lane plays and
 // downloads; never a webm/opus blob).
@@ -21,28 +20,15 @@ function encodeWav16AsBlob(left: Float32Array, right: Float32Array): Blob {
   return new Blob([encodeWav16([left, right], EXPORT_SR)], { type: "audio/wav" });
 }
 
-function encodeMp3For(left: Float32Array, right: Float32Array): Promise<Blob> {
-  // Bounded on both paths: a worker that never answers (WebKit lazily boots a
-  // module worker and a detached buffer kills it silently) or a page-thread
-  // fallback that throws must still leave the lane its MP3 anchor instead of a
-  // pending tag, so each try gets a deadline and the next one runs.
-  const LIMIT_MS = 12000;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const deadline = new Promise<never>((_, rej) => {
-    timer = setTimeout(() => rej(new Error("mp3 timeout")), LIMIT_MS);
-  });
-  const workerTry = (): Promise<Blob> =>
-    Promise.race([encodeMp3InWorker(left.slice(0), right.slice(0), EXPORT_SR), deadline]);
-  const threadTry = async (): Promise<Blob> => {
-    const { encodeMp3 } = await import("@/lib/split/mp3");
-    return Promise.race([encodeMp3([left.slice(0), right.slice(0)], EXPORT_SR, 192), deadline]);
-  };
-  return workerTry()
-    .catch(() => threadTry())
-    .catch(() => workerTry())
-    .finally(() => {
-      if (timer) clearTimeout(timer);
-    });
+async function encodeMp3For(left: Float32Array, right: Float32Array): Promise<Blob> {
+  // Only reached when the worker path came back without an MP3. Imported late
+  // so the encoder module (and its browser aliases) never sits on the page's
+  // first-load path; it still completes before the lanes render.
+  const { encodeMp3 } = await import("@/lib/split/mp3");
+  const bytes = await encodeMp3([left, right], EXPORT_SR);
+  const own = new Uint8Array(bytes.length);
+  own.set(bytes);
+  return new Blob([own.buffer], { type: "audio/mpeg" });
 }
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { type UiStrings } from "@/lib/ui-strings";
@@ -280,7 +266,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [exports, setExports] = useState<
     Partial<Record<LaneKey, { wav?: { blob: Blob; url: string }; mp3?: { blob: Blob; url: string } }>>
   >({});
-  const [mp3Busy, setMp3Busy] = useState<Partial<Record<LaneKey, boolean>>>({});
   const [exampleBusy, setExampleBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);
@@ -581,7 +566,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       // job cannot be starved by everything else the tab is doing, and the
       // page keeps painting. The in-tab path stays as the fallback.
       const splitWorker = createSplitWorker();
-      let result: SeparatedStems & { wavs?: Map<string, Blob> };
+      let result: SeparatedStems & { wavs?: Map<string, Blob>; mp3s?: Map<string, Blob> };
       if (splitWorker) {
         try {
           const handle = runSplitJob(splitWorker, decoded.left, decoded.right, mode, {
@@ -649,24 +634,49 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               { key: "bass", left: ch[4], right: ch[5] },
               { key: "other", left: ch[6], right: ch[7] },
             ];
+      // Nothing is rendered for the visitor until BOTH blobs of every lane
+      // exist. The old order put the lanes up on the WAVs and encoded the MP3s
+      // afterwards, so a visible lane sat without an MP3 control for 10-15 s
+      // (measured as "no MP3 download was offered" in WebKit). The worker has
+      // already encoded each lane's MP3 inside its finishing stage; anything
+      // missing (in-page path, worker MP3 failure) is encoded here, in
+      // yielding slices, still before the lanes are shown.
       setStage("finishing");
       setFrac(SPAN.finishing[0]);
-      setLanes(built);
       const nextUrls: Partial<Record<LaneKey, string>> = {};
+      const nextExports: Partial<
+        Record<LaneKey, { wav?: { blob: Blob; url: string }; mp3?: { blob: Blob; url: string } }>
+      > = {};
+      const [fA, fB] = SPAN.finishing;
       for (let i = 0; i < built.length; i++) {
-        const prebuilt = result.wavs?.get(built[i].key);
-        // A bare Blob (no type) becomes a blob: URL with an empty MIME type:
-        // Chromium sniffs it, WebKit refuses it with MEDIA_ERR_SRC_NOT_SUPPORTED
-        // (error 4) — the lane's own player, and its download, then never work.
-        const blob = prebuilt ?? encodeWav16([built[i].left, built[i].right], SR);
-        const url = URL.createObjectURL(blob.type === "audio/wav" ? blob : new Blob([blob], { type: "audio/wav" }));
-        trackUrl(url);
-        nextUrls[built[i].key] = url;
+        const lane = built[i];
+        const key = lane.key as LaneKey;
+        // The lane's player gets the worker's WAV when it made one (same
+        // 16-bit PCM bytes this page would encode); a bare Blob type is fixed
+        // to audio/wav, because WebKit refuses an empty MIME type (error 4).
+        const prebuilt = result.wavs?.get(key) ?? encodeWav16AsBlob(lane.left, lane.right);
+        const wav = prebuilt.type === "audio/wav" ? prebuilt : new Blob([prebuilt], { type: "audio/wav" });
+        const wavUrl = URL.createObjectURL(wav);
+        trackUrl(wavUrl);
+        nextUrls[key] = wavUrl;
+        nextExports[key] = { wav: { blob: wav, url: wavUrl } };
+        let mp3 = result.mp3s?.get(key);
+        if (!mp3) {
+          try {
+            mp3 = await encodeMp3For(lane.left, lane.right);
+          } catch (err) {
+            console.warn("split: mp3 export failed for", key, err);
+          }
+        }
+        if (mp3) {
+          const blob = mp3.type === "audio/mpeg" ? mp3 : new Blob([mp3], { type: "audio/mpeg" });
+          const url = URL.createObjectURL(blob);
+          trackUrl(url);
+          nextExports[key] = { ...nextExports[key], mp3: { blob, url } };
+        }
+        setFrac(Math.min(0.95, fA + ((fB - fA) * (i + 1)) / built.length));
         touch();
-        setUrls({ ...nextUrls });
-        const [a, b] = SPAN.finishing;
-        setFrac(a + ((i + 1) / (built.length + 1)) * (b - a));
-        if (!prebuilt) await new Promise((r) => setTimeout(r, 0));
+        await new Promise((r) => setTimeout(r, 0));
       }
       if (mode === "4") {
         const inst = instrumentalOf(result);
@@ -674,43 +684,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         trackUrl(iu);
         setInstUrl(iu);
       }
-      // Eager exports: each lane's 16-bit PCM WAV and MP3 are encoded now, so
-      // the result shows real <a download> anchors per format the moment it
-      // appears (a link built inside a click handler is not a download the
-      // visitor, or a checker, can see). MP3 fills in behind the WAVs on its
-      // worker; the phase goes to "success" after the WAVs so playback never
-      // waits for an encode.
-      // Eager exports: every lane's 16-bit PCM WAV and its MP3 are encoded now,
-      // before the panel shows, so the result carries real <a download> anchors
-      // per format the moment the visitor sees it. Both are written in one
-      // state update, so no lane is left without its two files.
-      const nextExports: Partial<
-        Record<LaneKey, { wav?: { blob: Blob; url: string }; mp3?: { blob: Blob; url: string } }>
-      > = {};
-      for (const lane of built) {
-        const key = lane.key as LaneKey;
-        const wav = encodeWav16AsBlob(lane.left, lane.right);
-        const wavUrl = URL.createObjectURL(wav);
-        trackUrl(wavUrl);
-        nextExports[key] = { wav: { blob: wav, url: wavUrl } };
-      }
+      // One commit: the lanes appear together with their WAV and MP3 anchors.
+      setUrls(nextUrls);
+      setLanes(built);
       setExports(nextExports);
-      setMp3Busy(Object.fromEntries(built.map((l) => [l.key, true])) as Partial<Record<LaneKey, boolean>>);
-      void (async () => {
-        for (const lane of built) {
-          const key = lane.key as LaneKey;
-          try {
-            const blob = await encodeMp3For(lane.left, lane.right);
-            const url = URL.createObjectURL(blob);
-            trackUrl(url);
-            setExports((old) => ({ ...old, [key]: { ...(old[key] ?? {}), mp3: { blob, url } } }));
-          } catch {
-            /* one lane's MP3 failed: its WAV anchor stays, the other lanes go on */
-          }
-          setMp3Busy((old) => ({ ...old, [key]: false }));
-          touch();
-        }
-      })();
       setFrac(1);
       setMutes({});
       setSolos({});
@@ -1418,11 +1395,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                       >
                         {t.mp3Label}
                       </a>
-                      {!mp3Urls[lane.key] && wavUrls[lane.key] ? (
-                        <span className="dl-pending" data-export-pending={lane.key}>
-                          {t.encodingMp3}
-                        </span>
-                      ) : null}
                     </span>
                     {urls[lane.key] ? (
                       /* The bytes are a 16-bit PCM WAV blob URL. The element
