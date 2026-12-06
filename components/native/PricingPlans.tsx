@@ -98,25 +98,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <div className="plan-cta-row" hidden={annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=fast_monthly&where=pricing"
-              data-shipsite-checkout
-              data-product="fast_monthly"
-            >
-              {p.chooseFast}
-            </a>
-          </div>
-          <div className="plan-cta-row" hidden={!annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=fast_annual&where=pricing"
-              data-shipsite-checkout
-              data-product="fast_annual"
-            >
-              {p.chooseFastY}
-            </a>
+          <div className="plan-cta-row">
+            <span className="btn plan-cta soon" aria-disabled="true">
+              {p.comingSoon}
+            </span>
           </div>
         </article>
 
@@ -143,25 +128,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <div className="plan-cta-row" hidden={annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=studio_monthly&where=pricing"
-              data-shipsite-checkout
-              data-product="studio_monthly"
-            >
-              {p.chooseStudio}
-            </a>
-          </div>
-          <div className="plan-cta-row" hidden={!annual}>
-            <a
-              className="btn btn-primary plan-cta"
-              href="/api/pay/checkout?plan=studio_annual&where=pricing"
-              data-shipsite-checkout
-              data-product="studio_annual"
-            >
-              {p.chooseStudioY}
-            </a>
+          <div className="plan-cta-row">
+            <span className="btn plan-cta soon" aria-disabled="true">
+              {p.comingSoon}
+            </span>
           </div>
         </article>
       </div>

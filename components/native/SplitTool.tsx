@@ -237,6 +237,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   /* ---------- the split ---------- */
 
+  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
+  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
+  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
+  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
+
+  // Lands each lane's finished MP3 blob: create its object URL and wake any
+  // visitor waiting on that lane's download link.
+  const receiveMp3 = useCallback(
+    (key: string, blob: Blob) => {
+      mp3BlobRef.current[key] = blob;
+      const waiters = mp3WaitersRef.current[key] ?? [];
+      mp3WaitersRef.current[key] = [];
+      for (const w of waiters) w.res(blob);
+      const url = URL.createObjectURL(blob);
+      trackUrl(url);
+      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
+      setMp3Urls(mp3UrlRef.current);
+    },
+    [trackUrl],
+  );
+
   const runSplit = useCallback(async (sourceArg?: File, stemsArg?: "2" | "4") => {
     // One split at a time, whoever calls: the primary button and the example
     // both land here, and re-entry while a run holds the refs is the defect
@@ -387,11 +408,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setFrac(a + ((i + 1) / (built.length + 1)) * (b - a));
         if (!prebuilt) await new Promise((r) => setTimeout(r, 0));
       }
+      // MP3 encodes finish before the result is declared done: every lane's
+      // download links (WAV and MP3) are real pre-rendered anchors the
+      // moment the result appears, never a pending note or a click-time
+      // anchor.
+      for (let i = 0; i < built.length; i++) {
+        const lane = built[i];
+        if (!mp3UrlRef.current[lane.key]) {
+          receiveMp3(lane.key, await encodeMp3([lane.left, lane.right], SR, 192));
+        }
+        const [a, b] = SPAN.finishing;
+        setFrac(a + ((i + 1) / built.length) * (b - a));
+        await new Promise((r) => setTimeout(r, 0));
+      }
       if (mode === "4") {
         const inst = instrumentalOf(result);
         const iu = URL.createObjectURL(encodeWav16(inst, SR));
         trackUrl(iu);
         setInstUrl(iu);
+        if (!mp3UrlRef.current.instrumental) {
+          receiveMp3("instrumental", await encodeMp3(inst, SR, 192));
+        }
       }
       setFrac(1);
       setMutes({});
@@ -432,7 +469,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       runningRef.current = false;
       abortRef.current = null;
     }
-  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl]);
+  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl, receiveMp3]);
 
   const resetAll = useCallback(() => {
     abortRef.current?.abort();
@@ -662,26 +699,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [trackUrl],
   );
 
-  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
-  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
-  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
-  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
-
-  // Lands each lane's finished MP3 blob: create its object URL and wake any
-  // visitor waiting on that lane's download link.
-  const receiveMp3 = useCallback(
-    (key: string, blob: Blob) => {
-      mp3BlobRef.current[key] = blob;
-      const waiters = mp3WaitersRef.current[key] ?? [];
-      mp3WaitersRef.current[key] = [];
-      for (const w of waiters) w.res(blob);
-      const url = URL.createObjectURL(blob);
-      trackUrl(url);
-      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
-      setMp3Urls(mp3UrlRef.current);
-    },
-    [trackUrl],
-  );
   const ensureMp3 = useCallback(
     async (key: LaneKey): Promise<string> => {
       const ready = mp3UrlRef.current[key];
@@ -764,8 +781,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   return (
     <section
       className="tool-card"
-      data-tool="on-device-split"
-      data-capability="on-device-split"
+      data-tool="stem-splitter"
+      data-capability="stem-splitter"
       data-operation="tool-spec"
       data-tool-implementation="supported"
       data-state={phase === "ready" ? "idle" : phase}
@@ -876,7 +893,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output data-state={phase === "success" && lanes.length > 0 ? "done" : phase === "ready" ? "idle" : phase}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">
@@ -927,6 +944,15 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   >
                     {t.downloadInstrumental}
                   </a>
+                  {mp3Urls["instrumental"] && (
+                    <a
+                      className="quiet-link"
+                      href={mp3Urls["instrumental"]}
+                      download={stemFileName(file?.name ?? "song", "instrumental", "mp3")}
+                    >
+                      {t.downloadInstrumental} MP3
+                    </a>
+                  )}
                   <audio
                     className="inst-player"
                     data-stem-preview="instrumental"
@@ -968,7 +994,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 const stem = laneLabel(lane.key);
                 const isInstPromo = lane.key === "instrumental" && stems === "2";
                 return (
-                  <li className="lane" key={lane.key}>
+                  <li className="lane" key={lane.key} data-stem={lane.key}>
                     <span className="lane-name">{stem}</span>
                     <div className="lane-main">
                       <button

@@ -57,7 +57,7 @@ export const uiStrings = {
     volumeFor: "Volume for {stem}",
     downloadWav: "WAV",
     downloadMp3: "MP3",
-    downloadInstrumental: "Download instrumental",
+    downloadInstrumental: "Download instrumental WAV",
     downloadLane: "Download {stem}",
     encodingMp3: "Encoding MP3…",
     wavLabel: "WAV",
