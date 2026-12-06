@@ -185,8 +185,21 @@ a.skip-link:focus-visible { opacity: 1; visibility: visible; pointer-events: aut
 
 .reading {
   max-width: 72ch;
-  margin-inline: auto;
+  margin-inline: 0;
 }
+
+.wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
+}
+
+.freshness {
+  color: var(--text-muted, #a9bab1);
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+.freshness time { font-variant-numeric: tabular-nums; }
 
 .section { margin-top: var(--space-section); }
 
@@ -795,7 +808,7 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .home-sec.plain .sec-body,
 .home-sec.plain > h2,
 .home-sec.plain > .sec-lede,
-.home-sec.plain > .faq { max-width: 72ch; margin-inline: auto; }
+.home-sec.plain > .faq { max-width: 72ch; }
 .sec-lede { margin-top: 8px; color: var(--text-muted, rgba(232, 241, 236, 0.66)); max-width: 65ch; }
 .points { display: grid; gap: 14px; margin-top: 18px; max-width: 72ch; padding-left: 0; list-style: none; }
 .points li { display: grid; gap: 6px; line-height: 1.5; }

@@ -5,6 +5,7 @@
 export const uiStrings = {
   brandHome: "Instrumental Maker",
   skipToContent: "Skip to the splitter",
+  lastUpdated: "Last updated",
   signIn: "Sign in",
   signOut: "Sign out",
   navAria: "Site navigation",

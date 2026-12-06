@@ -38,6 +38,9 @@ export default function VocalRemoverPage({ route, content, config }: NativeRoute
           <header className="vr-hero">
             <h1>{copy.h1}</h1>
             <p className="hero-lede">{rich(copy.heroText)}</p>
+            <p className="freshness">
+              <time dateTime="2026-12-06">Last updated 6 December 2026</time>
+            </p>
           </header>
 
           <section id="tool" className="tool-anchor" aria-label={strings.tool.accessibilityName}>

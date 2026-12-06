@@ -80,6 +80,9 @@ export default function HomePage() {
                     </a>
                   ))}
                 </div>
+                <p className="freshness">
+                  <time dateTime="2026-12-06">Last updated 6 December 2026</time>
+                </p>
               </section>
             );
           }

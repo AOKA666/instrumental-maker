@@ -63,10 +63,12 @@ export default function PricingPage() {
     <>
       <SiteHeader config={siteConfig} currentPath="/pricing/" />
       <main id="main">
-        <article className="reading page-head">
-          <h1>{doc.h1 ?? doc.title}</h1>
-          {doc.heroText ? <p className="lede">{rich(doc.heroText)}</p> : null}
-        </article>
+        <div className="container">
+          <article className="reading page-head">
+            <h1>{doc.h1 ?? doc.title}</h1>
+            {doc.heroText ? <p className="lede">{rich(doc.heroText)}</p> : null}
+          </article>
+        </div>
 
         <div className="container">
           {plansSec ? (

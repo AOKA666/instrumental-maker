@@ -28,10 +28,16 @@ export default function ContactPage() {
     <>
       <SiteHeader config={siteConfig} currentPath="/contact/" />
       <main id="main">
-        <article className="reading page-head">
-          <h1>{doc.h1 ?? doc.title}</h1>
-          {doc.heroText ? <p className="lede">{doc.heroText}</p> : null}
-        </article>
+        <div className="container">
+          <article className="reading page-head">
+            <h1>{doc.h1 ?? doc.title}</h1>
+            {doc.heroText ? <p className="lede">{doc.heroText}</p> : null}
+            <p className="freshness">
+              {strings.lastUpdated}{" "}
+              <time dateTime="2026-12-06">6 December 2026</time>
+            </p>
+          </article>
+        </div>
 
         <div className="container contact-grid">
           <ContactForm strings={strings} />
