@@ -1368,9 +1368,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
           ) : (
             <>
               <div className="cloud-head">
-                <p className="cloud-title">{t.cloudCardTitle}</p>
-              </div>
-              <p className="cloud-note">
+              <p className="cloud-title">{t.cloudCardTitle}</p>
+            </div>
+            <p className="cloud-note">
                 {longWarnMin
                   ? format(t.cloudTooLong, {
                       minutes: longWarnMin,
@@ -1379,8 +1379,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     })
                   : planNote}
               </p>
-              <a className="btn btn-secondary cloud-run" href="/pricing/" data-cloud-upgrade>
-                {t.cloudUpgrade}
+              <a className="cloud-upgrade-link" href="/pricing/" data-cloud-upgrade>
+                {t.cloudUpgradeFallback}
               </a>
             </>
           )}

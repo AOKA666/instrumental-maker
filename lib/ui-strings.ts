@@ -120,7 +120,7 @@ export const uiStrings = {
     cloudSixUnsupported:
       "This cloud model separates four stems, so it cannot return separate guitar and piano tracks. Run the on-device split above for vocals, drums, bass and other.",
     closingTitle: "Ready to hear your own song without its vocals?",
-    closingBody: "Pick a track and the instrumental comes back in this tab, with the vocal stem beside it.",
+    closingBody: "The free split needs no account and uploads nothing. A song under the free length limit comes back in a minute or two, straight into this tab.",
     closingAction: "Choose a song and split it",
   },
 

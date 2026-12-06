@@ -20,7 +20,7 @@
     {
       "id": "make-instrumental",
       "title": "Make an instrumental from a song",
-      "body": "Upload a track you own and the instrumental comes back vocal-free, with the vocal stem saved beside it. It is the quickest way to make an instrumental from a song before a practice, a cover or a karaoke night.",
+      "body": "Bring a recording you own and this instrumental maker hands back the backing track: every part of the mix except the lead voice. It is the quickest way to make an instrumental from song files you already bought, for a practice, a cover or a karaoke night.",
       "items": [
         {
           "title": "What you get back",
@@ -32,10 +32,13 @@
         },
         {
           "title": "Where it costs nothing",
-          "body": "The on-device split is free, on your own device, with no signup and no upload. A paid plan is only for longer songs or faster cloud runs."
+          "body": "Keep a copy of the original file. The stems are there to work with, but a re-download from this page is not kept for you."
         }
       ],
-      "link": { "label": "Make an instrumental from your song", "href": "#tool" }
+      "link": {
+        "label": "Make an instrumental from your song",
+        "href": "#tool"
+      }
     },
     {
       "id": "vocal-remover",
@@ -51,7 +54,10 @@
           "body": "Nothing is thrown away. The vocal stem comes out with the instrumental, so you can remix, rebalance or drop it back in later."
         }
       ],
-      "link": { "label": "Remove the vocal from your song", "href": "#tool" }
+      "link": {
+        "label": "Remove the vocal from your song",
+        "href": "#tool"
+      }
     },
     {
       "id": "four-stems",
@@ -67,7 +73,10 @@
           "body": "Choose four stems when you want to mute the drums while you practise, lift the bass for a lesson, or rebuild the groove on a new track."
         }
       ],
-      "link": { "label": "Split a song into four stems", "href": "#tool" }
+      "link": {
+        "label": "Split a song into four stems",
+        "href": "#tool"
+      }
     },
     {
       "id": "free-split",
@@ -76,7 +85,7 @@
       "items": [
         {
           "title": "Practice and karaoke",
-          "body": "Strip the vocal from a song you own and sing over the backing tonight, without waiting for a queue or an account."
+          "body": "Strip the vocal from a song you own and sing over the backing tonight. The free run is on your own device, with no signup and no upload."
         },
         {
           "title": "Covers and lessons",
@@ -91,7 +100,10 @@
           "body": "The free run never uploads your song, so personal recordings and unreleased material never leave your device."
         }
       ],
-      "link": { "label": "Try the free split", "href": "#tool" }
+      "link": {
+        "label": "Try the free split",
+        "href": "#tool"
+      }
     },
     {
       "id": "start-your-file",
@@ -107,7 +119,53 @@
           "body": "Dense mixes with heavy reverb smear the voice into the backing. Try the four-stem mode, or a cleaner source take."
         }
       ],
-      "link": { "label": "Start separating your first song", "href": "#tool" }
+      "link": {
+        "label": "Start separating your first song",
+        "href": "#tool"
+      }
+    },
+    {
+      "id": "how-it-works",
+      "title": "How vocal separation works",
+      "body": "A separator model has learned what a voice sounds like inside a mix. It estimates which parts of the sound belong to the singer and which do not, then rebuilds the two halves as separate tracks.",
+      "steps": [
+        {
+          "title": "Your song is read in the tab",
+          "body": "Pick an MP3, WAV, FLAC or M4A. Nothing is sent anywhere for the free split; the file is decoded by this browser."
+        },
+        {
+          "title": "The voice is modelled and lifted out",
+          "body": "The model goes through the recording in short windows, deciding at each moment how much of the sound is the singer."
+        },
+        {
+          "title": "Two tracks come back",
+          "body": "The instrumental and the vocal are rebuilt beside each other. Play either one on its own, then download what you need."
+        }
+      ]
+    },
+    {
+      "id": "quality-and-limits",
+      "title": "What the split can and cannot do",
+      "body": "Separation is an estimate, not a studio isolation booth. Knowing where it strains helps you choose the right file and the right mode.",
+      "items": [
+        {
+          "title": "Dense or reverb-heavy mixes",
+          "body": "When the voice is drenched in reverb, or buried under loud guitars, a little of it can stay in the backing. A dry, clearly mixed recording separates best."
+        },
+        {
+          "title": "Length and device speed",
+          "body": "The free split runs on your own processor, and a long file can take a while on an older laptop. Very long files belong on the paid cloud path."
+        },
+        {
+          "title": "Cymbals and breath",
+          "body": "High detail at the top of the spectrum is the first thing a lossy MP3 loses. A WAV source keeps it, and the separated tracks sound cleaner."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Questions people ask",
+      "body": "If your question is not here, the [contact page](/contact/) is the fastest way to ask it."
     }
   ],
   "faq": [

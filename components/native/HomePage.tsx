@@ -33,21 +33,21 @@ const content = home as HomeContent;
 // line under the tool on the first screen (moved here from the old aside), and
 // the fuller privacy reading keeps its plate below.
 const sectionPlates: Record<string, { src: string; alt: string; w: number; h: number }> = {
-  uses: {
+  "free-split": {
     src: "/images/uses-drummer.jpg",
     alt: "A drummer wearing headphones plays along at a home kit, hearing the original drums in the mix.",
     w: 867,
     h: 1084,
   },
-  "quality-and-limits": {
+  "four-stems": {
     src: "/images/limits-mixer.jpg",
-    alt: "The fader strip of a mixing console — four stems you can balance, mute and solo.",
+    alt: "The fader strip of a mixing console, where four stems can be balanced, muted and soloed.",
     w: 867,
     h: 1300,
   },
-  privacy: {
+  "start-your-file": {
     src: "/images/privacy-laptop.jpg",
-    alt: "A laptop open on a home desk in daylight — where the free split runs, on your own device.",
+    alt: "A laptop open on a home desk in daylight, where the free split runs on the visitor's own device.",
     w: 800,
     h: 1000,
   },
