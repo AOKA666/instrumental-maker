@@ -39,6 +39,7 @@ export default function AccountPage() {
                 {sec.body ? <p>{rich(sec.body)}</p> : null}
               </div>
             ))}
+            <p className="footer-note" style={{ maxWidth: "60ch" }}>Paid plans are coming soon — for now every split runs free, right in your browser.</p>
             <div className="page-sec ctas-row">
               {(doc.ctas ?? []).map((cta) => (
                 <a key={cta.href} className={cta.primary ? "btn btn-primary" : "quiet-link"} href={cta.href}>
