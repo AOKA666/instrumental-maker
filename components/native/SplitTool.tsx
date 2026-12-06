@@ -13,6 +13,7 @@ import {
 import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
+import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
 
@@ -138,6 +139,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [frac, setFrac] = useState(0);
   const [segInfo, setSegInfo] = useState<{ seg: number; segs: number } | null>(null);
   const [etaSec, setEtaSec] = useState<number | null>(null);
+  const [detected, setDetected] = useState<TempoKeyResult | null>(null);
   const [errorKey, setErrorKey] = useState<"notAudio" | "decodeFailed" | "runtime" | "modelFailed" | "modelSha">("runtime");
   const [note, setNote] = useState("");
   const [longWarnMin, setLongWarnMin] = useState<number | null>(null);
@@ -316,8 +318,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
+    setDetected(null);
     try {
       const decoded = await decodeAudio(source);
+      // Tempo/key detection runs on the decoded planes right away — the
+      // estimate is on screen while the split is still working (P10), and
+      // detection must never break the split itself.
+      try {
+        setDetected(detectTempoKey(decoded.left, decoded.right, decoded.sampleRate));
+      } catch {
+        setDetected(null);
+      }
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
@@ -554,12 +565,19 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   }, []);
 
   const startAt = useCallback(
-    (p: number) => {
+    (p: number, soloMap?: Partial<Record<LaneKey, boolean>>) => {
+      // The solo map a lane's Play button wants is passed in: reading the
+      // `solos` state closure here would see the previous map (state has not
+      // re-rendered yet) and start the wrong lanes muted.
+      const activeSolos = soloMap ?? solos;
+      const soloActive = laneKeys.some((k) => activeSolos[k]);
+      const audibleNow = (key: LaneKey) => (soloActive ? !!activeSolos[key] : !mutes[key]);
+      const toPlay: HTMLAudioElement[] = [];
       audioRefs.current.forEach((el, i) => {
         if (!el) return;
         const key = laneKeys[i];
         if (!key) return;
-        el.muted = !audible(key);
+        el.muted = !audibleNow(key);
         el.volume = Math.max(0, Math.min(1, vols[key] ?? 1));
         if (Math.abs(el.currentTime - p) > 0.1) {
           try {
@@ -568,16 +586,36 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             /* not seekable yet */
           }
         }
-        if (!el.muted) void el.play().catch((error: unknown) => {
-          setPlaying(false);
-          audioRefs.current.forEach((audio) => audio?.pause());
-          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
-        });
+        if (!el.muted) toPlay.push(el);
       });
       setPlaying(true);
       setPos(p);
+      // WebKit rejects some of a batch of simultaneous play() calls; the old
+      // code paused every element on the first rejection, so the label fell
+      // back to "Play" and nothing sounded. Start the audible lanes one at a
+      // time, with one short retry, so a single rejection never tears the
+      // transport down.
+      void (async () => {
+        for (const el of toPlay) {
+          try {
+            await el.play();
+          } catch (error: unknown) {
+            try {
+              await new Promise((r) => setTimeout(r, 120));
+              await el.play();
+            } catch {
+              setPlaying(false);
+              audioRefs.current.forEach((audio) => audio?.pause());
+              setNote(
+                `Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`,
+              );
+              return;
+            }
+          }
+        }
+      })();
     },
-    [audible, vols, laneKeys],
+    [solos, mutes, vols, laneKeys],
   );
 
   const seek = useCallback(
@@ -611,15 +649,46 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   const toggleLanePlay = useCallback(
     (key: LaneKey) => {
-      if (playing && isLaneAudition(key)) {
+      // The elements are the truth: a pause that did not go through this
+      // component (the track ending, an external pause) leaves `playing`
+      // stale, and a click judged on the stale flag would either refuse to
+      // start (label stuck on "Play", seen on WebKit) or pause when it
+      // should start.
+      const actuallyPlaying = audioRefs.current.some((el) => el && !el.paused);
+      if (playing && actuallyPlaying && isLaneAudition(key)) {
         pauseAll();
         return;
       }
-      setSolos(Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<Record<LaneKey, boolean>>);
-      if (!playing) startAt(pos >= duration - 0.05 ? 0 : pos);
+      const nextSolos = Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<
+        Record<LaneKey, boolean>
+      >;
+      setSolos(nextSolos);
+      if (!actuallyPlaying) startAt(pos >= duration - 0.05 ? 0 : pos, nextSolos);
     },
     [playing, isLaneAudition, pauseAll, laneKeys, startAt, pos, duration],
   );
+
+  // Keep `playing` in step with the elements: WebKit fires pause when a
+  // track ends (and a visitor may pause natively), and a state left "true"
+  // then renders a Play button that nothing answers to.
+  useEffect(() => {
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    for (const el of audioRefs.current) {
+      if (!el) continue;
+      el.addEventListener("play", onPlay);
+      el.addEventListener("pause", onPause);
+      el.addEventListener("ended", onPause);
+    }
+    return () => {
+      for (const el of audioRefs.current) {
+        if (!el) continue;
+        el.removeEventListener("play", onPlay);
+        el.removeEventListener("pause", onPause);
+        el.removeEventListener("ended", onPause);
+      }
+    };
+  }, [lanes]);
 
   // position ticker + end-of-song
   useEffect(() => {
@@ -926,6 +995,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 <span>{format(t.etaNote, { minutes: String(Math.max(1, Math.ceil(etaSec / 60))) })}</span>
               )}
             </p>
+            {detected && detected.bpm !== null && detected.key !== null && (
+              <p className="detected-line" data-detected-tempo-key>
+                <span>{t.detectedLabel}:</span> {format(t.detectedLine, { bpm: String(Math.round(detected.bpm)), key: detected.key })}
+              </p>
+            )}
+            {detected && (detected.bpm === null || detected.key === null || !detected.bpmConfident || !detected.keyConfident) && (
+              <p className="detected-warning">{t.detectUncertain}</p>
+            )}
           </div>
         )}
 
@@ -935,6 +1012,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               <p className="result-title">
                 {t.resultTitle} <span className="result-duration">{fmtTime(duration)}</span>
               </p>
+              {detected && detected.bpm !== null && detected.key !== null && (
+                <p className="detected-line" data-detected-tempo-key>
+                  {format(t.detectedLine, { bpm: String(Math.round(detected.bpm)), key: detected.key })}
+                  {!detected.bpmConfident || !detected.keyConfident ? ` · ${t.detectedApprox}` : ""}
+                </p>
+              )}
               {stems === "4" && instUrl && (
                 <>
                   <a
@@ -1064,6 +1147,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                             className="quiet-link"
                             href={urls[lane.key]}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
+                            aria-label={`Download ${lane.key} WAV`}
                           >
                             {t.wavLabel}
                           </a>
@@ -1074,6 +1158,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="quiet-link"
                           href={mp3Urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
+                          aria-label={`Download ${lane.key} MP3`}
                         >
                           {t.mp3Label}
                         </a>

@@ -47,6 +47,11 @@ export const uiStrings = {
     stagesLabel: "Steps",
     done: "Done",
     resultTitle: "Your stems",
+    detectedLine: "{bpm} BPM · {key}",
+    detectedApprox: "approx.",
+    detectedLabel: "Detected tempo and key",
+    detectUncertain:
+      "Tempo and key are estimated from the audio and could not be read confidently for this recording — treat them as a guide.",
     play: "Play",
     pause: "Pause",
     playLane: "Play {stem} alone",
