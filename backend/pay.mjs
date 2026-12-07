@@ -275,8 +275,13 @@ export async function handlePayCheckoutLink(request, env) {
     session = null;
   }
   if (!session) {
+    // The sign-in's return address is the checkout itself: once Google signs
+    // the visitor in they land straight back here and go on to Waffo — no
+    // second press of the buy button.
     const start = new URL("/api/auth/google/start", back);
-    start.searchParams.set("next", back);
+    const resume = new URL("/api/pay/checkout", back);
+    resume.searchParams.set("plan", plan.id);
+    start.searchParams.set("next", `${resume.pathname}${resume.search}`);
     return Response.redirect(start.toString(), 302);
   }
   if (!waffoReady(env)) return Response.redirect(`${back}?checkout=unavailable`, 302);
@@ -712,21 +717,33 @@ export async function handlePayWebhook(request, env) {
 }
 
 export async function handlePayPortal(request, env) {
-  if (!waffoReady(env)) {
-    return json({ error: "payment_not_connected", detail: "Billing isn't open on this copy yet." }, 503);
-  }
+  const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
+  const base = siteBase(env, request);
   let session = null;
   try {
     session = await withTimeout(sessionFor(request, env), 4000, "portal_session");
   } catch {
     session = null;
   }
+  // A visitor who opens the portal link in the browser is taken through
+  // sign-in (payment requires an account) and then to their account page,
+  // where the manage/cancel panel stands — never raw JSON.
+  if (wantsHtml) {
+    if (!session) {
+      const start = new URL("/api/auth/google/start", base);
+      start.searchParams.set("next", "/api/pay/portal");
+      return Response.redirect(start.toString(), 302);
+    }
+    return Response.redirect(`${base}/account/?billing=1`, 302);
+  }
+  if (!waffoReady(env)) {
+    return json({ error: "payment_not_connected", detail: "Billing isn't open on this copy yet." }, 503);
+  }
   if (!session) {
     return json({ error: "not_signed_in", detail: "Sign in to manage a plan; the free tool needs no account." }, 401);
   }
   // Waffo hosts receipts and cancellation behind the buyer's own checkout
   // link; there is no separate portal endpoint here.
-  const base = siteBase(env, request);
   return json({
     ok: true,
     url: `${base}/pricing/`,

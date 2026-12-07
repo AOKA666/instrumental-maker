@@ -24,7 +24,7 @@
     {
       "id": "accounts-and-billing",
       "title": "Accounts, plans and billing",
-      "body": "The free tool needs no account. A paid plan requires signing in with Google before checkout. Plans renew at the price shown on the pricing page until you cancel; cancelling takes effect at the end of the paid period, as the pricing page's billing questions describe.",
+      "body": "The free tool needs no account. A paid plan requires signing in with Google before checkout. Plans renew at the price shown on the pricing page until you cancel: cancel from your billing portal, opened with the \"Manage or cancel your plan\" link at the bottom of the pricing page (or on your account page); cancelling takes effect at the end of the paid period, as the pricing page's billing questions describe.",
       "items": [
         {
           "title": "Fair use of the plans",

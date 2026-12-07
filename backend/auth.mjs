@@ -84,7 +84,11 @@ export async function handleAuthStart(request, env) {
     return Response.redirect(page.toString(), 302);
   }
   const url = new URL(request.url);
-  const payload = `${Date.now() + 600_000}.${randomHex(8)}`;
+  // Where sign-in sends the visitor afterwards (the checkout they came from,
+  // the billing portal…). Only same-site paths are honoured.
+  const rawNext = url.searchParams.get("next") ?? url.searchParams.get("returnTo") ?? "";
+  const safeNext = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "";
+  const payload = `${Date.now() + 600_000}.${randomHex(8)}.${safeNext ? btoa(safeNext).replace(/=+$/, "") : ""}`;
   const state = `${payload}.${await hmacHex(env.GOOGLE_CLIENT_SECRET, payload)}`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -109,7 +113,17 @@ export async function handleAuthCallback(request, env) {
   const dot = state.lastIndexOf(".");
   const payload = dot > 0 ? state.slice(0, dot) : "";
   const signature = dot > 0 ? state.slice(dot + 1) : "";
-  const [expRaw, nonce = ""] = payload.split(".");
+  const [expRaw, nonce = "", nextB64 = ""] = payload.split(".");
+  let nextPath = "";
+  if (nextB64) {
+    try {
+      const pad = nextB64.length % 4 ? "=".repeat(4 - (nextB64.length % 4)) : "";
+      const decoded = atob(nextB64 + pad);
+      nextPath = decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : "";
+    } catch {
+      nextPath = "";
+    }
+  }
   const exp = Number(expRaw);
   const expected = await hmacHex(env.GOOGLE_CLIENT_SECRET, payload);
   if (!exp || exp < Date.now() || !nonce || signature !== expected) {
@@ -173,7 +187,10 @@ export async function handleAuthCallback(request, env) {
   } catch {
     return json({ error: "auth_storage_failed", detail: "The session could not be stored; sign-in did not complete." }, 503);
   }
-  const headers = new Headers({ location: `${publicOrigin(env, url)}/account/`, "cache-control": "no-store" });
+  const headers = new Headers({
+    location: `${publicOrigin(env, url)}${nextPath || "/account/"}`,
+    "cache-control": "no-store",
+  });
   headers.append(
     "set-cookie",
     `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86_400}`,

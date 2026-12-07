@@ -100,13 +100,25 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <div className="plan-cta-row">
             <a
               className="btn btn-primary plan-cta"
-              href={`/api/pay/checkout?plan=${annual ? "fast_annual" : "fast_monthly"}`}
+              href="/api/pay/checkout?plan=fast_monthly"
               data-shipsite-checkout=""
               data-shipsite-cta=""
               data-shipsite-moment="pricing_card"
               data-product="fast"
+              hidden={annual}
             >
-              {annual ? p.chooseFastY : p.chooseFast}
+              {p.chooseFast}
+            </a>
+            <a
+              className="btn btn-primary plan-cta"
+              href="/api/pay/checkout?plan=fast-annual"
+              data-shipsite-checkout=""
+              data-shipsite-cta=""
+              data-shipsite-moment="pricing_card"
+              data-product="fast-annual"
+              hidden={!annual}
+            >
+              {p.chooseFastY}
             </a>
           </div>
         </article>
@@ -137,17 +149,35 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <div className="plan-cta-row">
             <a
               className="btn btn-primary plan-cta"
-              href={`/api/pay/checkout?plan=${annual ? "studio_annual" : "studio_monthly"}`}
+              href="/api/pay/checkout?plan=studio_monthly"
               data-shipsite-checkout=""
               data-shipsite-cta=""
               data-shipsite-moment="pricing_card"
               data-product="studio"
+              hidden={annual}
             >
-              {annual ? p.chooseStudioY : p.chooseStudio}
+              {p.chooseStudio}
+            </a>
+            <a
+              className="btn btn-primary plan-cta"
+              href="/api/pay/checkout?plan=studio-annual"
+              data-shipsite-checkout=""
+              data-shipsite-cta=""
+              data-shipsite-moment="pricing_card"
+              data-product="studio-annual"
+              hidden={!annual}
+            >
+              {p.chooseStudioY}
             </a>
           </div>
         </article>
       </div>
+
+      <p className="plan-manage">
+        <a className="quiet-link" href="/api/pay/portal" data-shipsite-billing-portal="">
+          Manage or cancel your plan
+        </a>
+      </p>
     </>
   );
 }

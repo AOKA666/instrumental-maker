@@ -44,7 +44,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/pay/checkout" && method === "GET") return handlePayCheckoutLink(request, env);
   if (path === "/api/pay/checkout" && method === "POST") return handlePayCheckout(request, env);
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
-  if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);
+  if (path === "/api/pay/portal" && (method === "GET" || method === "POST")) return handlePayPortal(request, env);
 
   if (path === "/api/split/cloud/status" && method === "GET") return handleCloudStatus(request, env);
   if (path === "/api/split/cloud" && method === "POST") return handleSplitCreate(request, env, ctx);
