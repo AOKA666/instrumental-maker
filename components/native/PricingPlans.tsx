@@ -13,18 +13,26 @@ export type PlanData = {
   studioRest: string;
   studioAnnualRest: string;
   ctaFree: string;
-  comingSoon: string;
 };
+
+/** Split an approved plan paragraph into its sentences, as benefit bullets. */
+function feats(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads. The site still launches free
- * first (no payment connection is turned on by a repair), so each paid card
- * carries exactly ONE disabled "Coming soon" button — one per card, never one
- * per billing period — and the free card keeps its single link into the tool.
+ * card shows and which yearly figures it reads. Checkout is not wired yet —
+ * the owner's payment keys are not live — so each paid card's CTA reads the
+ * plan's name ("Get Fast" / "Get Studio") and, when pressed, explains that
+ * buying opens soon. No control links into /api/pay until payments go live.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [soon, setSoon] = useState<string | null>(null);
   const p = strings.pages.pricing;
 
   return (
@@ -54,16 +62,23 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <div className="plan-price">
             <span className="plan-fig">{p.freeFig}</span>
           </div>
-          <p className="plan-body">{data.free}</p>
-          <a className="quiet-link plan-alt" href="/">
-            {data.ctaFree}
-          </a>
+          <ul className="plan-feats">
+            {feats(data.free).map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <div className="plan-cta-row">
+            <a className="quiet-link plan-alt" href="/">
+              {data.ctaFree}
+            </a>
+          </div>
         </article>
 
         <article className="plan-card popular">
           <div className="plan-head">
-            <h3 className="plan-name">{data.nameFast}</h3>
-            <span className="tag-pop">{p.mostPopular}</span>
+            <h3 className="plan-name">
+              {data.nameFast} <span className="tag-inline">{p.mostPopular}</span>
+            </h3>
           </div>
           <div className="plan-price" hidden={annual}>
             <span className="plan-fig">{p.introPrice}</span>
@@ -79,10 +94,25 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-sub">{p.fastAnnualBilled}</span>
             <span className="plan-save">{p.fastAnnualSave}</span>
           </div>
-          <p className="plan-body">{annual ? data.fastAnnualRest : data.fastRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <ul className="plan-feats">
+            {feats(annual ? data.fastAnnualRest : data.fastRest).map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <div className="plan-cta-row">
+            <button
+              type="button"
+              className="btn btn-primary plan-cta"
+              onClick={() => setSoon("fast")}
+            >
+              {annual ? p.chooseFastY : p.chooseFast}
+            </button>
+            {soon === "fast" && (
+              <p className="plan-soon-note" role="status">
+                {p.comingSoonNote}
+              </p>
+            )}
+          </div>
         </article>
 
         <article className="plan-card">
@@ -103,10 +133,25 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             <span className="plan-sub">{p.studioAnnualBilled}</span>
             <span className="plan-save">{p.studioAnnualSave}</span>
           </div>
-          <p className="plan-body">{annual ? data.studioAnnualRest : data.studioRest}</p>
-          <button type="button" className="btn btn-primary plan-cta" disabled>
-            {data.comingSoon}
-          </button>
+          <ul className="plan-feats">
+            {feats(annual ? data.studioAnnualRest : data.studioRest).map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <div className="plan-cta-row">
+            <button
+              type="button"
+              className="btn btn-primary plan-cta"
+              onClick={() => setSoon("studio")}
+            >
+              {annual ? p.chooseStudioY : p.chooseStudio}
+            </button>
+            {soon === "studio" && (
+              <p className="plan-soon-note" role="status">
+                {p.comingSoonNote}
+              </p>
+            )}
+          </div>
         </article>
       </div>
     </>

@@ -13,8 +13,10 @@ import {
 import { encodeWav16, stemFileName } from "@/lib/split/wav";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
+import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
+import { BottomSheet, OfferCard } from "@/components/Paywall";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -138,6 +140,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [frac, setFrac] = useState(0);
   const [segInfo, setSegInfo] = useState<{ seg: number; segs: number } | null>(null);
   const [etaSec, setEtaSec] = useState<number | null>(null);
+  const [detected, setDetected] = useState<TempoKeyResult | null>(null);
   const [errorKey, setErrorKey] = useState<"notAudio" | "decodeFailed" | "runtime" | "modelFailed" | "modelSha">("runtime");
   const [note, setNote] = useState("");
   const [longWarnMin, setLongWarnMin] = useState<number | null>(null);
@@ -156,6 +159,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [slowStop, setSlowStop] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const primaryRef = useRef<HTMLButtonElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const stalledRef = useRef(false);
   const slowRef = useRef(false);
@@ -167,6 +171,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   // one-shot auto-preview guard, reset at every split start and at reset
   const autoPlayedRef = useRef(false);
   const audioRefs = useRef<Array<HTMLAudioElement | null>>([]);
+  const playGenRef = useRef(0);
   const canvasRefs = useRef<Array<HTMLCanvasElement | null>>([]);
   const urlPoolRef = useRef<string[]>([]);
 
@@ -237,6 +242,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   /* ---------- the split ---------- */
 
+  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
+  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
+  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
+  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
+
+  // Lands each lane's finished MP3 blob: create its object URL and wake any
+  // visitor waiting on that lane's download link.
+  const receiveMp3 = useCallback(
+    (key: string, blob: Blob) => {
+      mp3BlobRef.current[key] = blob;
+      const waiters = mp3WaitersRef.current[key] ?? [];
+      mp3WaitersRef.current[key] = [];
+      for (const w of waiters) w.res(blob);
+      const url = URL.createObjectURL(blob);
+      trackUrl(url);
+      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
+      setMp3Urls(mp3UrlRef.current);
+    },
+    [trackUrl],
+  );
+
   const runSplit = useCallback(async (sourceArg?: File, stemsArg?: "2" | "4") => {
     // One split at a time, whoever calls: the primary button and the example
     // both land here, and re-entry while a run holds the refs is the defect
@@ -295,8 +321,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
+    setDetected(null);
     try {
       const decoded = await decodeAudio(source);
+      // Tempo/key detection runs on the decoded planes right away — the
+      // estimate is on screen while the split is still working (P10), and
+      // detection must never break the split itself.
+      try {
+        setDetected(detectTempoKey(decoded.left, decoded.right, decoded.sampleRate));
+      } catch {
+        setDetected(null);
+      }
       if (decoded.duration > 600 && longWarnMin === null) {
         setLongWarnMin(Math.round(decoded.duration / 60));
       }
@@ -387,11 +422,27 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setFrac(a + ((i + 1) / (built.length + 1)) * (b - a));
         if (!prebuilt) await new Promise((r) => setTimeout(r, 0));
       }
+      // MP3 encodes finish before the result is declared done: every lane's
+      // download links (WAV and MP3) are real pre-rendered anchors the
+      // moment the result appears, never a pending note or a click-time
+      // anchor.
+      for (let i = 0; i < built.length; i++) {
+        const lane = built[i];
+        if (!mp3UrlRef.current[lane.key]) {
+          receiveMp3(lane.key, await encodeMp3([lane.left, lane.right], SR, 192));
+        }
+        const [a, b] = SPAN.finishing;
+        setFrac(a + ((i + 1) / built.length) * (b - a));
+        await new Promise((r) => setTimeout(r, 0));
+      }
       if (mode === "4") {
         const inst = instrumentalOf(result);
         const iu = URL.createObjectURL(encodeWav16(inst, SR));
         trackUrl(iu);
         setInstUrl(iu);
+        if (!mp3UrlRef.current.instrumental) {
+          receiveMp3("instrumental", await encodeMp3(inst, SR, 192));
+        }
       }
       setFrac(1);
       setMutes({});
@@ -399,6 +450,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
+      track("tool_job", { stems: mode, result: "ok" });
       setPlaying(false);
       setPhase("success");
     } catch (err) {
@@ -406,33 +458,40 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setStalled(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { stems: mode, error: "stalled" });
+        track("tool_job", { stems: mode, result: "error", error: "stalled" });
       } else if (slowRef.current) {
         setSlowStop(true);
         setErrorKey("runtime");
         setPhase("error");
+        track("task_error", { stems: mode, error: "too_slow" });
+        track("tool_job", { stems: mode, result: "error", error: "too_slow" });
       } else if (ac.signal.aborted || err instanceof StopError) {
         setNote(t.stoppedNote);
         setPhase("ready");
       } else if (err instanceof NotAudioError) {
         setErrorKey("notAudio");
         setPhase("error");
+        track("task_error", { stems: mode, error: "not_audio" });
+        track("tool_job", { stems: mode, result: "error", error: "not_audio" });
       } else {
         const msg = err instanceof Error ? err.message : "";
-        setErrorKey(
-          msg.startsWith("model-sha") || msg.startsWith("model-checksum")
-            ? "modelSha"
-            : msg.startsWith("model")
-              ? "modelFailed"
-              : "runtime",
-        );
+        const key = msg.startsWith("model-sha") || msg.startsWith("model-checksum")
+          ? "modelSha"
+          : msg.startsWith("model")
+            ? "modelFailed"
+            : "runtime";
+        setErrorKey(key);
         setPhase("error");
+        track("task_error", { stems: mode, error: key });
+        track("tool_job", { stems: mode, result: "error", error: key });
       }
     } finally {
       window.clearInterval(stallTimer);
       runningRef.current = false;
       abortRef.current = null;
     }
-  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl]);
+  }, [file, stems, longWarnMin, t.stoppedNote, trackUrl, receiveMp3]);
 
   const resetAll = useCallback(() => {
     abortRef.current?.abort();
@@ -512,17 +571,28 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
   const pauseAll = useCallback(() => {
+    // Cancel any pending startAt() loop first: a play() still awaiting its
+    // load (WebKit can take seconds) must never fire after the visitor
+    // pressed pause — that read as "Play again did not stop playback".
+    playGenRef.current += 1;
     audioRefs.current.forEach((el) => el?.pause());
     setPlaying(false);
   }, []);
 
   const startAt = useCallback(
-    (p: number) => {
+    (p: number, soloMap?: Partial<Record<LaneKey, boolean>>) => {
+      // The solo map a lane's Play button wants is passed in: reading the
+      // `solos` state closure here would see the previous map (state has not
+      // re-rendered yet) and start the wrong lanes muted.
+      const activeSolos = soloMap ?? solos;
+      const soloActive = laneKeys.some((k) => activeSolos[k]);
+      const audibleNow = (key: LaneKey) => (soloActive ? !!activeSolos[key] : !mutes[key]);
+      const toPlay: HTMLAudioElement[] = [];
       audioRefs.current.forEach((el, i) => {
         if (!el) return;
         const key = laneKeys[i];
         if (!key) return;
-        el.muted = !audible(key);
+        el.muted = !audibleNow(key);
         el.volume = Math.max(0, Math.min(1, vols[key] ?? 1));
         if (Math.abs(el.currentTime - p) > 0.1) {
           try {
@@ -531,16 +601,100 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
             /* not seekable yet */
           }
         }
-        if (!el.muted) void el.play().catch((error: unknown) => {
-          setPlaying(false);
-          audioRefs.current.forEach((audio) => audio?.pause());
-          setNote(`Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`);
-        });
+        if (!el.muted) toPlay.push(el);
       });
       setPlaying(true);
       setPos(p);
+      // WebKit rejects some of a batch of simultaneous play() calls; the old
+      // code paused every element on the first rejection, so the label fell
+      // back to "Play" and nothing sounded. Start the audible lanes one at a
+      // time, with one short retry, so a single rejection never tears the
+      // transport down. WebKit also fails a play() against a blob src it has
+      // not fetched (media error 4, SRC_NOT_SUPPORTED): wait for the media to
+      // load — reload an errored element once — before each play(), and
+      // re-seek after a reload (load() discards the pending currentTime).
+      void (async () => {
+        const gen = ++playGenRef.current;
+        const cancelled = () => playGenRef.current !== gen;
+        const ready = (el: HTMLAudioElement) =>
+          new Promise<void>((resolve) => {
+            if (el.readyState >= 2) {
+              resolve();
+              return;
+            }
+            const cleanup = () => {
+              clearTimeout(timer);
+              el.removeEventListener("loadeddata", done);
+              el.removeEventListener("error", fail);
+            };
+            const done = () => { cleanup(); resolve(); };
+            const fail = () => { cleanup(); resolve(); };
+            const timer = setTimeout(fail, 3000);
+            el.preload = "auto";
+            el.addEventListener("loadeddata", done, { once: true });
+            el.addEventListener("error", fail, { once: true });
+          });
+        const seekEl = (el: HTMLAudioElement) => {
+          try {
+            el.currentTime = p;
+          } catch {
+            /* not seekable yet */
+          }
+        };
+        for (const el of toPlay) {
+          if (cancelled()) {
+            el.pause();
+            return;
+          }
+          try {
+            if (el.error || el.readyState === 0) {
+              el.preload = "auto";
+              el.load();
+              await ready(el);
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
+              seekEl(el);
+            }
+            if (cancelled()) {
+              el.pause();
+              return;
+            }
+            await el.play();
+          } catch (error: unknown) {
+            if (cancelled()) {
+              el.pause();
+              return;
+            }
+            try {
+              el.preload = "auto";
+              el.load();
+              await ready(el);
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
+              seekEl(el);
+              await new Promise((r) => setTimeout(r, 120));
+              if (cancelled()) {
+                el.pause();
+                return;
+              }
+              await el.play();
+            } catch {
+              setPlaying(false);
+              audioRefs.current.forEach((audio) => audio?.pause());
+              setNote(
+                `Playback could not start: ${error instanceof Error ? error.message : "please try Play again"}`,
+              );
+              return;
+            }
+          }
+        }
+      })();
     },
-    [audible, vols, laneKeys],
+    [solos, mutes, vols, laneKeys],
   );
 
   const seek = useCallback(
@@ -574,15 +728,46 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   const toggleLanePlay = useCallback(
     (key: LaneKey) => {
-      if (playing && isLaneAudition(key)) {
+      // The elements are the truth: a pause that did not go through this
+      // component (the track ending, an external pause) leaves `playing`
+      // stale, and a click judged on the stale flag would either refuse to
+      // start (label stuck on "Play", seen on WebKit) or pause when it
+      // should start.
+      const actuallyPlaying = audioRefs.current.some((el) => el && !el.paused);
+      if (playing && actuallyPlaying && isLaneAudition(key)) {
         pauseAll();
         return;
       }
-      setSolos(Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<Record<LaneKey, boolean>>);
-      if (!playing) startAt(pos >= duration - 0.05 ? 0 : pos);
+      const nextSolos = Object.fromEntries(laneKeys.map((k) => [k, k === key])) as Partial<
+        Record<LaneKey, boolean>
+      >;
+      setSolos(nextSolos);
+      if (!actuallyPlaying) startAt(pos >= duration - 0.05 ? 0 : pos, nextSolos);
     },
     [playing, isLaneAudition, pauseAll, laneKeys, startAt, pos, duration],
   );
+
+  // Keep `playing` in step with the elements: WebKit fires pause when a
+  // track ends (and a visitor may pause natively), and a state left "true"
+  // then renders a Play button that nothing answers to.
+  useEffect(() => {
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    for (const el of audioRefs.current) {
+      if (!el) continue;
+      el.addEventListener("play", onPlay);
+      el.addEventListener("pause", onPause);
+      el.addEventListener("ended", onPause);
+    }
+    return () => {
+      for (const el of audioRefs.current) {
+        if (!el) continue;
+        el.removeEventListener("play", onPlay);
+        el.removeEventListener("pause", onPause);
+        el.removeEventListener("ended", onPause);
+      }
+    };
+  }, [lanes]);
 
   // position ticker + end-of-song
   useEffect(() => {
@@ -662,26 +847,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     [trackUrl],
   );
 
-  const mp3UrlRef = useRef<Partial<Record<LaneKey, string>>>({});
-  const mp3BlobRef = useRef<Partial<Record<LaneKey, Blob>>>({});
-  const mp3WaitersRef = useRef<Partial<Record<LaneKey, Array<{ res: (b: Blob) => void; rej: (e: unknown) => void }>>>>({});
-  const mp3FallbackStartedRef = useRef<Partial<Record<LaneKey, boolean>>>({});
-
-  // Lands each lane's finished MP3 blob: create its object URL and wake any
-  // visitor waiting on that lane's download link.
-  const receiveMp3 = useCallback(
-    (key: string, blob: Blob) => {
-      mp3BlobRef.current[key] = blob;
-      const waiters = mp3WaitersRef.current[key] ?? [];
-      mp3WaitersRef.current[key] = [];
-      for (const w of waiters) w.res(blob);
-      const url = URL.createObjectURL(blob);
-      trackUrl(url);
-      mp3UrlRef.current = { ...mp3UrlRef.current, [key]: url };
-      setMp3Urls(mp3UrlRef.current);
-    },
-    [trackUrl],
-  );
   const ensureMp3 = useCallback(
     async (key: LaneKey): Promise<string> => {
       const ready = mp3UrlRef.current[key];
@@ -764,8 +929,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   return (
     <section
       className="tool-card"
-      data-tool="on-device-split"
-      data-capability="on-device-split"
+      data-tool="stem-splitter"
+      data-capability="stem-splitter"
       data-operation="tool-spec"
       data-tool-implementation="supported"
       data-state={phase === "ready" ? "idle" : phase}
@@ -814,34 +979,53 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               </button>
             </div>
             {longWarnMin !== null && (
-              <p className="tool-alert" role="status">
-                {format(t.longFileWarn, { minutes: String(longWarnMin) })}
-              </p>
+              <BottomSheet
+                moment="limit"
+                open={longWarnMin !== null}
+                onClose={() => {}}
+                notNowLabel={t.limitNotNow}
+                keepClear={primaryRef}
+              >
+                <OfferCard
+                  moment="limit"
+                  offer={{
+                    id: "fast-intro",
+                    tierId: "fast",
+                    button: t.limitButton,
+                    terms: t.limitTerms,
+                    href: "/api/pay/checkout?plan=fast",
+                  }}
+                  title={t.limitTitle}
+                  bullets={t.limitBullets}
+                  workaround={t.limitWorkaround}
+                />
+              </BottomSheet>
             )}
           </div>
           <div className="field">
-            <label htmlFor="im-stems">{t.stemsLabel}</label>
+            <label htmlFor="layout">{t.stemsLabel}</label>
             <select
-              id="im-stems"
-              name="stems"
+              id="layout"
+              name="layout"
               className="select"
-              data-tool-input="stems"
-              aria-label="stems"
-              value={stems}
+              data-tool-input="layout"
+              aria-label="Stem layout"
+              value={stems === "4" ? "four-stem" : "two-stem"}
               onChange={(e) => {
-                const v = e.currentTarget.value === "4" ? "4" : "2";
+                const v = e.currentTarget.value === "four-stem" ? "4" : "2";
                 setStems(v);
                 trackToolStart(v);
               }}
             >
-              <option value="2">{t.option2}</option>
-              <option value="4">{t.option4}</option>
+              <option value="two-stem">{t.option2}</option>
+              <option value="four-stem">{t.option4}</option>
             </select>
           </div>
         </div>
         <div className="tool-actions capability-actions">
           <button
             type="submit"
+            ref={primaryRef}
             data-tool-primary
             data-jtbd-action
             className={`${primaryCls} primary`}
@@ -876,7 +1060,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         </div>
       </form>
 
-      <div data-tool-output>
+      <div data-tool-output data-state={phase === "success" && lanes.length > 0 ? "done" : phase === "ready" ? "idle" : phase}>
         {phase === "working" && (
           <div className="working" aria-live="polite">
             <div className="stages" aria-hidden="true">
@@ -909,6 +1093,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 <span>{format(t.etaNote, { minutes: String(Math.max(1, Math.ceil(etaSec / 60))) })}</span>
               )}
             </p>
+            {detected && detected.bpm !== null && detected.key !== null && (
+              <p className="detected-line" data-detected-tempo-key>
+                <span>{t.detectedLabel}:</span> {format(t.detectedLine, { bpm: String(Math.round(detected.bpm)), key: detected.key })}
+              </p>
+            )}
+            {detected && (detected.bpm === null || detected.key === null || !detected.bpmConfident || !detected.keyConfident) && (
+              <p className="detected-warning">{t.detectUncertain}</p>
+            )}
           </div>
         )}
 
@@ -918,6 +1110,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
               <p className="result-title">
                 {t.resultTitle} <span className="result-duration">{fmtTime(duration)}</span>
               </p>
+              {detected && detected.bpm !== null && detected.key !== null && (
+                <p className="detected-line" data-detected-tempo-key>
+                  {format(t.detectedLine, { bpm: String(Math.round(detected.bpm)), key: detected.key })}
+                  {!detected.bpmConfident || !detected.keyConfident ? ` · ${t.detectedApprox}` : ""}
+                </p>
+              )}
               {stems === "4" && instUrl && (
                 <>
                   <a
@@ -925,8 +1123,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     href={instUrl}
                     download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
                   >
-                    {t.downloadInstrumental}
+                    {t.downloadInstrumental} WAV
                   </a>
+                  {mp3Urls["instrumental"] && (
+                    <a
+                      className="quiet-link"
+                      href={mp3Urls["instrumental"]}
+                      download={stemFileName(file?.name ?? "song", "instrumental", "mp3")}
+                    >
+                      {t.downloadInstrumental} MP3
+                    </a>
+                  )}
                   <audio
                     className="inst-player"
                     data-stem-preview="instrumental"
@@ -968,7 +1175,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 const stem = laneLabel(lane.key);
                 const isInstPromo = lane.key === "instrumental" && stems === "2";
                 return (
-                  <li className="lane" key={lane.key}>
+                  <li className="lane" key={lane.key} data-stem={lane.key}>
                     <span className="lane-name">{stem}</span>
                     <div className="lane-main">
                       <button
@@ -1030,7 +1237,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           href={urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
                         >
-                          {t.downloadInstrumental}
+                          {t.downloadInstrumental} WAV
                         </a>
                       ) : (
                         urls[lane.key] && (
@@ -1038,6 +1245,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                             className="quiet-link"
                             href={urls[lane.key]}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
+                            aria-label={`Download ${lane.key} WAV`}
                           >
                             {t.wavLabel}
                           </a>
@@ -1048,6 +1256,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="quiet-link"
                           href={mp3Urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
+                          aria-label={`Download ${lane.key} MP3`}
                         >
                           {t.mp3Label}
                         </a>

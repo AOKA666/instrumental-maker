@@ -11,7 +11,7 @@ export default function RefundPolicyPage() {
       <main id="main">
         <LegalBody doc={refund} strings={uiStringsFor("en")} />
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={refund.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

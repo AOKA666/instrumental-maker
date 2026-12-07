@@ -18,20 +18,27 @@ export default function ContactPage() {
   const strings = uiStringsFor("en");
   const doc = contact as unknown as ContactDoc;
   const what = doc.sections?.find((s) => s.id === "what-to-write");
-  const cannot = doc.sections?.find((s) => s.id === "cannot-help");
+  const cannot = doc.sections?.find((s) => s.id === "what-we-cannot-help");
   const rest = (doc.sections ?? []).filter(
-    (s) => s.id !== "what-to-write" && s.id !== "cannot-help",
+    (s) => s.id !== "what-to-write" && s.id !== "what-we-cannot-help",
   );
   const backCta = doc.ctas?.[0];
 
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/contact/" />
       <main id="main">
-        <article className="reading page-head">
-          <h1>{doc.h1 ?? doc.title}</h1>
-          {doc.heroText ? <p className="lede">{doc.heroText}</p> : null}
-        </article>
+        <div className="container">
+          <article className="reading page-head">
+            <h1>{doc.h1 ?? doc.title}</h1>
+            {doc.heroText ? <p className="lede">{doc.heroText}</p> : null}
+            <p className="freshness">
+              {strings.lastUpdated}{" "}
+              <time dateTime="2026-12-06">6 December 2026</time>
+            </p>
+          </article>
+        </div>
 
         <div className="container contact-grid">
           <ContactForm strings={strings} />
@@ -64,7 +71,7 @@ export default function ContactPage() {
 
         <div className="container contact-tail">
           {cannot ? (
-            <section id="cannot-help" className="page-sec">
+            <section id="what-we-cannot-help" className="page-sec">
               <h2>{cannot.title}</h2>
               {cannot.body ? <p className="sec-lede">{rich(cannot.body)}</p> : null}
             </section>
@@ -86,7 +93,7 @@ export default function ContactPage() {
           </div>
         </div>
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={contact.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

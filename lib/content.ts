@@ -63,13 +63,13 @@ export type PageSection = {
   video?: PageVideo;
   table?: PageTable;
   steps?: { title: string; body: string; image?: PageImage }[];
+  ctas?: PageCta[];
 };
 
 export type PageContent = {
   title?: string;
   description?: string;
   eyebrow?: string;
-  lastCheckedAt?: string;
   h1: string;
   heroText: string;
   ctas: PageCta[];

@@ -6,13 +6,14 @@ import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { trackPageView } from "@/lib/track";
 import { uiStringsFor } from "@/lib/ui-strings";
+import { AccountArea } from "@/components/AccountArea";
 
 /**
  * The site's own chrome, rendered from the stored site config.
  *
- * Free-first launch: the chrome carries no sign-in and no checkout control
- * (Google sign-in and the payment platform are not connected yet — a later
- * change turns them on). The header strip renders config.nav; the footer
+ * The header strip renders config.nav, then the account control at the far
+ * right (sign-in state comes from GET /api/auth/me). Payment requires an
+ * account, so sign-in lives in the chrome, not in the tool. The footer
  * renders config.footerGroups and the footer note.
  */
 
@@ -31,7 +32,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
   return (
     <header className="site-header">
-      <div className="bar">
+      <div className="bar" data-shipsite-header-bar>
         <a className="brand" href="/">
           {config.brandLogo ? (
             <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
@@ -51,6 +52,9 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </a>
           ))}
         </nav>
+        <div className="header-account">
+          <AccountArea />
+        </div>
       </div>
     </header>
   );
@@ -92,6 +96,9 @@ export function SiteFooter({ config, lastUpdated }: { config: SiteConfig; lastUp
           </div>
         ))}
         {config.footerNote ? <p className="footer-note">{config.footerNote}</p> : null}
+        <p className="footer-credit">
+          <a href="https://shipsite.ai" rel="noopener">Made with ShipSite.ai</a>
+        </p>
         {lastUpdated ? (
           <p className="footer-updated">
             <UpdatedStamp iso={lastUpdated} />

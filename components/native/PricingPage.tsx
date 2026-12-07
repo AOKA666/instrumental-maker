@@ -23,18 +23,13 @@ type PricingDoc = {
   ctas?: { label: string; href: string }[];
 };
 
-/** Keep the entitlement text of a plan card, dropping its leading price sentence. */
-function afterPrice(body: string, marker: string): string {
-  const i = body.indexOf(marker);
-  if (i === -1) return "";
-  const j = body.indexOf(". ", i);
-  if (j !== -1) return body.slice(j + 2);
-  const d = body.indexOf(" — ", i);
-  if (d !== -1) {
-    const rest = body.slice(d + 3);
-    return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "";
-  }
-  return "";
+/** A plan card's entitlement bullets: the body's sentences minus its price sentences. */
+function planFeats(body: string): string {
+  return body
+    .split(/(?<=[.!?])\s+/)
+    .filter((s) => s.trim() && !s.includes("$"))
+    .map((s) => s.trim())
+    .join(" ");
 }
 
 export default function PricingPage() {
@@ -51,23 +46,25 @@ export default function PricingPage() {
     nameFree: plansSec?.items?.find((i) => i.title.startsWith("Free"))?.title ?? "Free",
     nameFast: plansSec?.items?.find((i) => i.title.startsWith("Fast"))?.title ?? "Fast",
     nameStudio: plansSec?.items?.find((i) => i.title.startsWith("Studio"))?.title ?? "Studio",
-    free: afterPrice(itemBody("Free"), "$0"),
-    fastRest: afterPrice(itemBody("Fast"), "then $9"),
-    fastAnnualRest: afterPrice(itemBody("Fast yearly"), "billed $90"),
-    studioRest: afterPrice(itemBody("Studio"), "$19"),
-    studioAnnualRest: afterPrice(itemBody("Studio yearly"), "billed $180"),
+    free: planFeats(itemBody("Free")),
+    fastRest: planFeats(itemBody("Fast")),
+    fastAnnualRest: planFeats(itemBody("Fast")),
+    studioRest: planFeats(itemBody("Studio")),
+    studioAnnualRest: planFeats(itemBody("Studio")),
     ctaFree: ctaHome,
-    comingSoon: p.comingSoon,
   };
 
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/pricing/" />
       <main id="main">
-        <article className="reading page-head">
-          <h1>{doc.h1 ?? doc.title}</h1>
-          {doc.heroText ? <p className="lede">{rich(doc.heroText)}</p> : null}
-        </article>
+        <div className="container">
+          <article className="reading page-head">
+            <h1>{doc.h1 ?? doc.title}</h1>
+            {doc.heroText ? <p className="lede">{rich(doc.heroText)}</p> : null}
+          </article>
+        </div>
 
         <div className="container">
           {plansSec ? (
@@ -116,7 +113,7 @@ export default function PricingPage() {
           ) : null}
         </div>
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={pricing.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

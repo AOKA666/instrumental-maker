@@ -5,12 +5,14 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import AccountPage from "./AccountPage";
 import ContactPage from "./ContactPage";
 import CookiePolicyPage from "./CookiePolicyPage";
 import PricingPage from "./PricingPage";
 import PrivacyPage from "./PrivacyPage";
 import RefundPolicyPage from "./RefundPolicyPage";
 import TermsPage from "./TermsPage";
+import VocalRemoverPage from "./VocalRemoverPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -24,11 +26,13 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/account/": AccountPage,
   "/contact/": ContactPage,
   "/cookie-policy/": CookiePolicyPage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refund-policy/": RefundPolicyPage,
   "/terms/": TermsPage,
+  "/vocal-remover/": VocalRemoverPage,
 };
 

@@ -8,14 +8,11 @@
     "/images/privacy-laptop.jpg",
     "/images/uses-drummer.jpg",
     "/images/vision-manifest.json",
-    "/images/entities/cmp-cloud.svg",
-    "/images/entities/cmp-length.svg",
-    "/images/entities/cmp-stems.svg",
-    "/images/entities/cmp-batch.svg",
-    "/images/entities/cmp-wav.svg",
-    "/images/entities/cmp-priority.svg",
-    "/images/entities/cookie-session.svg",
-    "/images/entities/cookie-checkout.svg"
+    "/images/entities/cmp-yearly.svg",
+    "/images/entities/cmp-quota.svg",
+    "/images/entities/cmp-speed.svg",
+    "/images/entities/cmp-files.svg",
+    "/images/entities/cmp-output.svg"
   ],
   "missing": []
 }

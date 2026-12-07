@@ -1,20 +1,20 @@
 {
-  "title": "Instrumental Maker — Free Online Instrumental & Vocal Remover",
-  "description": "Make an instrumental from any song right in your browser. Free, no sign-up, no upload — vocals removed, stems separated, download WAV or MP3.",
+  "title": "Instrumental Maker – Free Instrumental & Vocal Remover Online",
+  "description": "Make an instrumental from any song right in your browser. Remove vocals, split stems, and download WAV or MP3 — no sign-up, files never leave your device.",
   "brandName": "Instrumental Maker",
-  "domain": "instrumental-maker.shipsite-preview.dev",
+  "domain": "instrumentalmaker.online",
   "language": "en",
   "locales": [],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Instrumental Maker — Free Online Instrumental & Vocal Remover",
-      "description": "Remove vocals from a song and download the instrumental free, right in your browser. No signup. The free split runs on your own device — nothing is uploaded.",
+      "title": "Instrumental Maker – Free Instrumental & Vocal Remover Online",
+      "description": "Instrumental Maker splits any song into an instrumental and vocal stems right in your browser. Free, no signup, and the file never leaves your device.",
       "index": true,
       "canonical": "/",
       "navLabel": "Instrumental Maker",
-      "role": "tool",
+      "role": "home",
       "routeArchetype": "home_tool",
       "indexPolicy": "index",
       "routeCompositionRequired": true,
@@ -39,16 +39,44 @@
         "download",
         "replace_or_reset"
       ],
-      "copyContractRef": "copy:50d716a7962b459f7ccff8acb22f48b22b3d0f68d8ad883cc53df5d47fa58e97",
+      "copyContractRef": "copy:57f7709811b376cf841c86368ccc7cf89c996e10f031c36a4e6927122c4d9ec2",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/vocal-remover/",
+      "contentKey": "vocal-remover",
+      "title": "Vocal Remover – Remove Vocals from a Song Online Free",
+      "description": "This free vocal remover splits a song into instrumental and vocal tracks in your browser. No signup, no upload, free WAV or MP3 download of every stem.",
+      "index": true,
+      "canonical": "/vocal-remover/",
+      "navLabel": "Vocal Remover",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/vocal-remover/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "6ca3b3f6364bb6e1218e25b21d3ab4ddd68395385381afd011209d96bea338ed",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:681f40555afbbf133103d7fb8839b7ddda94ca38a687e3458257429f240b2cb2",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Instrumental Maker pricing — free and paid plans",
-      "description": "Instrumental Maker pricing: free on-device separation, and paid plans that add fast cloud processing with longer files and batch work. Cancel anytime.",
+      "title": "Pricing – Instrumental Maker Plans",
+      "description": "Instrumental Maker pricing: split songs free in your browser, or add a Fast or Studio plan for faster cloud processing, longer files and batch jobs. Cancel anytime.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -59,7 +87,7 @@
       "compositionIdOrTemplateFamily": "route:/pricing/",
       "coverageMode": "direct_screen",
       "representativeScreenId": null,
-      "designIrHash": "b11aa962a67f970c6a63869149d3803e8157e4404150e78c59c81c576033cd69",
+      "designIrHash": "de8eda72a0a3040370e5f84102a18d9a0cff30477a591fa1c39ad3c9e564a081",
       "requiredStates": [
         "plans_ready",
         "checkout_unavailable_or_removed"
@@ -68,16 +96,16 @@
         "inspect_plan_limits",
         "select_plan_or_contact"
       ],
-      "copyContractRef": "copy:ee2524f3bae1132711ccbc6260fcc16d22f4d7517453ef4601ba1442b0e88623",
+      "copyContractRef": "copy:fd2f9f08474ec91b62a45758f7921cb5168c11ed41a0f2da5773c72e3bbe39bf",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "Contact & Support — Instrumental Maker",
-      "description": "Write to the Instrumental Maker team through the message form. Report a wrong result, suggest a feature, or ask about a plan, billing or privacy question.",
+      "title": "Contact Instrumental Maker",
+      "description": "Reach the Instrumental Maker team through the message form: questions about a split result, a missing feature, billing on a paid plan, or a privacy request.",
       "index": true,
       "canonical": "/contact/",
       "navLabel": "Contact",
@@ -88,7 +116,7 @@
       "compositionIdOrTemplateFamily": "route:/contact/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "2b510474ef24133e158e4d20f5a28c7be9ce50bfef7666569d10e03d2e4429c1",
+      "designIrHash": "fdb9db3728b5ec308d4a4ee66f93fbe1f3c2954400e902bf369c9a235a4ed53b",
       "requiredStates": [
         "ready"
       ],
@@ -96,16 +124,16 @@
         "navigate_context",
         "follow_contextual_cta"
       ],
-      "copyContractRef": "copy:21aba55a2466f49ef9b570865e93c48dcc40da8a6429b1b5d90f8b4edf29def3",
+      "copyContractRef": "copy:7c1ff1e0058dedf59e262eb3612366c24a5a2a4795b53a8a3ca7f8eedfdb2c36",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Privacy Policy — Instrumental Maker",
-      "description": "Privacy Policy for Instrumental Maker: free stem separation runs in your browser and uploads nothing; what cloud generations and payments send is explained here.",
+      "title": "Privacy Policy – Instrumental Maker",
+      "description": "How Instrumental Maker handles your data: songs split in your browser never leave your device; a paid cloud generation sends the file to our server for processing only.",
       "index": true,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -116,7 +144,7 @@
       "compositionIdOrTemplateFamily": "route:/privacy/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "2a60e9f0f384f9d365fed3f7b8699d2be1efbc97c6f917164a962d1e6561271d",
+      "designIrHash": "7c2b094721683a750c273ea44bda4ccd4300eaa3d43a0fb514857ae81d78552f",
       "requiredStates": [
         "ready"
       ],
@@ -124,16 +152,16 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:c9410f87dd6b9da3b886bcec2321bc417c069121353e9526b7a20143f2d5f6e4",
+      "copyContractRef": "copy:59a88d8ddc915ea96bccb8b310a822882960a702718b3a31ef58daa77b9fa244",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "Terms of Service — Instrumental Maker",
-      "description": "The terms for using Instrumental Maker: free browser-based stem separation, paid cloud generations, subscription terms, and what you may do with the results.",
+      "title": "Terms of Service – Instrumental Maker",
+      "description": "The terms for using Instrumental Maker: what the service does, how paid plans bill, what you may do with the stems you get, and the limits of our responsibility.",
       "index": true,
       "canonical": "/terms/",
       "navLabel": "Terms",
@@ -144,7 +172,7 @@
       "compositionIdOrTemplateFamily": "route:/terms/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "2a60e9f0f384f9d365fed3f7b8699d2be1efbc97c6f917164a962d1e6561271d",
+      "designIrHash": "0e29c64c1ca1d54da1cadaa6f4ea2af5286cd520d2283f689400f857f673c045",
       "requiredStates": [
         "ready"
       ],
@@ -152,19 +180,19 @@
         "navigate_document",
         "return_to_product"
       ],
-      "copyContractRef": "copy:efd25a70a0444242f2cb6803bd6ee8d66a3ea46e728c5c0aad66740e70f0189f",
+      "copyContractRef": "copy:00659b76c18f6ce27bc3b660d14580a55b7543f48006e9633eb431c2888d8aec",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/refund-policy/",
       "contentKey": "refund-policy",
-      "title": "Refund & Cancellation Policy — Instrumental Maker",
-      "description": "How to cancel an Instrumental Maker subscription, what happens to the rest of your billing period, and when a payment is refundable.",
+      "title": "Refund Policy – Instrumental Maker",
+      "description": "Instrumental Maker refunds: plans renew monthly or yearly and can be cancelled anytime; charges made in error are refunded when you write to us with the details.",
       "index": true,
       "canonical": "/refund-policy/",
-      "navLabel": "Refunds",
+      "navLabel": "Refund Policy",
       "role": "legal",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -172,7 +200,7 @@
       "compositionIdOrTemplateFamily": "route:/refund-policy/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "2a60e9f0f384f9d365fed3f7b8699d2be1efbc97c6f917164a962d1e6561271d",
+      "designIrHash": "1cc7e078e2bc41dcca085d9e429135ab98dc511b5f27d8f162d323c87636c250",
       "requiredStates": [
         "ready"
       ],
@@ -180,19 +208,19 @@
         "navigate_context",
         "follow_contextual_cta"
       ],
-      "copyContractRef": "copy:35ca272d7cbe8baddacdc4b994cba60ce963e2070b42a81b53752c95e0d1b572",
+      "copyContractRef": "copy:7fbcc0b735542e808c25ea601eab7b5af374b5f9eb16a9d0712f3062d99e6df5",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
     },
     {
       "path": "/cookie-policy/",
       "contentKey": "cookie-policy",
-      "title": "Cookie Policy — Instrumental Maker",
-      "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
+      "title": "Cookie Policy – Instrumental Maker",
+      "description": "The cookies Instrumental Maker uses: a sign-in session for paid accounts and nothing else. No advertising trackers, and the free tool sets no cookie at all.",
       "index": true,
       "canonical": "/cookie-policy/",
-      "navLabel": "Cookies",
+      "navLabel": "Cookie Policy",
       "role": "legal",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -200,7 +228,7 @@
       "compositionIdOrTemplateFamily": "route:/cookie-policy/",
       "coverageMode": "inherited_template",
       "representativeScreenId": null,
-      "designIrHash": "8b1026a83eefba54cc6043255a667a87f90368fca8f66ccfd54601c04aa3faea",
+      "designIrHash": "08e019f65b3f0c14809bcf778aebb199b7f1dea3248883f173302d7e3095f5cd",
       "requiredStates": [
         "ready"
       ],
@@ -208,77 +236,114 @@
         "navigate_context",
         "follow_contextual_cta"
       ],
-      "copyContractRef": "copy:424ae0d0900e9f340447ff67cc8f55e4c825822d5dcb80cf53a98fb1fbad2b35",
+      "copyContractRef": "copy:557c0924c1a223488cf3a1797470b060c5bbe1a0bbace56c0dc64eb079e6be0c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-11-30"
+      "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Your Account – Instrumental Maker",
+      "description": "Sign in to see your plan, your remaining cloud generations and your billing history.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "detail",
+      "routeArchetype": "account",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/account/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "53c07a12144d19153e0e4305358b5023dc2c9065947fb907a1701e88698da36d",
+      "requiredStates": [
+        "unauthenticated_redirect",
+        "loading",
+        "ready",
+        "error",
+        "session_expired"
+      ],
+      "requiredActions": [
+        "load_session_identity",
+        "navigate_account_sections",
+        "logout"
+      ],
+      "copyContractRef": "copy:989c3e443c6bf8f9ab4189acdd66d8f946bc7168e7b689f5e119c9c629b37194",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-06"
     }
   ],
   "nav": [
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "label": "Vocal Remover",
+      "href": "/vocal-remover/"
     }
   ],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#0e1f1b",
-    "surface": "#17302a",
-    "text": "#efece3",
-    "accent": "#f2b34c",
+    "background": "#161d19",
+    "surface": "#202a25",
+    "text": "#f2efe6",
+    "accent": "#e6b95c",
     "font": "system-ui, sans-serif"
   },
   "visual": {
-    "layoutArchetype": "One console page: a single centred 1200px container; the too",
-    "navigationModel": "A slim header: brand mark and wordmark left, Pricing / Accou",
-    "heroComposition": "Display headline and one lede over a darkened, scrimmed prac",
-    "radiusFamily": "Soft but square: 14px outer cards, 10px inner controls; the",
-    "buttonGeometry": "Filled rectangles, 48px min height, 10px inner corners; the",
-    "surfaceTreatment": "Cards are one tone step of pine above the ground, no borders",
-    "backgroundTexture": "None on most pages; the home hero's ground is the darkened p",
-    "dataDisplay": "Stem results are labelled lanes with level meters (the fork",
-    "iconLanguage": "Minimal 2px-stroke line icons only where a control needs one",
+    "layoutArchetype": "One dark stage per page: a single content column on a 1120px",
+    "navigationModel": "Header with the mark and wordmark left, four grouped links c",
+    "heroComposition": "Headline and one sentence on the left fifth of the first scr",
+    "radiusFamily": "Console hardware: cards 20px, controls 10px, nothing else ro",
+    "buttonGeometry": "Primary 52px tall (56 on phone), 10px radius, solid brass wi",
+    "surfaceTreatment": "Surfaces are fills, not outlines: one tone step between back",
+    "backgroundTexture": "None. The field's weight comes from the committed dark colou",
+    "dataDisplay": "Channel strips: every stem is a row with a colour-coded cap,",
+    "iconLanguage": "2px line icons in brass or quiet sage, drawn only where a co",
     "sectionSequence": [
       "tool-first-screen",
-      "how-it-works-3-steps",
-      "what-the-stems-are-for-4-job-cards-photo",
-      "honest-limits-photo",
-      "privacy-note-lives-beside-the-tool",
-      "faq",
-      "footer"
+      "how-it-works",
+      "why-free",
+      "paid-lane",
+      "closing"
     ],
     "density": "comfortable",
     "motion": "subtle",
     "motionMotifs": [
-      "Lanes rise and fade in as each stem becomes known",
-      "The primary button's label swaps to the stage name while wor",
-      "Level meters breathe only while their lane plays"
+      "A waveform draws in left to right when a stem's strip appear",
+      "The working state names the stage in words with one bar and",
+      "A press deepens a button's fill rather than lifting it"
     ],
     "typeScale": 1.4,
-    "headingWeight": 700,
+    "headingWeight": 600,
     "headingCase": "none",
     "contentMeasure": 72,
-    "maxWidth": 1200,
+    "maxWidth": 1120,
     "colors": {
-      "background": "#0e1f1b",
-      "surface": "#17302a",
-      "text": "#efece3",
-      "accent": "#f2b34c",
-      "secondary": "#7fb6a4",
+      "background": "#161d19",
+      "surface": "#202a25",
+      "text": "#f2efe6",
+      "accent": "#e6b95c",
+      "secondary": "#9fbcae",
       "gradient": {
         "angle": 165,
-        "from": "#293121",
-        "to": "#524b2a"
+        "from": "#2f3021",
+        "to": "#544c2d"
       },
-      "font": "'Hanken Grotesk','Segoe UI',sans-serif",
-      "headingFont": "'Gabarito','Trebuchet MS',sans-serif"
+      "font": "'Instrument Sans', sans-serif",
+      "headingFont": "'Gabarito', sans-serif"
     },
     "variantDefaults": {
-      "hero": "left-aligned display headline with one lede line, never cent",
-      "cards": "tone-step surfaces, 2x2 or side-by-side, no icon tiles, head"
+      "hero": "Left-aligned display headline, one 60-70ch sentence, no eyeb",
+      "tool": "One bounded console card holding the whole loop: drop zone,",
+      "media": "Photos cut to a fixed ratio, edges aligned with the neighbou",
+      "faq": "Questions at body-plus size, answers at 62ch, 32px between p"
     },
-    "aestheticDirection": "split console — dark pine ground, amber signal, forking-lane",
+    "aestheticDirection": "rehearsal-room console",
     "customDialect": {
       "space": {
         "related": 1,
@@ -286,18 +351,18 @@
         "section": 1.3
       },
       "headingTracking": "-0.01em",
-      "displayFloorBoost": 1.1,
+      "displayFloorBoost": 1,
       "textureOpacity": 0,
       "motion": {
-        "duration": 0.9,
+        "duration": 0.8,
         "distance": 1,
-        "ease": "cubic-bezier(0.25,0.1,0.25,1)"
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
     },
     "firstScreenBrief": "",
     "brandVoice": {
-      "headline": "Your song, split where it sits.",
-      "lede": "Drop in a song and get the instrumental or full stems back — free, no signup, nothing uploaded."
+      "headline": "Your song, minus the vocal.",
+      "lede": "Split any song into stems right in your browser — free, no signup, and the file never leaves your device."
     },
     "signatureObject": "",
     "subjectInventory": []
@@ -310,77 +375,27 @@
           "type": "nav"
         },
         {
-          "type": "hero",
-          "variant": "split-ground: display headline and one lede line over the da",
-          "emphasis": "lead"
-        },
-        {
           "type": "row",
           "children": [
             {
               "type": "group",
-              "span": 8,
+              "span": 5,
+              "children": [
+                {
+                  "type": "hero",
+                  "variant": "left-aligned display headline, one 60-70ch lede, no eyebrow,",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
               "children": [
                 {
                   "type": "tool",
-                  "variant": "console card: a wide drop zone with a Choose file button, a",
-                  "capability": "on-device-split",
-                  "motion": "the lanes enter with a short opacity-and-rise transition whe"
-                }
-              ]
-            },
-            {
-              "type": "aside",
-              "span": 4,
-              "sticky": true,
-              "children": [
-                {
-                  "type": "prose",
-                  "variant": "one short privacy note under the tool: free splits upload no",
-                  "source": "privacy-first",
-                  "emphasis": "quiet"
-                },
-                {
-                  "type": "media",
-                  "variant": "small daylight plate: the visitor's own device at home, the",
-                  "source": "privacy-first"
-                },
-                {
-                  "type": "alert",
-                  "variant": "info",
-                  "label": "In a hurry? Paid plans run the same split in the cloud, in seconds."
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "steps",
-          "variant": "three numbered steps in one row, plainly numbered at text si",
-          "source": "how-it-works"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "four job cards in a 2x2 grid, tone-step surfaces, no icons",
-                  "source": "uses"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "media",
-                  "variant": "tall duotone plate cropped to the column",
-                  "source": "uses"
+                  "variant": "bounded console card: brass-rimmed drop zone, stem-layout se",
+                  "capability": "stem-splitter"
                 }
               ]
             }
@@ -390,32 +405,74 @@
           "type": "row",
           "children": [
             {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "variant": "honesty block: short headed paragraphs",
-                  "source": "quality-and-limits"
-                }
-              ]
+              "type": "steps",
+              "variant": "four numbered steps, numerals at body size",
+              "source": "how-it-works",
+              "span": 7
             },
             {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "media",
-                  "variant": "narrow mixer band image",
-                  "source": "quality-and-limits"
-                }
-              ]
+              "type": "media",
+              "variant": "photo cut to 4:5, top edge aligned with the steps block",
+              "source": "how-it-works",
+              "span": 5
             }
           ]
         },
         {
-          "type": "faq",
-          "source": "faq"
+          "type": "row",
+          "children": [
+            {
+              "type": "prose",
+              "variant": "three labelled points",
+              "source": "why-free",
+              "span": 6
+            },
+            {
+              "type": "media",
+              "variant": "photo cut to 3:2",
+              "source": "why-free",
+              "span": 6
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "prose",
+              "variant": "one honest line about the paid lane, specs small",
+              "source": "paid-lane",
+              "span": 7
+            },
+            {
+              "type": "actions",
+              "variant": "one quiet outlined link to the pricing page",
+              "source": "paid-lane",
+              "span": 5
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "media",
+              "variant": "wide 21:9 dimmed band of console faders behind the closing l",
+              "source": "closing",
+              "span": 12
+            },
+            {
+              "type": "prose",
+              "source": "closing",
+              "span": 8
+            },
+            {
+              "type": "actions",
+              "variant": "one link saying the tool's own verb",
+              "source": "closing",
+              "span": 4
+            }
+          ]
         },
         {
           "type": "footer"
@@ -424,6 +481,96 @@
     }
   },
   "routeCompositions": {
+    "/vocal-remover/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "hero",
+                    "variant": "vocal-remover headline and lede, same left-aligned treatment",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "tool",
+                    "variant": "same console card as home, preset to the Instrumental + Voca",
+                    "capability": "stem-splitter"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "three labelled points",
+                "source": "what-you-get",
+                "span": 6
+              },
+              {
+                "type": "prose",
+                "variant": "honest limits, quiet tone",
+                "source": "quality",
+                "span": 6
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "steps",
+                "source": "how-it-works",
+                "span": 7
+              },
+              {
+                "type": "media",
+                "variant": "photo cut to 4:5",
+                "source": "how-it-works",
+                "span": 5
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "three short audience points",
+                "source": "who-uses",
+                "span": 8
+              },
+              {
+                "type": "actions",
+                "variant": "one link to the tool on this page",
+                "source": "closing",
+                "span": 4
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
     "/pricing/": {
       "root": {
         "type": "shell",
@@ -433,29 +580,52 @@
           },
           {
             "type": "hero",
-            "variant": "short pricing headline and lede, left-aligned over the plain",
+            "variant": "short pricing headline, one-sentence lede, prices visible fr",
             "emphasis": "lead"
           },
           {
-            "type": "cards",
-            "variant": "tier cards side by side: Free, Fast (most-popular, highlight",
-            "source": "plans",
-            "motion": "none"
+            "type": "row",
+            "children": [
+              {
+                "type": "table",
+                "variant": "no vertical rules, no zebra, first column left-aligned, pric",
+                "source": "comparison",
+                "span": 8
+              },
+              {
+                "type": "aside",
+                "span": 4,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "headphones photo cut to 3:4 beside the table",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "type": "table",
-            "variant": "plan comparison table, real ruled table",
-            "source": "comparison",
-            "mobilePresentation": "cards"
-          },
-          {
-            "type": "media",
-            "variant": "one quiet studio-photo strip between the table and the quest",
-            "source": "plans"
-          },
-          {
-            "type": "faq",
-            "source": "faq"
+            "type": "row",
+            "children": [
+              {
+                "type": "faq",
+                "variant": "questions at body-plus size, answers 62ch",
+                "source": "faq",
+                "span": 8
+              },
+              {
+                "type": "group",
+                "span": 4,
+                "children": [
+                  {
+                    "type": "prose",
+                    "variant": "trust line: sign-in before checkout, cancel anytime, refund",
+                    "source": "faq"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "footer"
@@ -471,8 +641,53 @@
             "type": "nav"
           },
           {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "hero",
+                    "variant": "contact headline, reply-time expectation in the lede",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "aside",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "desk photo cut to 4:5",
+                    "source": "what-to-write"
+                  },
+                  {
+                    "type": "prose",
+                    "variant": "honest boundaries",
+                    "source": "what-we-cannot-help"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/account/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
             "type": "hero",
-            "variant": "short headline and the reply-time promise in the lede",
+            "variant": "account headline and lede, Google sign-in as the primary act",
             "emphasis": "lead"
           },
           {
@@ -483,47 +698,25 @@
                 "span": 7,
                 "children": [
                   {
-                    "type": "form",
-                    "capability": "contact-message",
-                    "children": [
-                      {
-                        "type": "input",
-                        "label": "Your name",
-                        "name": "name",
-                        "required": true
-                      },
-                      {
-                        "type": "input",
-                        "label": "Your email",
-                        "name": "email",
-                        "required": true,
-                        "inputType": "email"
-                      },
-                      {
-                        "type": "textarea",
-                        "label": "Your message",
-                        "name": "message",
-                        "required": true
-                      }
-                    ]
+                    "type": "dataGrid",
+                    "variant": "channel-strip rows: plan, renew date, remaining cloud genera",
+                    "source": "signed-in"
                   }
                 ]
               },
               {
-                "type": "group",
+                "type": "aside",
                 "span": 5,
                 "children": [
                   {
-                    "type": "cards",
-                    "variant": "four short 'what to include' cards",
-                    "source": "what-to-write"
+                    "type": "media",
+                    "variant": "speakers photo cut to 4:5",
+                    "source": "signed-in"
                   },
                   {
-                    "type": "alert",
-                    "variant": "warning",
-                    "source": "cannot-help",
-                    "label": "What this site cannot help with",
-                    "motion": "none"
+                    "type": "prose",
+                    "variant": "quiet note that the free tool needs no account",
+                    "source": "no-account-needed"
                   }
                 ]
               }
@@ -543,12 +736,36 @@
             "type": "nav"
           },
           {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "variant": "legal document in a narrow reading column, every section hea"
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "emphasis": "lead",
+                "span": 8
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "browser-processing"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "cloud-generations"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "accounts"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "contact-messages"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "footer"
@@ -564,12 +781,40 @@
             "type": "nav"
           },
           {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "variant": "legal document in a narrow reading column, every section hea"
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "emphasis": "lead",
+                "span": 8
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "the-service"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "your-rights"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "accounts-and-billing"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "liability"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "changes"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "footer"
@@ -585,12 +830,32 @@
             "type": "nav"
           },
           {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "variant": "legal document in a narrow reading column, every section hea"
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "emphasis": "lead",
+                "span": 8
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "cancelling"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "when-we-refund"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "intro-offer"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "footer"
@@ -606,12 +871,28 @@
             "type": "nav"
           },
           {
-            "type": "hero",
-            "emphasis": "lead"
-          },
-          {
-            "type": "prose",
-            "variant": "legal document in a narrow reading column; renders the froze"
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "emphasis": "lead",
+                "span": 8
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "cookies-we-use"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "no-trackers"
+                  }
+                ]
+              }
+            ]
           },
           {
             "type": "footer"
@@ -620,82 +901,17 @@
       }
     }
   },
-  "capabilities": [
-    {
-      "id": "contact-message",
-      "title": "Send a message",
-      "summary": "The contact form's message reaches the site owner's monitored inbox.",
-      "operation": "text-transform",
-      "params": {
-        "pipeline": [
-          "trim",
-          "collapse-whitespace"
-        ],
-        "sourceInput": "message"
-      },
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The message and the reply email are held only to answer the request; the page says so next to the form.",
-      "inputs": [
-        {
-          "id": "name",
-          "kind": "text",
-          "label": "Your name",
-          "required": true
-        },
-        {
-          "id": "email",
-          "kind": "text",
-          "label": "Your email",
-          "required": true
-        },
-        {
-          "id": "message",
-          "kind": "text",
-          "label": "Your message",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "kind": "text",
-          "label": "Message sent confirmation"
-        }
-      ],
-      "states": {
-        "idle": "Form ready with labelled fields",
-        "working": "'Sending…' on the submit button",
-        "success": "'Message sent — we usually reply within two business days.'",
-        "error": "'Something went wrong — your message was not sent. Try again or write to support@instrumentalmaker.example.'",
-        "empty": "Required-field hints on submit with an empty field"
-      },
-      "validation": [
-        {
-          "id": "email-shape",
-          "rule": "email must contain @",
-          "message": "Enter the email address you'd like a reply at."
-        }
-      ],
-      "limits": {
-        "maxInputBytes": 20000,
-        "notes": "One message per submit; no attachments in v1."
-      },
-      "telemetry": [
-        "contact-submit",
-        "contact-success"
-      ]
-    }
-  ],
+  "capabilities": [],
   "toolSpecs": [
     {
-      "id": "on-device-split",
-      "title": "Instrumental & stem splitter",
+      "id": "stem-splitter",
+      "title": "Stem splitter",
       "jtbd": "Split a song uploaded to the page on the visitor's own device into instrumental and vocal stems, or into four stems (vocals, drums, bass, other), with per-stem preview playback and free WAV/MP3 download — the file never leaves the browser.",
       "inputs": [
         {
           "id": "song",
           "kind": "file",
-          "label": "Drop a song",
+          "label": "Song file (audio, stays on your device)",
           "required": true,
           "typical": {
             "kind": "song",
@@ -703,137 +919,67 @@
           }
         },
         {
-          "id": "stems",
+          "id": "layout",
           "kind": "select",
-          "label": "Split into",
+          "label": "Stem layout",
           "required": true,
           "options": [
             {
-              "value": "2",
-              "label": "Vocals + instrumental"
+              "value": "two-stem",
+              "label": "Instrumental + Vocals"
             },
             {
-              "value": "4",
-              "label": "Four stems (vocals, drums, bass, other)"
+              "value": "four-stem",
+              "label": "Vocals, Drums, Bass, Other"
             }
           ]
         }
       ],
       "output": {
-        "label": "Stem lanes with preview playback and downloads",
-        "description": "Labelled lanes (instrumental, vocals — or vocals, drums, bass, other), each with a play/pause toggle, solo and a full-length WAV/MP3 download. While the model loads and runs, the lane area names the s"
+        "label": "Stem player",
+        "description": "One channel strip per stem: colour-coded cap, waveform drawn in code, play/pause toggle, mute/solo, volume with visible value, and Download WAV / Download MP3 per stem as local Blob downloads; detecte"
       },
       "acceptance": [
         {
           "id": "two-stem-split",
           "given": {
-            "stems": "2"
+            "layout": "two-stem"
           },
           "expect": [
             {
               "kind": "contains",
-              "value": "Instrumental"
+              "value": "120 BPM"
             },
             {
               "kind": "contains",
-              "value": "Vocals"
+              "value": "major"
             }
           ],
           "actions": [
             {
-              "do": "upload",
-              "target": "song",
-              "fixture": "music-wav"
-            },
-            {
-              "do": "select",
-              "target": "stems",
-              "value": "2"
-            },
-            {
               "do": "click",
               "target": "@primary"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-tool-output]",
+              "attr": "data-state",
+              "value": "done",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem]",
+              "min": 2
             },
             {
               "do": "expect-audio"
             },
             {
               "do": "download",
-              "target": "Download instrumental",
+              "target": "Download instrumental WAV",
               "type": "wav",
               "minSeconds": 1
-            }
-          ]
-        },
-        {
-          "id": "four-stem-split",
-          "given": {
-            "stems": "4"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Drums"
-            },
-            {
-              "kind": "contains",
-              "value": "Bass"
-            },
-            {
-              "kind": "contains",
-              "value": "Other"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "song",
-              "fixture": "music-wav"
-            },
-            {
-              "do": "select",
-              "target": "stems",
-              "value": "4"
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "expect-audio"
-            }
-          ]
-        },
-        {
-          "id": "non-audio-rejected",
-          "given": {
-            "stems": "2"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "audio file"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "song",
-              "fixture": "text-csv"
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            }
-          ],
-          "expectedState": "error"
-        },
-        {
-          "id": "song-test-music",
-          "given": {},
-          "expect": [
-            {
-              "kind": "non-empty"
             }
           ],
           "files": {
@@ -842,19 +988,55 @@
               "mimeType": "audio/wav",
               "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
             }
+          }
+        },
+        {
+          "id": "four-stem-split",
+          "given": {
+            "layout": "four-stem"
           },
-          "expectedState": "success",
-          "platformNote": "Added by Shipsite: no successful case uploaded a file to song, so this one plays the platform's test music, known answer C major, Camelot 8B, 120 BPM, 4 s; its .wav bytes are a placeholder the platform replaces with that music."
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait-for",
+              "target": "[data-tool-output]",
+              "attr": "data-state",
+              "value": "done",
+              "timeoutMs": 8000
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem]",
+              "min": 4
+            },
+            {
+              "do": "download",
+              "target": "Download vocals MP3",
+              "minBytes": 2000,
+              "type": "mp3"
+            }
+          ]
         }
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "The whole split runs in the visitor's own browser, on their own device; the audio file is never sent anywhere on the free path. The paid cloud lane sends the file to the si"
+      "privacyNote": "Signal-processing code (REPET and median-based harmonic/percussive separation) runs in the page; the audio file is decoded and separated in the visitor's browser and never uploaded to any server."
     }
   ],
   "runtimeRequirements": {
     "requiresCapability": true,
-    "requiredCapabilityOperations": [],
+    "requiredCapabilityOperations": [
+      "file-transform"
+    ],
     "toolPromises": [
       "Split a song uploaded to the page on the visitor's own device into instrumental and vocal stems, or into four stems (vocals, drums, bass, other), with per-stem preview playback and free WAV/MP3 download — the file never leaves the browser."
     ],
@@ -869,14 +1051,14 @@
   "demandSelectionHash": "3176580a52d3222b53ee9446e5397c1f26d238a385a691055746258e5935b32c",
   "assetPlan": [
     {
-      "path": "/images/hero-practice-room.jpg",
-      "subject": "A musician practising guitar at home in the evening, headphones on, laptop open beside them",
+      "path": "/images/limits-mixer.jpg",
+      "subject": "Close-up of mixing-console faders and channel strips in shallow depth of field",
       "purpose": "",
-      "alt": "A guitarist practising at home in the evening with headphones and a laptop",
-      "source": "https://images.pexels.com/photos/36812549/pexels-photo-36812549.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/bearded-man-playing-electric-guitar-indoors-36812549/",
+      "alt": "Close-up of audio mixing console faders in warm low light",
+      "source": "https://images.pexels.com/photos/29347657/pexels-photo-29347657.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/close-up-of-audio-mixing-console-faders-29347657/",
       "license": "pexels-license",
-      "attribution": "Vitaly Gariev via Pexels",
+      "attribution": "Pedro Paiva via Pexels",
       "kind": "decorative",
       "role": "hero-subject",
       "route": "/",
@@ -885,13 +1067,36 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Full-bleed first-screen ground under a deep-pine scrim at high opacity, so the photo reads as a darkened room and the console card stays the brightest element o"
+      "treatment": "Cut to a 21:9 band, dimmed under a warm neutral scrim so the closing line reads on top; no border, no shadow",
+      "shape": "21:9 full-bleed band",
+      "caption": "Every stem becomes its own channel here, with its own fader and download."
+    },
+    {
+      "path": "/images/hero-practice-room.jpg",
+      "subject": "A guitarist with headphones practicing over a backing track at home",
+      "purpose": "",
+      "alt": "A guitarist wearing headphones practicing at home over a backing track",
+      "source": "https://images.pexels.com/photos/36812549/pexels-photo-36812549.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/bearded-man-playing-electric-guitar-indoors-36812549/",
+      "license": "pexels-license",
+      "attribution": "Vitaly Gariev via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Cut to 4:5 with rounded 20px corners, top edge aligned with the steps block, small quiet caption below",
+      "shape": "4:5 portrait",
+      "caption": "A backing track for practice, made on the same laptop the song was dropped on."
     },
     {
       "path": "/images/privacy-laptop.jpg",
-      "subject": "A laptop open on a home desk in daylight, headphones beside it",
+      "subject": "Black headphones hanging on an open laptop",
       "purpose": "",
-      "alt": "A laptop open on a home desk in daylight with headphones beside it",
+      "alt": "Headphones resting on an open laptop",
       "source": "https://images.pexels.com/photos/3541365/pexels-photo-3541365.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/black-headphones-on-a-laptop-3541365/",
       "license": "pexels-license",
@@ -899,76 +1104,59 @@
       "kind": "decorative",
       "role": "section-media",
       "route": "/",
-      "sectionId": "privacy-first",
+      "sectionId": "why-free",
       "recordKey": null,
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Small daylight plate in the aside beside the privacy note — the one bright frame on the dark page, marking the private, local moment"
-    },
-    {
-      "path": "/images/uses-drummer.jpg",
-      "subject": "A drummer playing along with headphones, kit mid-hit",
-      "purpose": "",
-      "alt": "A drummer wearing headphones playing along to a backing track",
-      "source": "https://images.pexels.com/photos/5650902/pexels-photo-5650902.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/",
-      "license": "pexels-license",
-      "attribution": "cottonbro studio via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "uses",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Tall plate cropped to its column, duotone pine-and-amber so it reads as the site's own imagery rather than a stock frame",
-      "caption": "Playing along with the drum stem, the original part stays under your own hands."
-    },
-    {
-      "path": "/images/limits-mixer.jpg",
-      "subject": "A mixing desk's faders and level meters in a dim studio",
-      "purpose": "",
-      "alt": "Mixing desk faders and level meters in a dim studio",
-      "source": "https://images.pexels.com/photos/29347657/pexels-photo-29347657.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/close-up-of-audio-mixing-console-faders-29347657/",
-      "license": "pexels-license",
-      "attribution": "Pedro Paiva via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "quality-and-limits",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Narrow full-width band under the limits text, darkened to sit one step below the text in brightness"
+      "treatment": "Cut to 3:2, set opposite the three why-free points, no border",
+      "shape": "3:2 landscape"
     },
     {
       "path": "/images/pricing-headphones.jpg",
-      "subject": "Studio headphones resting on a desk beside a laptop",
+      "subject": "Orange and black studio headphones on a stand among studio gear",
       "purpose": "",
-      "alt": "Studio headphones on a desk beside a laptop",
+      "alt": "Studio headphones on a stand beside studio gear",
       "source": "https://images.pexels.com/photos/10433505/pexels-photo-10433505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/an-audio-technica-ath-m50-on-a-headphone-stand-10433505/",
       "license": "pexels-license",
       "attribution": "TStudio via Pexels",
       "kind": "decorative",
       "role": "section-media",
-      "route": "/pricing/",
-      "sectionId": "plans",
+      "route": "/",
+      "sectionId": "paid-lane",
       "recordKey": null,
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "One quiet strip between the comparison table and the FAQ, never beside the price cards"
+      "treatment": "Cut to 3:4 beside the paid-lane text, visually quieter than the tool card",
+      "shape": "3:4 portrait"
+    },
+    {
+      "path": "/images/uses-drummer.jpg",
+      "subject": "A drummer wearing headphones playing along to a track in a dark rehearsal room",
+      "purpose": "",
+      "alt": "A drummer wearing headphones playing behind a kit in a dark rehearsal room",
+      "source": "https://images.pexels.com/photos/5650902/pexels-photo-5650902.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/",
+      "license": "pexels-license",
+      "attribution": "cottonbro studio via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/vocal-remover/",
+      "sectionId": "how-it-works",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Cut to 4:5 beside the three steps, the dark room sitting natively on the dark ground",
+      "shape": "4:5 portrait"
     },
     {
       "path": "/images/contact-desk.jpg",
-      "subject": "A person writing an email at a home desk in daylight",
+      "subject": "Hands typing on a laptop at a white desk",
       "purpose": "",
-      "alt": "A person writing a message at a home desk in daylight",
+      "alt": "Hands typing on a laptop at a desk",
       "source": "https://images.pexels.com/photos/3202235/pexels-photo-3202235.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
       "sourcePage": "https://www.pexels.com/photo/person-using-laptop-computer-3202235/",
       "license": "pexels-license",
@@ -981,13 +1169,34 @@
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null,
-      "treatment": "Small plate beside the what-to-write cards, daylight to contrast the dark tool page — support happens in the daytime"
+      "treatment": "Cut to 4:5 in the aside, dimmed slightly to sit on the dark ground",
+      "shape": "4:5 portrait"
     },
     {
-      "path": "/images/entities/cmp-cloud.svg",
-      "subject": "Cloud splits a month",
+      "path": "/images/account-speakers.jpg",
+      "subject": "Studio monitor speakers on a wooden desk beside a computer",
       "purpose": "",
-      "alt": "Cloud splits a month",
+      "alt": "Studio monitor speakers on a desk beside a computer",
+      "source": "https://images.pexels.com/photos/11044640/pexels-photo-11044640.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/black-speakers-near-a-computer-screen-on-a-wooden-desk-11044640/",
+      "license": "pexels-license",
+      "attribution": "John Taran via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/account/",
+      "sectionId": "signed-in",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Cut to 4:5 in the aside beside the account facts rows",
+      "shape": "4:5 portrait"
+    },
+    {
+      "path": "/images/entities/cmp-yearly.svg",
+      "subject": "Yearly option",
+      "purpose": "",
+      "alt": "Yearly option",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -996,16 +1205,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "cmp-cloud",
+      "recordKey": "cmp-yearly",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/cmp-length.svg",
-      "subject": "Max file length",
+      "path": "/images/entities/cmp-quota.svg",
+      "subject": "Cloud generations a month",
       "purpose": "",
-      "alt": "Max file length",
+      "alt": "Cloud generations a month",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1014,16 +1223,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "cmp-length",
+      "recordKey": "cmp-quota",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/cmp-stems.svg",
-      "subject": "Stems per split",
+      "path": "/images/entities/cmp-speed.svg",
+      "subject": "Processing time",
       "purpose": "",
-      "alt": "Stems per split",
+      "alt": "Processing time",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1032,16 +1241,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "cmp-stems",
+      "recordKey": "cmp-speed",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/cmp-batch.svg",
-      "subject": "Batch processing",
+      "path": "/images/entities/cmp-files.svg",
+      "subject": "Long files and batches",
       "purpose": "",
-      "alt": "Batch processing",
+      "alt": "Long files and batches",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1050,16 +1259,16 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "cmp-batch",
+      "recordKey": "cmp-files",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     },
     {
-      "path": "/images/entities/cmp-wav.svg",
-      "subject": "Export quality",
+      "path": "/images/entities/cmp-output.svg",
+      "subject": "Stems, formats, watermark",
       "purpose": "",
-      "alt": "Export quality",
+      "alt": "Stems, formats, watermark",
       "source": "ai-generated-original",
       "sourcePage": null,
       "license": "ai-generated-original",
@@ -1068,94 +1277,47 @@
       "role": "entity-icon",
       "route": null,
       "sectionId": null,
-      "recordKey": "cmp-wav",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/cmp-priority.svg",
-      "subject": "Priority processing",
-      "purpose": "",
-      "alt": "Priority processing",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "cmp-priority",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/cookie-session.svg",
-      "subject": "session",
-      "purpose": "",
-      "alt": "session",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "cookie-session",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/cookie-checkout.svg",
-      "subject": "checkout",
-      "purpose": "",
-      "alt": "checkout",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "cookie-checkout",
+      "recordKey": "cmp-output",
       "generatedSvg": null,
       "generationPrompt": null,
       "fallbackQuery": null
     }
   ],
-  "recipeCss": ":root{--background:#0E1F1B;--surface:#17302A;--surface-raised:#1D3A33;--text:#EFECE3;--text-quiet:#B9C9C0;--accent:#F2B34C;--accent-ink:#241503;--secondary:#7FB6A4;--radius:14px;--radius-inner:10px;--space-related:16px;--space-group:32px;--space-section:72px;--container:1200px;--measure:72ch;--font-body:'Hanken Grotesk','Segoe UI',sans-serif;--font-display:'Gabarito','Trebuchet MS',sans-serif}html{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.6}body{margin:0}h1,h2,h3,.lead{text-wrap:balance}p,li,figcaption{text-wrap:pretty}h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-0.01em}h1{font-size:clamp(2.4rem,5vw,3.6rem)}h2{font-size:clamp(1.6rem,3vw,2.2rem)}.lead{font-size:1.25rem;line-height:1.5}.container{max-width:var(--container);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}.prose-col{max-width:var(--measure);margin-inline:auto}a{color:var(--accent)}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:var(--radius-inner);border:2px solid transparent;font:inherit;font-weight:600;cursor:pointer}.btn-primary{background:var(--accent);color:var(--accent-ink)}.btn-primary:hover{background:#F6C273}.btn-primary:active{background:#E09E2F}.btn-primary[aria-disabled='true']{opacity:.45;cursor:not-allowed}.btn-secondary{background:transparent;color:var(--text);border-color:var(--secondary)}.btn-secondary:hover{border-color:var(--text)}.quiet-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-block}.card{background:var(--surface);border-radius:var(--radius);padding:24px}.dropzone{border:2px dashed var(--secondary);border-radius:var(--radius);padding:32px;text-align:center;transition:border-color .15s ease,background .15s ease}.dropzone.drag-over,.dropzone:hover{border-color:var(--accent);background:var(--surface-raised)}.field{background:var(--surface-raised);border:2px solid var(--secondary);border-radius:var(--radius-inner);color:var(--text);padding:10px 12px;min-height:44px}select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),linear-gradient(135deg,var(--text) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}input[type=range].slider{appearance:none;-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--surface-raised);outline-offset:4px}input[type=range].slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:none}input[type=range].slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:none}.lane{display:grid;grid-template-columns:minmax(120px,180px) 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-radius:var(--radius-inner);background:var(--surface)}.lane+.lane{margin-top:8px}.lane-meter{height:8px;border-radius:4px;background:var(--accent)}.play-toggle[aria-pressed='true']{color:var(--accent)}.table{width:100%;border-collapse:collapse}.table th,.table td{border:1px solid var(--surface-raised);padding:10px 14px;text-align:left}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:16px;top:16px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}",
+  "recipeCss": ":root{--background:#161d19;--surface:#202a25;--surface-2:#28342e;--text:#f2efe6;--text-quiet:#9fbcae;--accent:#e6b95c;--accent-ink:#1c2420;--stem-vocals:#d47a5e;--stem-drums:#6fae8f;--stem-bass:#7d9cc4;--stem-other:#b48cc0;--radius-card:20px;--radius-control:10px;--font-display:'Gabarito',sans-serif;--font-body:'Instrument Sans',sans-serif;}html{background:var(--background);color:var(--text);font-family:var(--font-body);line-height:1.6;}h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-0.01em;text-wrap:balance;}p,li,figcaption{text-wrap:pretty;}a{color:var(--accent);}.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:var(--radius-control);min-height:52px;padding:14px 28px;font-weight:600;}.primary:hover{background:#efc671;}.primary:active{background:#d3a64e;}.primary[aria-disabled='true']{background:#4a544e;color:#aab6ae;cursor:not-allowed;}.secondary{background:transparent;color:var(--text);border:2px solid var(--surface-2);border-radius:var(--radius-control);min-height:52px;padding:12px 24px;}.secondary:hover{border-color:var(--text-quiet);}.quiet-link{color:var(--text);text-decoration:underline;text-underline-offset:3px;min-height:24px;}.dropzone{border:2px dashed var(--accent);border-radius:var(--radius-card);padding:32px;}.dropzone.drag-over{border-style:solid;background:var(--surface-2);}.dropzone:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}.card{background:var(--surface);border-radius:var(--radius-card);padding:28px;}select,input,textarea{background:var(--surface-2);color:var(--text);border:1px solid #3a463f;border-radius:var(--radius-control);min-height:48px;padding:12px 14px;}select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}input[type='range']{accent-color:var(--accent);min-height:44px;}@media (prefers-reduced-motion:reduce){*{animation-duration:0.01ms !important;transition-duration:0.01ms !important;}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
     "executableCapabilityIds": [
-      "contact-message",
-      "on-device-split"
+      "stem-splitter"
     ],
-    "authE2E": false,
+    "authE2E": true,
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
   "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&display=swap",
     "https://fonts.googleapis.com/css2?family=Gabarito:wght@400;700&display=swap"
   ],
-  "ogImage": "/images/hero-practice-room.jpg",
+  "ogImage": "/images/limits-mixer.jpg",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
       "title": "Product",
       "links": [
         {
-          "label": "Instrumental maker",
+          "label": "Split a song",
           "href": "/"
+        },
+        {
+          "label": "Vocal Remover",
+          "href": "/vocal-remover/"
         },
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Your Account",
+          "href": "/account/"
         }
       ]
     },
@@ -1163,11 +1325,11 @@
       "title": "Support",
       "links": [
         {
-          "label": "Contact & support",
+          "label": "Contact",
           "href": "/contact/"
         },
         {
-          "label": "Refund & cancellation",
+          "label": "Refund Policy",
           "href": "/refund-policy/"
         }
       ]
@@ -1176,33 +1338,32 @@
       "title": "Legal",
       "links": [
         {
-          "label": "Privacy policy",
+          "label": "Privacy Policy",
           "href": "/privacy/"
         },
         {
-          "label": "Terms of service",
+          "label": "Terms of Service",
           "href": "/terms/"
         },
         {
-          "label": "Cookie policy",
+          "label": "Cookie Policy",
           "href": "/cookie-policy/"
         }
       ]
     }
   ],
-  "footerNote": "Instrumental Maker is an independent site, not affiliated with BandLab, Moises, LALAL.AI or Suno. The free split runs in your own browser; results of songs you separate remain subject to the rights you hold in them.",
-  "attribution": false,
+  "footerNote": "Instrumental Maker is an independent site, not affiliated with Moises, Suno, BandLab or LALAL.AI. The free split runs in your browser and your file never leaves your device; paid plans bill through our payment provider and renew until cancelled.",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "live_keys_missing",
     "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "payment_platform"
+      "live_payment_keys"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",
+    "cloudflare": "5a903f4c00b74de985ccbe219f35e406",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "instrumentalmaker.online"

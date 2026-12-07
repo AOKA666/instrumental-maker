@@ -1,55 +1,53 @@
 {
-  "lastCheckedAt": "2026-12-01",
-  "title": "Privacy Policy — Instrumental Maker",
-  "description": "Privacy Policy for Instrumental Maker: free stem separation runs in your browser and uploads nothing; what cloud generations and payments send is explained here.",
-  "h1": "Privacy Policy",
-  "heroText": "The short answer: when you use the free tool, your song never leaves your browser. The whole stem separation — vocals, drums, bass and the rest — runs entirely in your browser, on your own device, so there is nothing of yours to store or leak. This page explains what does travel, and when.",
+  "title": "Privacy Policy – Instrumental Maker",
+  "description": "How Instrumental Maker handles your data: songs split in your browser never leave your device; a paid cloud generation sends the file to our server for processing only.",
+  "h1": "Instrumental Maker privacy policy",
+  "heroText": "This page explains, in plain words, what happens to a song you split here and what an account adds. The short answer: a free split never leaves your device, and a paid cloud generation is processed on our server and not kept as your music library.",
   "ctas": [
     {
-      "label": "Read the cookie policy",
-      "href": "/cookie-policy/",
+      "label": "Read the terms of service",
+      "href": "/terms/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "free-use",
-      "title": "Using the free tool",
-      "body": "Free use needs no account and no upload. Your file is read locally and split on your device; every instrumental version or vocal stem you download — as MP3 or WAV — comes straight from your browser to your disk. We never see or hear it, and no watermark is added to any output."
+      "id": "browser-processing",
+      "title": "Songs split in your browser",
+      "body": "The free stem separation runs the published signal-processing methods (REPET and median-based harmonic/percussive separation) as plain code entirely in your browser. Your audio file is never uploaded: the processing happens on your own device, and the downloaded stems come straight from your browser to your disk.",
+      "items": [
+        {
+          "title": "What this means for you",
+          "body": "No copy of your song reaches us, so there is nothing on our side to leak, sell or delete. You can also use the tool offline once the page has loaded."
+        }
+      ]
     },
     {
       "id": "cloud-generations",
       "title": "Paid cloud generations",
-      "body": "Paid plans add cloud generations on a stronger cloud model. When you run one, the audio you submit is sent to the site's server, processed, and the result is returned to you. Submitted audio and results are kept only long enough to complete the job and hand it back, then deleted."
+      "body": "When you use a paid cloud generation, the song you submit is sent to our server so the same separation can run on faster cloud hardware. We use it to produce your stems and do not keep it as a library or share it. Each cloud generation sends only the file you chose and nothing else from your device."
     },
     {
-      "id": "payments",
-      "title": "Payments and accounts",
-      "body": "Purchases are handled by Waffo, which receives the payment details you give it under its own privacy terms. We keep the records a purchase creates — the plan, the amount, the dates — so billing and refunds work. If you delete your request, we keep what payment law requires and remove the rest."
+      "id": "accounts",
+      "title": "Accounts and payments",
+      "body": "If you buy a plan, you sign in with Google, so we hold your Google account email to recognise your subscription. Payments run through our payment provider; we see the plan, the charge status and the email, not your card details.",
+      "items": [
+        {
+          "title": "Deleting your data",
+          "body": "Write to us through the contact page and we will delete your account record and confirm it. Songs split in the browser were never stored, so there is nothing of them to delete."
+        }
+      ]
     },
     {
-      "id": "requests",
-      "title": "Your requests",
-      "body": "To ask what data is held about you, or to have it deleted, write through the form on the contact page with the email address the purchase was made with. We answer within two business days."
-    }
-  ],
-  "faq": [
-    {
-      "question": "Does the free version upload my song anywhere?",
-      "answer": "No. The free tool splits the song entirely in your browser, on your own device. Nothing is sent to a server, and the downloaded files come straight from your browser."
-    },
-    {
-      "question": "What happens to audio I send for a cloud generation?",
-      "answer": "It is processed on the site's server, returned to you, and deleted once the job is complete. It is not used to train anything and is not shared."
+      "id": "contact-messages",
+      "title": "Messages you send us",
+      "body": "A message through the contact form is kept so we can answer it, and nothing else is done with it. You can ask us to delete a past conversation at any time."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Privacy Policy — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Instrumental Maker privacy policy",
+    "url": "https://instrumentalmaker.online/privacy/"
   }
 }

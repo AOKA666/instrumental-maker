@@ -1,4 +1,20 @@
 {
+  "/images/account-speakers.jpg": {
+    "width": 865,
+    "height": 1300,
+    "variants": [
+      {
+        "src": "/images/derived/account-speakers.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/account-speakers.w480.webp",
+        "width": 480,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/contact-desk.jpg": {
     "width": 868,
     "height": 1300,

@@ -22,12 +22,17 @@ export type LegalDoc = {
 export function LegalBody({ doc, strings }: { doc: LegalDoc; strings: UiStrings }) {
   const h1 = doc.h1 ?? doc.title ?? "";
   return (
+    <div className="container">
     <article className="reading legal">
       <h1>{h1}</h1>
       {doc.heroText ? <p className="legal-lede">{doc.heroText}</p> : null}
+      <p className="freshness">
+        {strings.lastUpdated}{" "}
+        <time dateTime="2026-12-06">6 December 2026</time>
+      </p>
       {(doc.sections ?? []).map((s) => (
         <section key={s.id} id={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
+          <h2>{s.title}</h2>
           {s.body
             ? s.body
                 .split("\n\n")
@@ -68,6 +73,7 @@ export function LegalBody({ doc, strings }: { doc: LegalDoc; strings: UiStrings 
           {strings.pages.nextTool}
         </a>
       </p>
-    </article>
+      </article>
+    </div>
   );
 }

@@ -8,7 +8,7 @@ import home from "@/content/home.json";
 
 type Step = { title: string; body: string };
 type Item = { title: string; body: string };
-type Section = { id: string; title: string; body?: string; steps?: Step[]; items?: Item[] };
+type Section = { id: string; title: string; body?: string; steps?: Step[]; items?: Item[]; image?: SectionImage; ctas?: { label: string; href: string; primary?: boolean }[] };
 type Faq = { question: string; answer: string };
 type HomeContent = {
   h1: string;
@@ -21,68 +21,31 @@ type HomeContent = {
 const strings: UiStrings = uiStringsFor("en");
 const content = home as HomeContent;
 
-// Each section's plate image, chosen for the section's subject; the sections
-// themselves render in content.home.sections array order. Privacy is a short
-// note beside the tool on the first screen, so privacy-first renders as a
-// plain reading section below, without its own plate.
-const sectionPlates: Record<string, { src: string; alt: string; w: number; h: number }> = {
-  uses: {
-    src: "/images/uses-drummer.jpg",
-    alt: "A drummer wearing headphones plays along at a home kit, hearing the original drums in the mix.",
-    w: 867,
-    h: 1084,
-  },
-  "quality-and-limits": {
-    src: "/images/limits-mixer.jpg",
-    alt: "The fader strip of a mixing console — four stems you can balance, mute and solo.",
-    w: 867,
-    h: 1300,
-  },
-};
+type SectionImage = { src: string; alt: string; credit?: string; sourceUrl?: string };
 
-const seePlansLabel =
-  content.ctas.find((c) => c.href === "/pricing/")?.label ?? strings.tool.viewPricing;
+// The comp's first-screen lede: one short line under the h1.
+const heroLede =
+  "Drop a track and get an instrumental or four stems in your browser — no signup, nothing leaves your device.";
 
 export default function HomePage() {
   return (
     <>
+      <a className="skip-link" href="#main">{strings.skipToContent}</a>
       <SiteHeader config={siteConfig} currentPath="/" />
       <main id="main">
         <div className="top-zone">
-          <img src="/images/hero-practice-room.jpg" alt="" className="hero-bg" aria-hidden="true" />
-          <section className="hero container">
-            <h1>{content.h1}</h1>
-          </section>
-          <p className="hero-lede container">{rich(content.heroText)}</p>
-          <div className="hero-ctas container">
-            {content.ctas.map((cta, i) => (
-              <a key={cta.label} className="quiet-link" href={i === 0 ? "#tool" : cta.href}>
-                {cta.label}
-              </a>
-            ))}
-          </div>
-
-          <section className="tool-row container" id="tool">
-            <div className="tool-col">
+          {/* the approved comp's first screen: hero copy in the left column,
+              the tool card in the right, one main path */}
+          <section className="stage container" id="tool">
+            <div className="hero stage-hero">
+              <h1>{content.h1}</h1>
+              <p className="hero-lede">{rich(heroLede)}</p>
+            </div>
+            <div className="stage-tool">
               <SplitTool strings={strings} />
               <SampleSplit strings={strings} />
+              <p className="stage-privacy">{privacyFact}</p>
             </div>
-            <aside className="tool-aside">
-              <p className="aside-privacy">{privacyFact}</p>
-              <figure className="aside-plate">
-                <img
-                  src="/images/privacy-laptop.jpg"
-                  alt="A laptop open on a home desk in daylight — where the free split runs, on your own device."
-                  width={800}
-                  height={1000}
-                  loading="lazy"
-                />
-              </figure>
-              <div className="alert">
-                <strong>{strings.tool.hurryNote}</strong>
-                <a href="/pricing/">{seePlansLabel}</a>
-              </div>
-            </aside>
           </section>
         </div>
 
@@ -103,7 +66,28 @@ export default function HomePage() {
               </section>
             );
           }
-          const plate = sectionPlates[sec.id];
+          if (sec.id === "closing") {
+            return (
+              <section id="closing" className="home-sec container closing" key={sec.id}>
+                <h2>{sec.title}</h2>
+                {sec.body ? <p className="sec-lede">{rich(sec.body)}</p> : null}
+                <div className="closing-ctas">
+                  <a className="primary" href="#tool">
+                    {sec.ctas?.find((c) => c.primary)?.label ?? sec.ctas?.[0]?.label}
+                  </a>
+                  {sec.ctas?.filter((c) => !c.primary).map((c) => (
+                    <a className="quiet-link" href={c.href} key={c.href}>
+                      {c.label}
+                    </a>
+                  ))}
+                </div>
+                <p className="freshness">
+                  <time dateTime="2026-12-06">Last updated 6 December 2026</time>
+                </p>
+              </section>
+            );
+          }
+          const plate = sec.image ? { ...sec.image, w: 867, h: 1100 } : null;
           const manyItems = (sec.items?.length ?? 0) >= 3;
           // steps span the container; a lone section with two items reads at
           // measure width; sections with a plate sit in the two-column grid
@@ -157,7 +141,7 @@ export default function HomePage() {
           );
         })}
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={home.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <main id="main">
         <LegalBody doc={privacy} strings={uiStringsFor("en")} />
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={privacy.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

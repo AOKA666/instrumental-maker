@@ -1,65 +1,30 @@
 {
   "title": "Cookie Policy — Instrumental Maker",
-  "description": "The cookies Instrumental Maker uses: only what the site needs to run and to keep a purchase session working. No advertising or tracking cookies.",
-  "h1": "Cookies",
-  "heroText": "Instrumental Maker sets only the cookies it needs to run: keeping the site working during your visit and carrying your checkout session when you buy a plan. There are no advertising or tracking cookies, because the free tool shows no ads.",
-  "ctas": [
-    {
-      "label": "Read the privacy policy",
-      "href": "/privacy/",
-      "primary": false
-    }
-  ],
+  "description": "Cookie Policy for Instrumental Maker: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Instrumental Maker. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "cookies-used",
-      "title": "Which cookies are set",
-      "body": "Only functional ones. A short-lived session cookie keeps your preferences on the tool page while you browse, and the checkout sets its own session cookie while a purchase is in progress. Both expire when they are no longer needed. No third-party advertising or analytics trackers are loaded.",
-      "table": {
-        "caption": "Cookies this site sets",
-        "columns": [
-          "Cookie",
-          "Purpose",
-          "Duration"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "session",
-              "Keeps your tool preferences during the visit",
-              "Until you close the browser"
-            ],
-            "status": "working",
-            "recordKey": "cookie-session",
-            "observedAt": "2026-11-30"
-          },
-          {
-            "cells": [
-              "checkout",
-              "Carries your Waffo checkout session during a purchase",
-              "Hours"
-            ],
-            "status": "working",
-            "recordKey": "cookie-checkout",
-            "observedAt": "2026-11-30"
-          }
-        ],
-        "lastCheckedAt": "2026-11-30"
-      }
+      "id": "no-tracking-or-storage-cookies-on-free-tier",
+      "title": "No Tracking Or Storage Cookies On Free Tier",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "controlling",
-      "title": "Controlling cookies",
-      "body": "You can clear or block cookies in your browser at any time. Blocking them may stop checkout from completing, but the free tool works without any cookie at all, since your song is processed on your own device."
+      "id": "session-cookie-only-for-paid-sign-in",
+      "title": "Session Cookie Only For Paid Sign-In",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+    },
+    {
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Cookie Policy — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-06"
   }
 }

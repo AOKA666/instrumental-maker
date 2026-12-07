@@ -15,6 +15,24 @@ function googleConfigured(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
+// The public origin Google sees. The OAuth client is registered (and Google
+// compares redirect_uri byte for byte) against one origin, so the redirect_uri
+// and the post-sign-in trips always use the site's own public address instead
+// of whatever host the request arrived on: the production Worker answers on
+// both its workers.dev host and the owner's domain, and before this both forms
+// reached Google with a redirect_uri its client did not list.
+function publicOrigin(env, url) {
+  const configured = String(env.NEXT_PUBLIC_SITE_URL || env.SITE_URL || "").trim().replace(/\/+$/, "");
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // an unreadable value falls back to the request host below
+    }
+  }
+  return url.origin;
+}
+
 async function hmacHex(secret, payload) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
@@ -42,16 +60,33 @@ export async function handleAuthMe(request, env) {
   return json({ authenticated: true, user: { sub: session.user_sub, email: session.user_email }, tier });
 }
 
+// A script asks whether sign-in can run before it shows a control; a browser
+// is sent to a page of the site that says so in plain English. Both read the
+// same answer, googleConfigured(), so the two can never disagree.
+export async function handleAuthConfig(_request, env) {
+  return json({ sign_in_ready: googleConfigured(env) });
+}
+
+function wantsHtml(request) {
+  const accept = request.headers.get("accept") || "";
+  return accept.includes("text/html") && !accept.includes("application/json");
+}
+
 export async function handleAuthStart(request, env) {
   if (!googleConfigured(env)) {
-    return json({ error: "auth_not_connected", detail: "Google sign-in isn't connected on this copy yet." }, 503);
+    if (!wantsHtml(request)) {
+      return json({ error: "google_auth_not_configured" }, 409);
+    }
+    const page = new URL("/contact/", publicOrigin(env, new URL(request.url)));
+    page.searchParams.set("subject", "Sign-in is not available on this copy");
+    return Response.redirect(page.toString(), 302);
   }
   const url = new URL(request.url);
   const payload = `${Date.now() + 600_000}.${randomHex(8)}`;
   const state = `${payload}.${await hmacHex(env.GOOGLE_CLIENT_SECRET, payload)}`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-  authorize.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
+  authorize.searchParams.set("redirect_uri", `${publicOrigin(env, url)}/api/auth/google/callback`);
   authorize.searchParams.set("response_type", "code");
   authorize.searchParams.set("scope", "openid email profile");
   authorize.searchParams.set("state", state);
@@ -64,7 +99,7 @@ export async function handleAuthCallback(request, env) {
   }
   const url = new URL(request.url);
   if (url.searchParams.get("error")) {
-    return Response.redirect(`${url.origin}/account/?error=sign_in_failed`, 302);
+    return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
   }
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state") ?? "";
@@ -91,7 +126,7 @@ export async function handleAuthCallback(request, env) {
         code,
         client_id: env.GOOGLE_CLIENT_ID,
         client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: `${url.origin}/api/auth/google/callback`,
+        redirect_uri: `${publicOrigin(env, url)}/api/auth/google/callback`,
         grant_type: "authorization_code",
       }),
       signal: AbortSignal.timeout(8000),
@@ -111,7 +146,7 @@ export async function handleAuthCallback(request, env) {
   }
   const tokens = await tokenResponse.json().catch(() => null);
   const idToken = tokens?.id_token;
-  if (!idToken) return Response.redirect(`${url.origin}/account/?error=sign_in_failed`, 302);
+  if (!idToken) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
   let claims;
   try {
     const claimJson = atob(idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
@@ -121,7 +156,7 @@ export async function handleAuthCallback(request, env) {
   }
   const userSub = String(claims.sub ?? "");
   const userEmail = String(claims.email ?? "");
-  if (!userSub || !userEmail) return Response.redirect(`${url.origin}/account/?error=sign_in_failed`, 302);
+  if (!userSub || !userEmail) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
   const token = randomHex(32);
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 3_600_000).toISOString();
   try {
@@ -136,7 +171,7 @@ export async function handleAuthCallback(request, env) {
   } catch {
     return json({ error: "auth_storage_failed", detail: "The session could not be stored; sign-in did not complete." }, 503);
   }
-  const headers = new Headers({ location: `${url.origin}/account/`, "cache-control": "no-store" });
+  const headers = new Headers({ location: `${publicOrigin(env, url)}/account/`, "cache-control": "no-store" });
   headers.append(
     "set-cookie",
     `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86_400}`,

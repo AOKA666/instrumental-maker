@@ -1,50 +1,42 @@
 {
-  "lastCheckedAt": "2026-12-01",
-  "title": "Refund & Cancellation Policy — Instrumental Maker",
-  "description": "How to cancel an Instrumental Maker subscription, what happens to the rest of your billing period, and when a payment is refundable.",
-  "h1": "Refund & Cancellation Policy",
-  "heroText": "You can cancel at any time. Cancelling stops the next renewal; you keep your plan's allowance until the end of the period you have already paid for. This page says when money already paid comes back.",
+  "title": "Refund Policy – Instrumental Maker",
+  "description": "Instrumental Maker refunds: plans renew monthly or yearly and can be cancelled anytime; charges made in error are refunded when you write to us with the details.",
+  "h1": "Instrumental Maker refund policy",
+  "heroText": "Plans are subscriptions: you pay for the period ahead and can cancel anytime, with access running to the end of what you paid for. Charges made in error are refunded. Here is exactly how each case works.",
   "ctas": [
     {
-      "label": "Ask about a refund or cancellation",
+      "label": "Write to us about a charge",
       "href": "/contact/",
-      "primary": false
+      "primary": true
     }
   ],
   "sections": [
     {
       "id": "cancelling",
-      "title": "How to cancel",
-      "body": "Cancel from your account page or through the form on the contact page, naming the email the subscription was bought with. Cancellation takes effect at the end of the current billing period, and you will not be charged again."
+      "title": "Cancelling a plan",
+      "body": "You can cancel at any time from your account page. Cancelling stops the next charge immediately. You keep your plan and its remaining cloud generations until the end of the period you already paid for, then it simply ends. There is no cancellation fee."
     },
     {
-      "id": "refunds",
-      "title": "When payments are refundable",
-      "body": "A first month bought at the new-customer intro price of $4.50 is refundable within 14 days if you have used no cloud generations. A regular monthly or yearly payment is refundable within 14 days if fewer than five cloud generations of the allowance were used. Past that, the period you paid for is not refunded, because the allowance is already yours to use."
+      "id": "when-we-refund",
+      "title": "When we refund",
+      "body": "We refund charges that went through in error: a double charge, a charge after you cancelled, or a plan bought by mistake in the current billing cycle. Write to us through the contact page with the date, the amount and the email on the account.",
+      "items": [
+        {
+          "title": "When we do not refund",
+          "body": "A period you used is not refundable afterwards: if you split songs with cloud generations through the month, that month's charge stands. This is why cancelling before renewal matters."
+        }
+      ]
     },
     {
-      "id": "failed-jobs",
-      "title": "When a job fails",
-      "body": "A cloud generation that fails before returning a result does not count against your monthly allowance. If a payment went through and the service did not deliver what the plan promised, write to us and it will be made right either with allowance back or a refund."
-    }
-  ],
-  "faq": [
-    {
-      "question": "What happens to unused allowance when I cancel?",
-      "answer": "You keep access to your plan's cloud generations until the end of the period you paid for. Allowance does not roll over month to month, so use it or lose it."
-    },
-    {
-      "question": "Is the intro price refundable?",
-      "answer": "Yes, within 14 days, as long as you have not used any cloud generations. After that the intro month counts as used."
+      "id": "intro-offer",
+      "title": "The first-month offer",
+      "body": "New customers can start the Fast plan at half price for the first month, then the regular monthly price applies. If you cancel during that first month, the offer price you paid stands and nothing further is charged."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Refund & Cancellation Policy — Instrumental Maker",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Instrumental Maker"
-    }
+    "@type": "WebPage",
+    "name": "Instrumental Maker refund policy",
+    "url": "https://instrumentalmaker.online/refund-policy/"
   }
 }

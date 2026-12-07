@@ -1,0 +1,163 @@
+{
+  "title": "Vocal Remover – Remove Vocals from a Song Online Free",
+  "description": "This free vocal remover splits a song into instrumental and vocal tracks in your browser. No signup, no upload, free WAV or MP3 download of every stem.",
+  "h1": "Vocal remover: remove vocals from a song online, free",
+  "heroText": "Drop a song on this page and the vocal remover gives you two tracks: an instrumental with the vocal gone, and a vocal track with the music gone. It runs as browser audio processing on your own device, so no signup is needed and nothing is uploaded. Preview both stems, then download whichever you want as WAV or MP3.",
+  "ctas": [
+    {
+      "label": "Remove the vocals now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See pricing",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-you-get",
+      "title": "What a vocal remover gives you",
+      "body": "One split, two finished files, no editing on your side.",
+      "items": [
+        {
+          "title": "The instrumental",
+          "body": "A backing track with the vocal removed, for singing over, practicing with, or sampling in your own production."
+        },
+        {
+          "title": "The vocal track",
+          "body": "The isolated vocal with the music removed, useful for studying how a line is phrased or pulling a hook for a remix."
+        },
+        {
+          "title": "A four-stem option",
+          "body": "When the vocal is not the only part you need, split song into stems instead: vocals, drums, bass and other, each on its own track."
+        }
+      ],
+      "image": null
+    },
+    {
+      "id": "how-it-works",
+      "title": "How to remove vocals from a song",
+      "body": "Three steps and one setting: pick the stem layout (Instrumental + Vocals, or Vocals, Drums, Bass, Other) — nothing else to learn. The page is already set up for the vocal-plus-instrumental split.",
+      "steps": [
+        {
+          "title": "Add your song",
+          "body": "Choose the file from your device, or press \"Try the split on a sample song\" first to hear what the split sounds like. The file stays there: the split runs locally, on this page."
+        },
+        {
+          "title": "Wait for the split",
+          "body": "The button becomes a progress bar with the current stage — reading the audio, separating, assembling the stems — plus a time estimate. A typical song takes a few minutes on a laptop."
+        },
+        {
+          "title": "Play and download",
+          "body": "Each stem gets its own strip: play/pause, mute, solo, volume, seek. Listen to the instrumental, then the vocal. Save either or both as WAV or MP3."
+        }
+      ],
+      "image": {
+        "src": "/images/uses-drummer.jpg",
+        "alt": "Drummer practicing along to an instrumental track",
+        "credit": "cottonbro studio via Pexels",
+        "sourceUrl": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/"
+      }
+    },
+    {
+      "id": "quality",
+      "title": "What to expect from the result",
+      "body": "The split is built on published signal-processing methods — [REPET](https://github.com/zafarrafii/REPET) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
+      "items": [
+        {
+          "title": "Best on clear mixes",
+          "body": "Songs where the vocal is distinct give the cleanest backing track."
+        },
+        {
+          "title": "Heavy effects are harder",
+          "body": "Drenched, layered vocals can leave faint traces behind."
+        },
+        {
+          "title": "Preview before you save",
+          "body": "Every stem is playable before download, so you know what you are taking."
+        }
+      ],
+      "image": null
+    },
+    {
+      "id": "who-uses",
+      "title": "Who uses this page",
+      "body": "Anyone who needs the vocal gone from a song they already have, without installing an app or handing the file to a server.",
+      "items": [
+        {
+          "title": "Singers and students",
+          "body": "Practice over the original band instead of a MIDI approximation."
+        },
+        {
+          "title": "Karaoke nights",
+          "body": "Turn any track you own into a singable backing track in one pass."
+        },
+        {
+          "title": "Producers and DJs",
+          "body": "Pull an acapella or an instrumental for a remix or a mashup."
+        }
+      ],
+      "image": null
+    },
+    {
+      "id": "closing",
+      "title": "Ready to strip the vocal",
+      "body": "The vocal remover is set up on [the home page](/) and waiting: drop your song, listen, download the stems.",
+      "ctas": null
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the vocal removed perfectly?",
+      "answer": "Separation is a method's best estimate, not an edit. Clear mixes usually give a clean instrumental; vocals with heavy reverb or heavy layering can leave faint traces. Preview the result before downloading and you will know exactly what you have."
+    },
+    {
+      "question": "Does removing vocals break copyright?",
+      "answer": "No. The split does not change who owns the recording or the song. Stems from music you have the rights to are yours to work with; for commercial use of a copyrighted recording you still need permission from its rights holder. The [terms page](/terms/) gives the details."
+    },
+    {
+      "question": "Can I get the drums and bass separately too?",
+      "answer": "Yes. Besides the vocal-and-instrumental split, the tool can split song into stems: vocals, drums, bass and other, each downloadable on its own."
+    },
+    {
+      "question": "Where does my song go when I use this?",
+      "answer": "Nowhere. The split runs in your browser tab on your own device, so the file is never uploaded or stored. Close the tab and it is gone."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Instrumental Maker vocal remover",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "url": "https://instrumentalmaker.online/vocal-remover/"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://instrumentalmaker.online/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Vocal Remover",
+            "item": "https://instrumentalmaker.online/vocal-remover/"
+          }
+        ]
+      }
+    ]
+  }
+}

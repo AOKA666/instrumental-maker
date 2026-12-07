@@ -11,7 +11,7 @@ export default function TermsPage() {
       <main id="main">
         <LegalBody doc={terms} strings={uiStringsFor("en")} />
       </main>
-      <SiteFooter config={siteConfig} lastUpdated={terms.lastCheckedAt} />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

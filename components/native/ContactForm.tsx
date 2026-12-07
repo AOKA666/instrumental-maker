@@ -44,7 +44,7 @@ export function ContactForm({ strings }: { strings: UiStrings }) {
   }
 
   return (
-    <form data-shipsite-contact className="contact-form" onSubmit={submit} noValidate>
+    <form data-shipsite-contact className="contact-form" onSubmit={submit}>
       <div className="field">
         <label htmlFor="cf-email">{s.emailLabel}</label>
         <input
