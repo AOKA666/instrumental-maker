@@ -25,14 +25,15 @@ function feats(text: string): string[] {
 
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads. Checkout is not wired yet —
- * the owner's payment keys are not live — so each paid card's CTA reads the
- * plan's name ("Get Fast" / "Get Studio") and, when pressed, explains that
- * buying opens soon. No control links into /api/pay until payments go live.
+ * card shows and which yearly figures it reads. Each paid card's CTA is a
+ * checkout link (data-shipsite-checkout) into the Worker's
+ * /api/pay/checkout?plan=<tier>&period=<monthly|annual>: a signed-out visitor
+ * is sent through Google sign-in first (the owner requires sign-in before
+ * paying), a signed-in one goes straight to the hosted checkout at the
+ * price the card shows, intro offer included.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
-  const [soon, setSoon] = useState<string | null>(null);
   const p = strings.pages.pricing;
 
   return (
@@ -100,18 +101,13 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             ))}
           </ul>
           <div className="plan-cta-row">
-            <button
-              type="button"
+            <a
               className="btn btn-primary plan-cta"
-              onClick={() => setSoon("fast")}
+              href={`/api/pay/checkout?plan=fast${annual ? "&period=annual" : ""}`}
+              data-shipsite-checkout="fast"
             >
               {annual ? p.chooseFastY : p.chooseFast}
-            </button>
-            {soon === "fast" && (
-              <p className="plan-soon-note" role="status">
-                {p.comingSoonNote}
-              </p>
-            )}
+            </a>
           </div>
         </article>
 
@@ -139,18 +135,13 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             ))}
           </ul>
           <div className="plan-cta-row">
-            <button
-              type="button"
+            <a
               className="btn btn-primary plan-cta"
-              onClick={() => setSoon("studio")}
+              href={`/api/pay/checkout?plan=studio${annual ? "&period=annual" : ""}`}
+              data-shipsite-checkout="studio"
             >
               {annual ? p.chooseStudioY : p.chooseStudio}
-            </button>
-            {soon === "studio" && (
-              <p className="plan-soon-note" role="status">
-                {p.comingSoonNote}
-              </p>
-            )}
+            </a>
           </div>
         </article>
       </div>
