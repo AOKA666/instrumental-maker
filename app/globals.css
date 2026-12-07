@@ -1025,3 +1025,36 @@ a.btn-primary {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Returning-visitor "Welcome back" card (sits at the top of the tool card) */
+.welcome-back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line, #d8d3c8);
+  border-radius: 12px;
+  background: var(--surface-2, #f6f3ec);
+}
+.welcome-back .welcome-copy { min-width: 0; flex: 1 1 260px; }
+.welcome-back .welcome-title { margin: 0; font-weight: 600; font-size: 0.95rem; }
+.welcome-back .welcome-file,
+.welcome-back .welcome-note {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft, #6b6557);
+  overflow-wrap: anywhere;
+}
+.welcome-back .welcome-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+@media (max-width: 520px) {
+  .welcome-back .welcome-actions { width: 100%; }
+  .welcome-back .welcome-actions .btn { flex: 1 1 auto; }
+}
