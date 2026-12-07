@@ -47,25 +47,29 @@
     },
     {
       "id": "why-free",
-      "title": "Why it costs nothing",
-      "body": "The separation is built on published signal-processing methods: REPET, which estimates a song's repeating background, and median-based harmonic/percussive separation, which divides the rest into drums and everything else. They run as plain code in your browser on your CPU — no model to download, no GPU, no server to pay for.",
+      "title": "What you can make with the instrumental",
+      "body": "Instrumental Maker turns any song into an instrumental backing track and separate vocal stems right in your browser — no signup needed. Musicians, singers and content creators use it for practice, covers and remixes, and every stem downloads as WAV or MP3.",
       "items": [
         {
-          "title": "Your file stays yours",
-          "body": "The song never leaves your device, so there is nothing stored, nothing shared and no upload to wait for."
+          "title": "Backing tracks for practice",
+          "body": "Guitarists, pianists and vocalists rehearse over a clean instrumental of any song — the fastest way to build a practice backing track without hunting for sheet music or MIDI files."
         },
         {
-          "title": "No account",
-          "body": "No signup, no email, no password. Open the page, drop a song, take the stems."
+          "title": "Karaoke and cover versions",
+          "body": "Remove the vocals from a song to get an instant karaoke track, or record your own voice over the original instrumental for covers and auditions."
         },
         {
-          "title": "Published methods",
-          "body": "The background estimate follows [the REPET method](https://github.com/zafarrafii/REPET) (Rafii & Pardo), and the drum split follows median-filtering [harmonic/percussive separation](https://dafx10.iem.at/papers/DerryFitzGerald_DAFx10_P15.pdf) (FitzGerald, DAFx 2010). You can read exactly what the tool does, because the methods are written down."
+          "title": "Remixes, samples and content",
+          "body": "Pull drums, bass and vocals onto separate stems for remixing and sampling, or strip music out of a clip for videos and podcasts. Your file never leaves your device, so nothing is uploaded or stored."
+        },
+        {
+          "title": "Faster splits in the cloud",
+          "body": "The free split runs on your device; paid plans run the same separation on cloud hardware in seconds, with batch uploads and extra stems on Studio. See the pricing page for the exact limits."
         }
       ],
       "image": {
         "src": "/images/privacy-laptop.jpg",
-        "alt": "Headphones resting on a laptop running the split locally",
+        "alt": "Headphones resting on a laptop while a song is split into stems locally",
         "credit": "Olena Bohovyk via Pexels",
         "sourceUrl": "https://www.pexels.com/photo/black-headphones-on-a-laptop-3541365/"
       }

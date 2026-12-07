@@ -42,7 +42,7 @@
       "copyContractRef": "copy:57f7709811b376cf841c86368ccc7cf89c996e10f031c36a4e6927122c4d9ec2",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/vocal-remover/",
