@@ -273,6 +273,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "role": "about",
+      "title": "About Instrumental Maker – Who We Are & How It Works",
+      "description": "Who makes Instrumental Maker, how the free online separation tool works, what Free, Fast and Studio plans offer, and how your files and data are handled.",
+      "index": true,
+      "navLabel": "About",
+      "lastModified": "2026-12-07",
+      "canonical": "/about/"
     }
   ],
   "nav": [
@@ -283,6 +294,10 @@
     {
       "label": "Vocal Remover",
       "href": "/vocal-remover/"
+    },
+    {
+      "label": "About",
+      "href": "/about/"
     }
   ],
   "navGroups": [],

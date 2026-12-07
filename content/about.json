@@ -1,0 +1,87 @@
+{
+  "title": "About Instrumental Maker – Who We Are & How It Works",
+  "description": "Who makes Instrumental Maker, how the free online separation tool works, what Free, Fast and Studio plans offer, and how your files and data are handled.",
+  "h1": "About Instrumental Maker",
+  "heroText": "Instrumental Maker is a free online tool that turns a song into an instrumental or removes the vocal right in your browser. No signup, no install: open the page, add a track, and you are working. This page explains who runs it, how a separation is actually made, what the paid plans add, and what happens to your files.",
+  "ctas": [
+    {
+      "label": "Try the tool now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-is",
+      "title": "What Instrumental Maker is",
+      "body": "It is a browser-based audio separation tool. The separation runs on your own device, so an anonymous visitor can go from song to finished stems without creating an account — the free tier works with no signup at all, and your file never leaves your device while it processes."
+    },
+    {
+      "id": "what-it-is-for",
+      "title": "What people use it for",
+      "body": "One song in, the parts you actually need out. Three real jobs cover most visits.",
+      "items": [
+        {
+          "title": "Practice, covers and karaoke",
+          "body": "Get a backing track from any song you own and sing or play along with the original band, not an approximation."
+        },
+        {
+          "title": "Removing the vocal",
+          "body": "The vocal remover gives you an instrumental with the voice gone and an isolated vocal with the music gone."
+        },
+        {
+          "title": "Four-stem separation",
+          "body": "Split a track into vocals, drums, bass and other — each stem playable and downloadable on its own, for studying a groove or sampling a part."
+        }
+      ]
+    },
+    {
+      "id": "free-and-paid",
+      "title": "Free and paid, in one paragraph",
+      "body": "The free tier processes in your browser with no login, and the file stays on your device — you can preview and download the result without ever giving an email. The Fast and Studio subscriptions are for when the free tier is not enough: they use cloud processing to unlock longer audio, more stems and batch jobs. Speed is what the paid lane sells; the free wait simply shows progress and an estimate while it works."
+    },
+    {
+      "id": "privacy",
+      "title": "Your files and your data",
+      "body": "On the free tier your song is never uploaded, so there is nothing to store or share. When a subscription sends a job to the cloud for processing, the file is used only to make your result — it is not published or shared. The details are in the [privacy policy](/privacy/) and the [cookie policy](/cookie-policy/), and questions are welcome at [the contact page](/contact/)."
+    },
+    {
+      "id": "getting-started",
+      "title": "How to start",
+      "body": "There is nothing to set up.",
+      "items": [
+        {
+          "title": "Add a song",
+          "body": "Upload a file from your device or paste a link."
+        },
+        {
+          "title": "One click to separate",
+          "body": "Pick instrumental-plus-vocal or the four-stem layout, and start the split."
+        },
+        {
+          "title": "Listen first, then download",
+          "body": "Preview every stem before you save anything, then download what you want."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "What it is all for",
+      "body": "The moment you have a song you want to practice, sing over or sample, Instrumental Maker exists so you can start right then — no account, no install, no waiting behind a login wall. Drop your first track on [the home page](/) and hear the result for yourself."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Who runs Instrumental Maker?",
+      "answer": "An independent operator, not a studio or a label. The site is built around one tool done well: fast, honest separation for people who just need the stems. If something is unclear, the [contact page](/contact/) reaches the person behind it."
+    },
+    {
+      "question": "Do I need an account for the free tier?",
+      "answer": "No. The free tier runs entirely in your browser with no login, and the file never leaves your device. An account only becomes relevant if you want what the Fast and Studio subscriptions add."
+    }
+  ]
+}
