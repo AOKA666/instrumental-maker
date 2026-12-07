@@ -16,7 +16,7 @@ import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
-import { BottomSheet, OfferCard } from "@/components/Paywall";
+import { BottomSheet, LimitCard } from "@/components/Paywall";
 import {
   dismissWelcome,
   forgetSession,
@@ -1130,8 +1130,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 notNowLabel={t.limitNotNow}
                 keepClear={primaryRef}
               >
-                <OfferCard
-                  moment="limit"
+                <LimitCard
                   offer={{
                     id: "fast-intro",
                     tierId: "fast",
@@ -1140,9 +1139,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     href: "/api/pay/checkout?plan=fast",
                   }}
                   title={t.limitTitle}
-                  bullets={t.limitBullets}
+                  limit={{ free: 10, paid: 20, unit: "minute" }}
+                  freeLabel={t.limitFreeLabel}
+                  paidLabel={t.limitPaidLabel}
                   workaround={t.limitWorkaround}
                 />
+                <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted, inherit)", textAlign: "start" }}>
+                  {t.limitCompare}
+                </p>
               </BottomSheet>
             )}
           </div>
