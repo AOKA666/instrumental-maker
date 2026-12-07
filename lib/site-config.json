@@ -1353,13 +1353,13 @@
     }
   ],
   "footerNote": "Instrumental Maker is an independent site, not affiliated with Moises, Suno, BandLab or LALAL.AI. The free split runs in your browser and your file never leaves your device; paid plans bill through our payment provider and renew until cancelled.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "live_keys_missing",
     "deferred": [
       "live_payment_keys"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",

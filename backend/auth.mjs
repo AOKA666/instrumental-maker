@@ -15,13 +15,15 @@ function googleConfigured(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
-// The public origin Google sees. The OAuth client is registered (and Google
-// compares redirect_uri byte for byte) against one origin, so the redirect_uri
-// and the post-sign-in trips always use the site's own public address instead
-// of whatever host the request arrived on: the production Worker answers on
-// both its workers.dev host and the owner's domain, and before this both forms
-// reached Google with a redirect_uri its client did not list.
+// The public origin Google sees. Google compares redirect_uri byte for byte
+// against the origins its OAuth client lists, and the platform's client is
+// registered for each environment's own serving host: the preview's
+// workers.dev host, production the owner's domain. So the preview builds the
+// redirect_uri (and the post-sign-in trips) from the host the request
+// actually arrived on, while production pins the site's configured public
+// address so both of its hosts agree.
 function publicOrigin(env, url) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production") return url.origin;
   const configured = String(env.NEXT_PUBLIC_SITE_URL || env.SITE_URL || "").trim().replace(/\/+$/, "");
   if (configured) {
     try {
