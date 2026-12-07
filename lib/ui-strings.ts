@@ -143,9 +143,6 @@ export const uiStrings = {
       studioAnnualBilled: "billed $180 yearly",
       studioAnnualSave: "save 21%",
       freeFig: "$0",
-      comingSoon: "Coming soon",
-      comingSoonNote:
-        "Coming soon — buying opens once payments go live. The free tool needs no plan.",
       chooseFree: "Start free instead",
       chooseFast: "Get Fast",
       chooseFastY: "Get Fast yearly",

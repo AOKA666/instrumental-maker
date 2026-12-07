@@ -34,17 +34,17 @@ export default function HomePage() {
       <SiteHeader config={siteConfig} currentPath="/" />
       <main id="main">
         <div className="top-zone">
-          {/* the approved comp's first screen: hero copy in the left column,
-              the tool card in the right, one main path */}
+          {/* the approved first screen: one vertical stack — hero copy, then
+              the full-width tool card, preview and privacy line inside it */}
           <section className="stage container" id="tool">
             <div className="hero stage-hero">
               <h1>{content.h1}</h1>
               <p className="hero-lede">{rich(heroLede)}</p>
-            </div>
-            <div className="stage-tool">
-              <SplitTool strings={strings} />
-              <SampleSplit strings={strings} />
-              <p className="stage-privacy">{privacyFact}</p>
+              <div className="stage-tool">
+                <SplitTool strings={strings} />
+                <SampleSplit strings={strings} />
+                <p className="stage-privacy">{privacyFact}</p>
+              </div>
             </div>
           </section>
         </div>
