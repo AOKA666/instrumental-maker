@@ -78,11 +78,9 @@ export const uiStrings = {
     freeNote: "Free splits run on your own device. Your song never leaves this tab.",
     viewPricing: "See plans",
     limitTitle: "This file is longer than the free plan allows",
-    limitBullets: [
-      "Cloud fast lane: 60 cloud separations per month, results in seconds",
-      "Files up to 20 minutes",
-      "4-stem splits with full downloads",
-    ],
+    limitFreeLabel: "Free",
+    limitPaidLabel: "Fast",
+    limitCompare: "Studio $19/mo · save $48/yr",
     limitButton: "Get Fast — $4.50 first month",
     limitTerms: "then $9/month",
     limitWorkaround:

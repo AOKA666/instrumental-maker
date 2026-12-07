@@ -16,7 +16,17 @@ import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
-import { BottomSheet, OfferCard } from "@/components/Paywall";
+import { BottomSheet, LimitCard } from "@/components/Paywall";
+import {
+  dismissWelcome,
+  forgetSession,
+  loadSession,
+  readSessionMeta,
+  maxSourceBytes,
+  saveSession,
+  welcomeDismissed,
+  type SessionMeta,
+} from "@/lib/split/session-store";
 
 // lib/ui-strings.ts is platform-pinned this run (its copy strings change
 // through the config-patch lane) and exports no template formatter this file
@@ -157,6 +167,16 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
   const [dragOver, setDragOver] = useState(false);
   const [stalled, setStalled] = useState(false);
   const [slowStop, setSlowStop] = useState(false);
+  // Returning-visitor hook: the meta of the last finished split this browser
+  // kept (session-store). Null for a first-time visitor — nothing renders.
+  const [welcome, setWelcome] = useState<SessionMeta | null>(null);
+  const [welcomeNote, setWelcomeNote] = useState("");
+
+  useEffect(() => {
+    if (welcomeDismissed()) return;
+    setWelcome(readSessionMeta());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
@@ -411,9 +431,12 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setFrac(SPAN.finishing[0]);
       setLanes(built);
       const nextUrls: Partial<Record<LaneKey, string>> = {};
+      const wavBlobs: Partial<Record<string, Blob>> = {};
       for (let i = 0; i < built.length; i++) {
         const prebuilt = result.wavs?.get(built[i].key);
-        const url = URL.createObjectURL(prebuilt ?? encodeWav16([built[i].left, built[i].right], SR));
+        const wavBlob = prebuilt ?? encodeWav16([built[i].left, built[i].right], SR);
+        wavBlobs[built[i].key] = wavBlob;
+        const url = URL.createObjectURL(wavBlob);
         trackUrl(url);
         nextUrls[built[i].key] = url;
         touch();
@@ -435,9 +458,11 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
         setFrac(a + ((i + 1) / built.length) * (b - a));
         await new Promise((r) => setTimeout(r, 0));
       }
+      let instWav: Blob | null = null;
       if (mode === "4") {
         const inst = instrumentalOf(result);
-        const iu = URL.createObjectURL(encodeWav16(inst, SR));
+        instWav = encodeWav16(inst, SR);
+        const iu = URL.createObjectURL(instWav);
         trackUrl(iu);
         setInstUrl(iu);
         if (!mp3UrlRef.current.instrumental) {
@@ -453,6 +478,31 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       track("tool_job", { stems: mode, result: "ok" });
       setPlaying(false);
       setPhase("success");
+      // Keep this finished split on the device so a returning visitor can
+      // reopen it from the home page (session-store): best effort, never a
+      // reason to fail the run that just succeeded.
+      try {
+        if (source.size <= maxSourceBytes()) {
+          void saveSession({
+            fileName: source.name,
+            mode,
+            savedAt: Date.now(),
+            durationSec: Math.round(decoded.duration),
+            source,
+            lanes: built.map((l) => ({
+              key: l.key,
+              wav: wavBlobs[l.key] as Blob,
+              mp3: mp3BlobRef.current[l.key] ?? null,
+            })),
+            instrumental:
+              mode === "4" && instWav
+                ? { wav: instWav, mp3: mp3BlobRef.current.instrumental ?? null }
+                : null,
+          });
+        }
+      } catch {
+        /* persistence is best effort */
+      }
     } catch (err) {
       if (stalledRef.current) {
         setStalled(true);
@@ -528,6 +578,73 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setEtaSec(null);
   }, [releaseUrls]);
 
+  const pauseAll = useCallback(() => {
+    // Cancel any pending startAt() loop first: a play() still awaiting its
+    // load (WebKit can take seconds) must never fire after the visitor
+    // pressed pause — that read as "Play again did not stop playback".
+    playGenRef.current += 1;
+    audioRefs.current.forEach((el) => el?.pause());
+    setPlaying(false);
+  }, []);
+
+  // Restore the last finished split from this device's IndexedDB back into
+  // the tool: stems, MP3 exports, source file and playback state.
+  const restoreSession = useCallback(async () => {
+    let saved: Awaited<ReturnType<typeof loadSession>> = null;
+    try {
+      saved = await loadSession();
+    } catch {
+      saved = null;
+    }
+    if (!saved || !saved.lanes?.length) {
+      setWelcome(null);
+      forgetSession();
+      setWelcomeNote("That session is no longer on this device — choose a song to start a new split.");
+      return;
+    }
+    try {
+      pauseAll();
+      resetAll();
+      const nextLanes: Lane[] = [];
+      const nextUrls: Partial<Record<LaneKey, string>> = {};
+      for (const lane of saved.lanes) {
+        const decoded = await decodeAudio(new File([lane.wav], `${lane.key}.wav`));
+        const url = URL.createObjectURL(lane.wav);
+        nextLanes.push({
+          key: lane.key as LaneKey,
+          left: decoded.left,
+          right: decoded.right,
+        });
+        nextUrls[lane.key as LaneKey] = url;
+      }
+      setLanes(nextLanes);
+      setUrls(nextUrls);
+      if (saved.source) {
+        setFile(new File([saved.source], saved.fileName, { type: saved.source.type || "audio/mpeg" }));
+      }
+      if (saved.mode === "4") setStems("4");
+      for (const lane of saved.lanes) {
+        if (lane.mp3) receiveMp3(lane.key, lane.mp3);
+      }
+      if (saved.instrumental) {
+        setInstUrl(URL.createObjectURL(saved.instrumental.wav));
+        if (saved.instrumental.mp3) receiveMp3("instrumental", saved.instrumental.mp3);
+      }
+      setMutes(Object.fromEntries(nextLanes.map((l) => [l.key, false])) as Record<LaneKey, boolean>);
+      setSolos(Object.fromEntries(nextLanes.map((l) => [l.key, false])) as Record<LaneKey, boolean>);
+      setVols(Object.fromEntries(nextLanes.map((l) => [l.key, 1])) as Record<LaneKey, number>);
+      setPos(0);
+      setPlaying(false);
+      setWelcome(null);
+      setPhase("success");
+      track("session_resume", { file: saved.fileName, mode: saved.mode, seconds: saved.durationSec });
+    } catch {
+      setWelcome(null);
+      forgetSession();
+      setWelcomeNote("That session could not be reopened — choose a song to start a new split.");
+    }
+  }, [pauseAll, receiveMp3, resetAll]);
+
   const onPrimary = useCallback(() => {
     if (runningRef.current) {
       abortRef.current?.abort();
@@ -570,14 +687,6 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
 
   /* ---------- playback (one <audio> per lane, kept in sync) ---------- */
 
-  const pauseAll = useCallback(() => {
-    // Cancel any pending startAt() loop first: a play() still awaiting its
-    // load (WebKit can take seconds) must never fire after the visitor
-    // pressed pause — that read as "Play again did not stop playback".
-    playGenRef.current += 1;
-    audioRefs.current.forEach((el) => el?.pause());
-    setPlaying(false);
-  }, []);
 
   const startAt = useCallback(
     (p: number, soloMap?: Partial<Record<LaneKey, boolean>>) => {
@@ -936,6 +1045,41 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       data-state={phase === "ready" ? "idle" : phase}
       aria-label={t.accessibilityName}
     >
+      {welcome && phase === "idle" && (
+        <div className="welcome-back" data-testid="welcome-back">
+          <div className="welcome-copy">
+            <p className="welcome-title">
+              Welcome back — your last separation is still on this device.
+            </p>
+            {welcome.fileName && (
+              <p className="welcome-file">{welcome.fileName}</p>
+            )}
+            {welcomeNote && <p className="welcome-note">{welcomeNote}</p>}
+          </div>
+          <div className="welcome-actions">
+            <button
+              type="button"
+              className="btn btn-primary welcome-reopen"
+              onClick={() => {
+                void restoreSession();
+              }}
+            >
+              Reopen my last files
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary welcome-dismiss"
+              onClick={() => {
+                dismissWelcome();
+                setWelcome(null);
+                setWelcomeNote("");
+              }}
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
       <form
         noValidate
         onSubmit={(e) => {
@@ -986,8 +1130,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 notNowLabel={t.limitNotNow}
                 keepClear={primaryRef}
               >
-                <OfferCard
-                  moment="limit"
+                <LimitCard
                   offer={{
                     id: "fast-intro",
                     tierId: "fast",
@@ -996,9 +1139,14 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     href: "/api/pay/checkout?plan=fast",
                   }}
                   title={t.limitTitle}
-                  bullets={t.limitBullets}
+                  limit={{ free: 10, paid: 20, unit: "minute" }}
+                  freeLabel={t.limitFreeLabel}
+                  paidLabel={t.limitPaidLabel}
                   workaround={t.limitWorkaround}
                 />
+                <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted, inherit)", textAlign: "start" }}>
+                  {t.limitCompare}
+                </p>
               </BottomSheet>
             )}
           </div>

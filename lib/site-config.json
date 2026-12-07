@@ -42,7 +42,7 @@
       "copyContractRef": "copy:57f7709811b376cf841c86368ccc7cf89c996e10f031c36a4e6927122c4d9ec2",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-06"
+      "lastModified": "2026-12-07"
     },
     {
       "path": "/vocal-remover/",
@@ -1364,6 +1364,7 @@
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",
     "cloudflare": "5a903f4c00b74de985ccbe219f35e406",
+    "gtm": "GTM-PGZ6FQH9",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "instrumentalmaker.online"
