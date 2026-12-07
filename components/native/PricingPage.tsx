@@ -75,6 +75,11 @@ export default function PricingPage() {
               {plansSec.body ? <p className="sec-lede">{rich(plansSec.body)}</p> : null}
               <p className="sec-lede privacy-fact">{privacyFact}</p>
               <PricingPlans strings={strings} data={data} />
+              <p className="sec-lede plan-manage">
+                <a href="/api/pay/portal" data-shipsite-billing-portal>
+                  Manage or cancel your plan
+                </a>
+              </p>
             </section>
           ) : null}
           {(doc.sections ?? [])

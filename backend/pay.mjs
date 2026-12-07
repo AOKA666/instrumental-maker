@@ -275,8 +275,12 @@ export async function handlePayCheckoutLink(request, env) {
     session = null;
   }
   if (!session) {
+    // Carry this checkout through sign-in: the sign-in's return address is
+    // the checkout itself, so the buyer lands back here once signed in and
+    // goes straight to Waffo instead of pressing buy again.
+    const continueTo = `/api/pay/checkout?plan=${encodeURIComponent(plan.id)}`;
     const start = new URL("/api/auth/google/start", back);
-    start.searchParams.set("next", back);
+    start.searchParams.set("next", continueTo);
     return Response.redirect(start.toString(), 302);
   }
   if (!waffoReady(env)) return Response.redirect(`${back}?checkout=unavailable`, 302);
@@ -709,6 +713,29 @@ export async function handlePayWebhook(request, env) {
       500,
     );
   }
+}
+
+export async function handlePayPortalLink(request, env) {
+  // GET /api/pay/portal — the pricing page's "manage or cancel" control. A
+  // visitor-followable redirect chain, never raw JSON: signed-out visitors go
+  // through Google sign-in (payment needs an account) and come straight back
+  // here; a signed-in buyer lands on the account page's billing section.
+  const base = siteBase(env, request);
+  const here = "/api/pay/portal";
+  const account = `${base}/account/?billing=manage`;
+  if (!waffoReady(env)) return Response.redirect(account, 302);
+  let session = null;
+  try {
+    session = await withTimeout(sessionFor(request, env), 4000, "portal_link_session");
+  } catch {
+    session = null;
+  }
+  if (!session) {
+    const start = new URL("/api/auth/google/start", base);
+    start.searchParams.set("next", here);
+    return Response.redirect(start.toString(), 302);
+  }
+  return Response.redirect(account, 302);
 }
 
 export async function handlePayPortal(request, env) {

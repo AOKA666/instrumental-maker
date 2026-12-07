@@ -7,7 +7,7 @@ import { json } from "./util.mjs";
 import { ensureSchema } from "./schema.mjs";
 import { handleContact, handleEvents } from "./site.mjs";
 import { handleAuthMe, handleAuthConfig, handleAuthStart, handleAuthCallback, handleLogout } from "./auth.mjs";
-import { handlePayPlan, handlePayStatus, handlePayCheckout, handlePayCheckoutLink, handlePayWebhook, handlePayPortal } from "./pay.mjs";
+import { handlePayPlan, handlePayStatus, handlePayCheckout, handlePayCheckoutLink, handlePayWebhook, handlePayPortal, handlePayPortalLink } from "./pay.mjs";
 import { handleCloudStatus, handleSplitCreate, handleSplitGet, handleSplitFile } from "./splitCloud.mjs";
 
 export async function handleApi(request, env, ctx) {
@@ -45,6 +45,7 @@ async function routeApi(request, env, ctx) {
   if (path === "/api/pay/checkout" && method === "POST") return handlePayCheckout(request, env);
   if (path === "/api/pay/webhook" && method === "POST") return handlePayWebhook(request, env);
   if (path === "/api/pay/portal" && method === "POST") return handlePayPortal(request, env);
+  if (path === "/api/pay/portal" && method === "GET") return handlePayPortalLink(request, env);
 
   if (path === "/api/split/cloud/status" && method === "GET") return handleCloudStatus(request, env);
   if (path === "/api/split/cloud" && method === "POST") return handleSplitCreate(request, env, ctx);

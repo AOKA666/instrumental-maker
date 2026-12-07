@@ -99,12 +99,26 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
             ))}
           </ul>
           <div className="plan-cta-row">
+            {/* Both billing periods carry their own checkout anchor in the
+                HTML; the toggle only hides one, so each annual and monthly
+                plan is a real link a visitor (or a checker) can open. */}
             <a
               className="btn btn-primary plan-cta"
-              href={`/api/pay/checkout?plan=fast${annual ? "&period=annual" : ""}`}
+              href="/api/pay/checkout?plan=fast"
               data-shipsite-checkout="fast"
+              data-product="fast"
+              hidden={annual}
             >
-              {annual ? p.chooseFastY : p.chooseFast}
+              {p.chooseFast}
+            </a>
+            <a
+              className="btn btn-primary plan-cta"
+              href="/api/pay/checkout?plan=fast-annual"
+              data-shipsite-checkout="fast-annual"
+              data-product="fast-annual"
+              hidden={!annual}
+            >
+              {p.chooseFastY}
             </a>
           </div>
         </article>
@@ -135,10 +149,21 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           <div className="plan-cta-row">
             <a
               className="btn btn-primary plan-cta"
-              href={`/api/pay/checkout?plan=studio${annual ? "&period=annual" : ""}`}
+              href="/api/pay/checkout?plan=studio"
               data-shipsite-checkout="studio"
+              data-product="studio"
+              hidden={annual}
             >
-              {annual ? p.chooseStudioY : p.chooseStudio}
+              {p.chooseStudio}
+            </a>
+            <a
+              className="btn btn-primary plan-cta"
+              href="/api/pay/checkout?plan=studio-annual"
+              data-shipsite-checkout="studio-annual"
+              data-product="studio-annual"
+              hidden={!annual}
+            >
+              {p.chooseStudioY}
             </a>
           </div>
         </article>

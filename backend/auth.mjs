@@ -84,7 +84,17 @@ export async function handleAuthStart(request, env) {
     return Response.redirect(page.toString(), 302);
   }
   const url = new URL(request.url);
-  const payload = `${Date.now() + 600_000}.${randomHex(8)}`;
+  // Carry the address to continue to (the checkout or the billing portal the
+  // visitor was on their way to) inside the signed state, so it survives
+  // Google's round trip and the callback can send the buyer straight on.
+  const rawNext = url.searchParams.get("next") ?? "";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\") && !rawNext.includes("\n")
+      ? rawNext
+      : "/account/";
+  const exp = Date.now() + 600_000;
+  const nonce = randomHex(8);
+  const payload = [String(exp), nonce, Buffer.from(next).toString("base64url")].join(".");
   const state = `${payload}.${await hmacHex(env.GOOGLE_CLIENT_SECRET, payload)}`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -109,7 +119,21 @@ export async function handleAuthCallback(request, env) {
   const dot = state.lastIndexOf(".");
   const payload = dot > 0 ? state.slice(0, dot) : "";
   const signature = dot > 0 ? state.slice(dot + 1) : "";
-  const [expRaw, nonce = ""] = payload.split(".");
+  const payloadParts = payload.split(".");
+  const expRaw = payloadParts[0] ?? "";
+  const nonce = payloadParts[1] ?? "";
+  const nextB64 = payloadParts.slice(2).join(".");
+  let next = "/account/";
+  if (nextB64) {
+    try {
+      const decoded = Buffer.from(nextB64, "base64url").toString();
+      if (decoded.startsWith("/") && !decoded.startsWith("//") && !decoded.includes("\\") && !decoded.includes("\n")) {
+        next = decoded;
+      }
+    } catch {
+      /* keep the default */
+    }
+  }
   const exp = Number(expRaw);
   const expected = await hmacHex(env.GOOGLE_CLIENT_SECRET, payload);
   if (!exp || exp < Date.now() || !nonce || signature !== expected) {
@@ -173,7 +197,7 @@ export async function handleAuthCallback(request, env) {
   } catch {
     return json({ error: "auth_storage_failed", detail: "The session could not be stored; sign-in did not complete." }, 503);
   }
-  const headers = new Headers({ location: `${publicOrigin(env, url)}/account/`, "cache-control": "no-store" });
+  const headers = new Headers({ location: `${publicOrigin(env, url)}${next}`, "cache-control": "no-store" });
   headers.append(
     "set-cookie",
     `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86_400}`,

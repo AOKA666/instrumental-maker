@@ -120,7 +120,7 @@
     },
     {
       "question": "How do I cancel?",
-      "answer": "Cancel any time from your account page. Cancelling stops the next charge immediately; you keep your plan and its remaining cloud generations until the end of the period you already paid for. There is no cancellation fee."
+      "answer": "Cancel any time from the billing portal at /api/pay/portal — the \u201cManage or cancel your plan\u201d link under the plans above. It signs you in and opens your account's billing section, where cancelling stops the next charge immediately; you keep your plan and its remaining cloud generations until the end of the period you already paid for. There is no cancellation fee."
     },
     {
       "question": "Can I get a refund?",
