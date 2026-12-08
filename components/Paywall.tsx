@@ -43,7 +43,7 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price: "Get Fast — $4.50 first month". */
   button: string;
   /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
   terms: string | null;
@@ -147,6 +147,18 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
 
 // ---- Marks ----
 
+/** Selling funnel: a shown paywall card reports paywall_shown once, with its moment and offer. */
+function usePaywallShown(moment: PaywallMoment, offer: PaywallOffer, marks: Marks, shown: boolean): void {
+  useEffect(() => {
+    if (!shown) return;
+    track("paywall_shown", {
+      moment,
+      offer_id: offer.id,
+      ...(marks.variant && TAG.test(marks.variant) ? { variant: marks.variant } : {}),
+    });
+  }, [moment, offer.id, marks.variant, shown]);
+}
+
 function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
   const out: Record<string, string> = { "data-shipsite-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
@@ -229,6 +241,7 @@ export type OfferCardProps = Marks & {
 
 export function OfferCard({ moment = "result", offer, title, bullets, workaround, headingLevel = 3, ...marks }: OfferCardProps) {
   const mine = useMomentSlot(moment, marks.experiment);
+  usePaywallShown(moment, offer, marks, Boolean(mine && offerIsShowable(offer) && title.trim()));
   const titleId = useTitleId();
   if (!mine || !offerIsShowable(offer) || !title.trim()) return null;
   const shown = bullets.map((line) => line.trim()).filter(Boolean).slice(0, 3);
@@ -279,6 +292,7 @@ export type WaitCompareProps = Marks & {
 
 export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel, paidLabel, lang, formatSeconds, headingLevel = 3, ...marks }: WaitCompareProps) {
   const mine = useMomentSlot("wait", marks.experiment);
+  usePaywallShown("wait", offer, marks, Boolean(mine && offerIsShowable(offer) && title.trim() && waitIsComparable(freeSeconds, paidSeconds)));
   const titleId = useTitleId();
   if (!mine || !offerIsShowable(offer) || !title.trim() || !waitIsComparable(freeSeconds, paidSeconds)) return null;
   const free = freeSeconds as number;
@@ -344,6 +358,8 @@ export type LimitCardProps = Marks & {
 
 export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
   const mine = useMomentSlot("limit", marks.experiment);
+  const comparable = allowanceIsComparable(limit) && (limit.paid === null ? Boolean(unlimitedLabel?.trim()) : true);
+  usePaywallShown("limit", offer, marks, Boolean(mine && offerIsShowable(offer) && title.trim() && comparable));
   const titleId = useTitleId();
   if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
   if (limit.paid === null && !unlimitedLabel?.trim()) return null;

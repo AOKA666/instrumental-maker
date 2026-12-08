@@ -1144,8 +1144,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                   paidLabel={t.limitPaidLabel}
                   workaround={t.limitWorkaround}
                 />
-                <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted, inherit)", textAlign: "start" }}>
-                  {t.limitCompare}
+                <p className="limit-compare" style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted, inherit)", textAlign: "start" }}>
+                  <a href="/api/pay/checkout?plan=studio" data-shipsite-checkout data-product="studio">
+                    {t.limitCompare}
+                  </a>
                 </p>
               </BottomSheet>
             )}
