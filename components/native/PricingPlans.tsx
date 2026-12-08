@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type UiStrings } from "@/lib/ui-strings";
+import { track } from "@/lib/track";
 
 export type PlanData = {
   nameFree: string;
@@ -23,15 +24,99 @@ function feats(text: string): string[] {
     .filter(Boolean);
 }
 
+type PromptState = {
+  /** The plan's display name ("Fast"). */
+  planName: string;
+  /** The checkout the visitor returns to after signing in. */
+  next: string;
+  /** What the visitor will pay, in the card's own figures. */
+  price: string;
+};
+
 /**
  * The pricing cards. The billing toggle switches which price block each paid
- * card shows and which yearly figures it reads. Each paid card's CTA is the
- * checkout link (data-shipsite-checkout): /api/pay/checkout sends a signed-out
- * visitor to sign in first, then to the payment provider.
+ * card shows and which yearly figures it reads.
+ *
+ * Each paid card's CTA is the checkout link (data-shipsite-checkout): the
+ * click is handled here instead of a blind navigation, so a signed-out
+ * visitor gets a visible prompt — "sign in to buy this plan" with the price —
+ * instead of being dropped on Google's sign-in page with nothing said. A
+ * signed-in visitor goes straight to /api/pay/checkout?plan=…, which opens
+ * Waffo's hosted checkout.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [prompt, setPrompt] = useState<PromptState | null>(null);
+  const signInCtaRef = useRef<HTMLAnchorElement | null>(null);
   const p = strings.pages.pricing;
+
+  // The prices on this page are shown: the funnel records the view, and the
+  // billing toggle makes the figures change, so it is recorded again.
+  useEffect(() => {
+    track("price_view", { billing: annual ? "annual" : "monthly" });
+  }, [annual]);
+
+  useEffect(() => {
+    if (!prompt) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPrompt(null);
+    };
+    window.addEventListener("keydown", onKey);
+    // Move the focus into the prompt so keyboard and screen-reader visitors
+    // land on the sign-in button rather than on the page behind it.
+    signInCtaRef.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prompt]);
+
+  /** Is there a session? The free tool needs none; a paid plan does. */
+  async function signedIn(): Promise<boolean> {
+    try {
+      const res = await fetch("/api/auth/me", {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+      });
+      if (!res.ok) return false;
+      const body = (await res.json()) as { authenticated?: boolean };
+      return Boolean(body?.authenticated);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * The CTA press: show the pressed state at once, then either open the
+   * checkout (signed in) or the sign-in prompt (signed out).
+   */
+  async function startCheckout(
+    key: string,
+    checkoutUrl: string,
+    promptState: Omit<PromptState, "next">,
+  ): Promise<void> {
+    if (busy) return;
+    setBusy(key);
+    track("cta_click", { moment: "pricing_card", plan: key });
+    const isSignedIn = await signedIn();
+    if (isSignedIn) {
+      track("checkout_started", { plan: key });
+      window.location.href = checkoutUrl;
+      return;
+    }
+    track("signin_required", { plan: key });
+    setBusy(null);
+    setPrompt({ ...promptState, next: checkoutUrl });
+  }
+
+  const signInHref = prompt
+    ? `/api/auth/google/start?next=${encodeURIComponent(prompt.next)}`
+    : "#";
+
+  const fastPrice = annual
+    ? `${p.fastAnnualFig}${p.perMonth} — ${p.fastAnnualBilled}`
+    : `${p.introPrice} ${p.firstMonth}, ${p.thenNote}`;
+  const studioPrice = annual
+    ? `${p.studioAnnualFig}${p.perMonth} — ${p.studioAnnualBilled}`
+    : `${p.studioFig}${p.perMonth}`;
 
   return (
     <>
@@ -106,8 +191,16 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-shipsite-moment="pricing_card"
               data-product="fast"
               hidden={annual}
+              aria-busy={busy === "fast"}
+              onClick={(event) => {
+                event.preventDefault();
+                void startCheckout("fast", "/api/pay/checkout?plan=fast_monthly", {
+                  planName: data.nameFast,
+                  price: fastPrice,
+                });
+              }}
             >
-              {p.chooseFast}
+              {busy === "fast" ? p.openingCheckout : p.chooseFast}
             </a>
             <a
               className="btn btn-primary plan-cta"
@@ -117,8 +210,16 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-shipsite-moment="pricing_card"
               data-product="fast-annual"
               hidden={!annual}
+              aria-busy={busy === "fast-annual"}
+              onClick={(event) => {
+                event.preventDefault();
+                void startCheckout("fast-annual", "/api/pay/checkout?plan=fast-annual", {
+                  planName: data.nameFast,
+                  price: fastPrice,
+                });
+              }}
             >
-              {p.chooseFastY}
+              {busy === "fast-annual" ? p.openingCheckout : p.chooseFastY}
             </a>
           </div>
         </article>
@@ -155,8 +256,16 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-shipsite-moment="pricing_card"
               data-product="studio"
               hidden={annual}
+              aria-busy={busy === "studio"}
+              onClick={(event) => {
+                event.preventDefault();
+                void startCheckout("studio", "/api/pay/checkout?plan=studio_monthly", {
+                  planName: data.nameStudio,
+                  price: studioPrice,
+                });
+              }}
             >
-              {p.chooseStudio}
+              {busy === "studio" ? p.openingCheckout : p.chooseStudio}
             </a>
             <a
               className="btn btn-primary plan-cta"
@@ -166,12 +275,61 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-shipsite-moment="pricing_card"
               data-product="studio-annual"
               hidden={!annual}
+              aria-busy={busy === "studio-annual"}
+              onClick={(event) => {
+                event.preventDefault();
+                void startCheckout("studio-annual", "/api/pay/checkout?plan=studio-annual", {
+                  planName: data.nameStudio,
+                  price: studioPrice,
+                });
+              }}
             >
-              {p.chooseStudioY}
+              {busy === "studio-annual" ? p.openingCheckout : p.chooseStudioY}
             </a>
           </div>
         </article>
       </div>
+
+      {prompt ? (
+        <div className="signin-prompt-backdrop" onClick={() => setPrompt(null)}>
+          <div
+            className="signin-prompt"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signin-prompt-title"
+            data-shipsite-signin-prompt=""
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 className="signin-prompt-title" id="signin-prompt-title">
+              {p.signInTitle.replace("{plan}", prompt.planName)}
+            </h3>
+            <p className="signin-prompt-price">
+              {p.signInPrice.replace("{price}", prompt.price)}
+            </p>
+            <p className="signin-prompt-body">{p.signInBody}</p>
+            <div className="signin-prompt-actions">
+              <a
+                className="btn btn-primary signin-prompt-cta"
+                href={signInHref}
+                ref={signInCtaRef}
+                data-shipsite-signin-cta=""
+                data-shipsite-moment="pricing_signin"
+                data-product={prompt.planName}
+                onClick={() => track("signin_started", { plan: prompt.planName })}
+              >
+                {p.signInCta}
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary signin-prompt-cancel"
+                onClick={() => setPrompt(null)}
+              >
+                {p.cancel}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <p className="plan-manage">
         <a className="quiet-link" href="/api/pay/portal" data-shipsite-billing-portal="">

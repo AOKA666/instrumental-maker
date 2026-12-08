@@ -33,6 +33,11 @@
       ]
     },
     {
+      "id": "breach-of-terms",
+      "title": "Your responsibilities, and what happens if you break these terms",
+      "body": "You must not use Instrumental Maker to do anything unlawful, and you must not use it to take or damage someone else's rights. That means: no processing music you have no right to use, no removing or defeating any copy protection on a recording, no using the service to distribute or sell content you are not licensed to, no abusing, overloading or attacking the service or the people who use it, and no sharing, reselling or automating your paid plan beyond what the plan allows.\n\nWhat we may do if you break these terms: we may limit or suspend your use of the service, freeze or close your account, and cancel any subscription you hold. When we cancel a subscription for a breach, we do not refund the part of the paid period you have already used, and any cloud generations you have already spent stay spent.\n\nWhere we can, we tell you which rule you broke and give you a chance to put it right before we close an account. Some breaches — such as using the service for unlawful activity — end the account straight away."
+    },
+    {
       "id": "liability",
       "title": "Our responsibility",
       "body": "We provide the service as it is, without a promise that every split is perfect: separation quality depends on the song. We are not responsible for how you use the results, for losses caused by the service being unavailable, or for disputes over rights in music you process."
