@@ -354,18 +354,20 @@ export type LimitCardProps = Marks & {
   formatValue?: (value: number) => string;
   /** The card's id, for the control's aria-describedby. */
   id?: string;
+  /** The funnel moment this card belongs to; "limit" unless the caller says otherwise. */
+  moment?: PaywallMoment;
 };
 
-export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, ...marks }: LimitCardProps) {
-  const mine = useMomentSlot("limit", marks.experiment);
+export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimitedLabel, workaround, lang, formatValue, id, moment = "limit", ...marks }: LimitCardProps) {
+  const mine = useMomentSlot(moment, marks.experiment);
   const comparable = allowanceIsComparable(limit) && (limit.paid === null ? Boolean(unlimitedLabel?.trim()) : true);
-  usePaywallShown("limit", offer, marks, Boolean(mine && offerIsShowable(offer) && title.trim() && comparable));
+  usePaywallShown(moment, offer, marks, Boolean(mine && offerIsShowable(offer) && title.trim() && comparable));
   const titleId = useTitleId();
   if (!mine || !offerIsShowable(offer) || !title.trim() || !allowanceIsComparable(limit)) return null;
   if (limit.paid === null && !unlimitedLabel?.trim()) return null;
   const say = formatValue ?? ((value: number) => formatAllowance(value, limit.unit, lang));
   return (
-    <div id={id} role="group" aria-labelledby={titleId} {...cardMarks("limit", offer, marks)} style={look.card}>
+    <div id={id} role="group" aria-labelledby={titleId} {...cardMarks(moment, offer, marks)} style={look.card}>
       <p id={titleId} role="alert" style={look.title}>{title}</p>
       <dl style={look.facts}>
         <div style={look.fact}>
@@ -377,7 +379,7 @@ export function LimitCard({ offer, title, limit, freeLabel, paidLabel, unlimited
           <dd style={look.factValue}>{limit.paid === null ? unlimitedLabel : say(limit.paid)}</dd>
         </div>
       </dl>
-      <Checkout moment="limit" offer={offer} marks={marks} />
+      <Checkout moment={moment} offer={offer} marks={marks} />
       {workaround?.trim() ? <p style={look.aside}>{workaround}</p> : null}
     </div>
   );
