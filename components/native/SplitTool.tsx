@@ -1322,6 +1322,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                     className="btn btn-primary"
                     href={instUrl}
                     download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                    onClick={() => track("export", { format: "wav", stem: "instrumental" })}
                   >
                     {t.downloadInstrumental} WAV
                   </a>
@@ -1330,6 +1331,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                       className="quiet-link"
                       href={mp3Urls["instrumental"]}
                       download={stemFileName(file?.name ?? "song", "instrumental", "mp3")}
+                      onClick={() => track("export", { format: "mp3", stem: "instrumental" })}
                     >
                       {t.downloadInstrumental} MP3
                     </a>
@@ -1436,6 +1438,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           className="btn btn-primary btn-dl"
                           href={urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", "instrumental", "wav")}
+                          onClick={() => track("export", { format: "wav", stem: "instrumental" })}
                         >
                           {t.downloadInstrumental} WAV
                         </a>
@@ -1446,6 +1449,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                             href={urls[lane.key]}
                             download={stemFileName(file?.name ?? "song", stem, "wav")}
                             aria-label={`Download ${lane.key} WAV`}
+                            onClick={() => track("export", { format: "wav", stem: lane.key })}
                           >
                             {t.wavLabel}
                           </a>
@@ -1457,6 +1461,7 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                           href={mp3Urls[lane.key]}
                           download={stemFileName(file?.name ?? "song", laneLabel(lane.key), "mp3")}
                           aria-label={`Download ${lane.key} MP3`}
+                          onClick={() => track("export", { format: "mp3", stem: lane.key })}
                         >
                           {t.mp3Label}
                         </a>
