@@ -273,6 +273,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-06"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "role": "about",
+      "title": "About Instrumental Maker",
+      "description": "What Instrumental Maker is, how the vocal remover and stem splitter work in the browser, and who it serves: karaoke singers, cover artists, DJs and creators.",
+      "index": true,
+      "navLabel": "About",
+      "lastModified": "2026-12-08",
+      "canonical": "/about/"
     }
   ],
   "nav": [
@@ -283,6 +294,10 @@
     {
       "label": "Vocal Remover",
       "href": "/vocal-remover/"
+    },
+    {
+      "label": "About",
+      "href": "/about/"
     }
   ],
   "navGroups": [],

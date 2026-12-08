@@ -10,6 +10,10 @@ export default function CookiePolicyPage() {
       <SiteHeader config={siteConfig} currentPath="/cookie-policy/" />
       <main id="main">
         <LegalBody doc={cookies} strings={uiStringsFor("en")} />
+        <p className="legal-related">
+          Who runs this site and how the tool works:{" "}
+          <a href="/about/">read about Instrumental Maker</a>.
+        </p>
       </main>
       <SiteFooter config={siteConfig} />
     </>

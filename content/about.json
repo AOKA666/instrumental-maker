@@ -1,0 +1,109 @@
+{
+  "title": "About Instrumental Maker",
+  "description": "What Instrumental Maker is, how the vocal remover and stem splitter work in the browser, and who it serves: karaoke singers, cover artists, DJs and creators.",
+  "h1": "About Instrumental Maker",
+  "heroText": "Instrumental Maker is a browser-based vocal remover and instrumental maker. Drop in a song and it splits into vocals, instrumental and stems — no app to install, no account to create. This page explains what it does, how a split actually happens, and what happens to your file along the way.",
+  "ctas": [
+    {
+      "label": "Try a separation now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-does",
+      "title": "What Instrumental Maker does",
+      "body": "One song in, finished tracks out. Every split gives you the pieces you actually need, each playable on its own before you save anything.",
+      "items": [
+        {
+          "title": "A backing track from any song",
+          "body": "The instrumental with the vocal removed, ready to sing over, practice with or build on."
+        },
+        {
+          "title": "A karaoke version",
+          "body": "The same split put to work: press play on the instrumental and sing along, straight from the browser."
+        },
+        {
+          "title": "An acapella or a clean instrumental",
+          "body": "The isolated vocal on its own track, or the music without it — for covers, remixes, mashups and sampling."
+        }
+      ]
+    },
+    {
+      "id": "free-to-start",
+      "title": "Free to start, no account",
+      "body": "You can separate a short song at no cost, without signing up for anything: no email, no login, no trial clock. The free tier runs the split on your own device, so your file never leaves it — it is processed in your browser tab and saved only where you choose to save it. When you are done, close the tab and the audio is gone."
+    },
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps, and the page is already set up for the split when it loads.",
+      "items": [
+        {
+          "title": "Upload a song",
+          "body": "Pick the file from your device. On the free tier nothing is uploaded anywhere — the file stays in your browser."
+        },
+        {
+          "title": "Pick the separation",
+          "body": "Choose vocals plus instrumental, or the full stem layout with drums, bass and other on their own tracks."
+        },
+        {
+          "title": "Preview and download",
+          "body": "Play each track back, check the result, then download the ones you want as WAV or MP3."
+        }
+      ]
+    },
+    {
+      "id": "who-it-is-for",
+      "title": "Who it is for",
+      "body": "Anyone who has a song and needs its parts, right now, without an install or a signup wall.",
+      "items": [
+        {
+          "title": "Karaoke singers",
+          "body": "Turn a track you own into a singable backing track in one pass."
+        },
+        {
+          "title": "Cover artists",
+          "body": "Sing or play over the original arrangement instead of an approximation."
+        },
+        {
+          "title": "DJs",
+          "body": "Pull acapellas and instrumentals for mashups and edits."
+        },
+        {
+          "title": "Content creators",
+          "body": "Get clean background tracks for videos without the original vocal getting in the way."
+        },
+        {
+          "title": "Music students",
+          "body": "Isolate a part to study it, or practice along with the rest of the band."
+        }
+      ]
+    },
+    {
+      "id": "paid-options",
+      "title": "When you need more",
+      "body": "The free tier stays available, always. Paid plans exist for the jobs it is not built for: longer files, cloud processing, and 6-stem separation. There are two of them — Fast, for quick results on bigger files, and Studio, the full option with the deepest stem split. The [pricing page](/pricing/) lays out both."
+    },
+    {
+      "id": "reach-us",
+      "title": "Reaching us",
+      "body": "Questions, a bug, or a separation that came out wrong? The [contact page](/contact/) has a working way to get in touch, and a real person reads it. How your data is handled is written down on the [cookie policy](/cookie-policy/) page, and paid subscriptions and their refunds are covered on the [refund policy](/refund-policy/) page."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the free tier put my song on a server?",
+      "answer": "No. Free separations run on your own device inside the browser tab, so the audio is never uploaded or stored anywhere else. Cloud processing is a paid-plan feature — it exists for speed and longer files, and only paid plans use it."
+    },
+    {
+      "question": "Why is there a paid tier at all?",
+      "answer": "Because some jobs outgrow a device: files too long for a browser to handle smoothly, splits into six stems instead of four, and processing that finishes faster in the cloud. The paid plans — Fast and Studio — are those upgrades; everything the free tier does today stays free."
+    }
+  ]
+}

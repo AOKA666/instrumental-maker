@@ -991,6 +991,8 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .legal h2 { font-family: var(--font-display, "Gabarito", sans-serif); font-size: 21px; margin: 44px 0 10px; }
 .legal section p { color: var(--text-muted, #a9bab1); line-height: 1.6; margin: 0 0 12px; }
 .legal .table-wrap { margin: 14px 0 6px; }
+.legal-related { max-width: 72ch; margin: 28px 0 0; color: var(--text-muted, #a9bab1); line-height: 1.6; }
+.legal-related a { color: var(--secondary, #f2b34c); }
 .legal a, .page-sec a, .faq a { color: var(--secondary, #f2b34c); }
 .next-tool { margin-top: 36px; }
 
