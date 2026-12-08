@@ -23,6 +23,15 @@ export default function AboutPage({ route, content, config }: NativeRouteProps) 
   const strings = uiStringsFor("en");
   const copy = content as AboutContent;
   const faq = copy.faq ?? [];
+  // The freshness line follows the route's real last content change (the same
+  // date the sitemap reports), so it can never drift from the copy.
+  const updatedIso = route.lastModified ?? "2026-12-08";
+  const updatedLabel = new Date(`${updatedIso}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
   return (
     <div className="page">
@@ -34,7 +43,7 @@ export default function AboutPage({ route, content, config }: NativeRouteProps) 
             <h1>{copy.h1}</h1>
             <p className="hero-lede">{rich(copy.heroText)}</p>
             <p className="freshness">
-              <time dateTime="2026-12-08">Last updated 8 December 2026</time>
+              <time dateTime={updatedIso}>Last updated {updatedLabel}</time>
             </p>
             {copy.ctas?.length ? (
               <div className="hero-ctas">
