@@ -159,6 +159,13 @@ export const uiStrings = {
       chooseFastY: "Get Fast yearly",
       chooseStudio: "Get Studio",
       chooseStudioY: "Get Studio yearly",
+      openingCheckout: "Opening checkout…",
+      signInTitle: "Sign in to buy the {plan} plan",
+      signInPrice: "You will pay {price}.",
+      signInBody:
+        "Sign in with Google to continue to checkout. We use your Google account to confirm it is you and to attach the plan to your account — the fast tool works without an account.",
+      signInCta: "Sign in with Google",
+      cancel: "Cancel",
     },
     contact: {
       emailLabel: "Your email",

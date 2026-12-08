@@ -928,6 +928,56 @@ figcaption { font-size: 14px; color: var(--text-faint); padding: 10px 14px; }
 .plan-cta { margin-top: 0; }
 .page-sec p, .sec-body { max-width: 72ch; }
 .plan-alt { margin-top: 4px; }
+/* The billing toggle hides one CTA with the `hidden` attribute; an author
+   display rule on .btn would otherwise beat the UA [hidden] rule. */
+.plan-cta[hidden] { display: none; }
+
+/* ---------- the pricing card's sign-in prompt ---------- */
+.signin-prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 16, 13, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.signin-prompt {
+  background: var(--surface, #16261f);
+  border: 1px solid var(--line-strong, #3c544c);
+  border-radius: var(--radius, 16px);
+  padding: 26px 24px;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.signin-prompt-title {
+  font-family: var(--font-display, "Gabarito", sans-serif);
+  font-size: 21px;
+  margin: 0;
+}
+.signin-prompt-price {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text, #eef2ec);
+  margin: 0;
+}
+.signin-prompt-body {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-muted, #a9bab1);
+  margin: 0;
+}
+.signin-prompt-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.signin-prompt-cta, .signin-prompt-cancel { min-height: 48px; }
+@media (max-width: 560px) {
+  .signin-prompt-actions { flex-direction: column; }
+  .signin-prompt-actions .btn { width: 100%; }
+}
 
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .table-wrap caption { text-align: left; color: var(--text-muted, #a9bab1); font-size: 14px; padding-bottom: 10px; }
