@@ -86,6 +86,17 @@ export const uiStrings = {
     limitWorkaround:
       "Still free: trim the file to 10 minutes and split it right here on your device.",
     limitNotNow: "Not now",
+    // The paid card that sits under a finished split: the value just delivered,
+    // two or three Fast entitlements, and the free path that still works.
+    resultOfferTitle: "Your instrumental is ready — take the cloud fast lane next time",
+    resultOfferBullet1: "60 cloud separations a month, done in seconds",
+    resultOfferBullet2: "Files up to 20 minutes",
+    resultOfferBullet3: "Priority processing",
+    resultOfferFree: "The on-device split stays free — your song never leaves this tab.",
+    // The soft wait line shown while a cloud separation runs.
+    waitOfferLine: "Waiting on the cloud? Fast plan jobs come back in seconds.",
+    waitOfferLink: "Make it faster in the cloud",
+    waitOfferDismiss: "Dismiss",
     reset: "Split another song",
     primaryStop: "Stop the split",
     stoppedNote: "Split stopped. Your song is still chosen — press the button to start again.",

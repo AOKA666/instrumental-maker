@@ -16,7 +16,7 @@ import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
 import { detectTempoKey, type TempoKeyResult } from "@/lib/split/analysis";
 import { type UiStrings } from "@/lib/ui-strings";
 import { track } from "@/lib/track";
-import { BottomSheet, LimitCard } from "@/components/Paywall";
+import { BottomSheet, LimitCard, OfferCard, WaitCompare } from "@/components/Paywall";
 import {
   dismissWelcome,
   forgetSession,
@@ -69,8 +69,20 @@ let toolStartSent = false;
 function trackToolStart(stems: "2" | "4"): void {
   if (toolStartSent) return;
   toolStartSent = true;
-  track("tool_start", { stems });
+  track("tool_start", { path: "local", stems });
 }
+
+// The one paid choice this tool offers, wherever it is shown: Fast at its
+// first-month price, with the price and terms the pricing contract fixes.
+// The result card and the free-limit card share this offer, so a visitor
+// meets the same deal wherever the paywall appears.
+const FAST_INTRO_OFFER = {
+  id: "fast-intro",
+  tierId: "fast",
+  button: "Get Fast — $4.50 first month",
+  terms: "then $9/month",
+  href: "/api/pay/checkout?plan=fast",
+} as const;
 
 function sampleCreditLine(t: UiStrings["tool"]) {
   return (
@@ -144,6 +156,8 @@ const PauseIcon = () => (
 export function SplitTool({ strings }: { strings: UiStrings }) {
   const t = strings.tool;
   const [phase, setPhase] = useState<Phase>("idle");
+  const [waitNoteDismissed, setWaitNoteDismissed] = useState(false);
+  const waitCtaFiredRef = useRef(false);
   const [file, setFile] = useState<File | null>(null);
   const [stems, setStems] = useState<"2" | "4">("2");
   const [stage, setStage] = useState<MyStage>("reading");
@@ -338,6 +352,10 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setPhase("working");
     setStage("reading");
     track("task_start", { stems: mode });
+    // The free path counts in the same funnel as the cloud one: one tool_start
+    // when this run's split begins. The guard above makes it fire once per
+    // run, never twice on a re-render or a retry.
+    track("tool_start", { path: "local", stems: mode });
     setFrac(0);
     setSegInfo(null);
     setEtaSec(null);
@@ -475,6 +493,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
       setVols(Object.fromEntries(built.map((l) => [l.key, 1])) as Partial<Record<LaneKey, number>>);
       setPos(0);
       track("task_complete", { stems: mode });
+      // The free path's finished result counts in the funnel too, with the
+      // same event name and props shape the cloud path uses.
+      track("result", { path: "local", stems: mode });
       track("tool_job", { stems: mode, result: "ok" });
       setPlaying(false);
       setPhase("success");
@@ -1131,13 +1152,8 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 keepClear={primaryRef}
               >
                 <LimitCard
-                  offer={{
-                    id: "fast-intro",
-                    tierId: "fast",
-                    button: t.limitButton,
-                    terms: t.limitTerms,
-                    href: "/api/pay/checkout?plan=fast",
-                  }}
+                  moment="limit"
+                  offer={FAST_INTRO_OFFER}
                   title={t.limitTitle}
                   limit={{ free: 10, paid: 20, unit: "minute" }}
                   freeLabel={t.limitFreeLabel}
@@ -1243,6 +1259,40 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 <span>{format(t.etaNote, { minutes: String(Math.max(1, Math.ceil(etaSec / 60))) })}</span>
               )}
             </p>
+            {phase === "working" && !waitNoteDismissed && (
+              <p
+                className="wait-offer-line"
+                data-shipsite-paywall="wait"
+                data-shipsite-moment="wait"
+                data-shipsite-offer="fast-intro"
+                style={{ margin: "0.35rem 0 0", fontSize: "0.875rem", color: "var(--text-muted, inherit)" }}
+              >
+                <span>{t.waitOfferLine} </span>
+                <a
+                  href="/api/pay/checkout?plan=fast"
+                  data-shipsite-checkout
+                  data-product="fast"
+                  data-shipsite-moment="wait"
+                  data-shipsite-offer="fast-intro"
+                  data-shipsite-cta="wait"
+                  onClick={() => {
+                    if (waitCtaFiredRef.current) return;
+                    waitCtaFiredRef.current = true;
+                    track("cta_click", { moment: "wait", offer_id: FAST_INTRO_OFFER.id, variant: "wait" });
+                  }}
+                >
+                  {t.waitOfferLink}
+                </a>{" "}
+                <button
+                  type="button"
+                  onClick={() => setWaitNoteDismissed(true)}
+                  aria-label={t.waitOfferDismiss}
+                  style={{ minWidth: 24, minHeight: 24, border: "1px solid var(--line, rgba(0,0,0,0.15))", background: "transparent", color: "inherit", borderRadius: 6, cursor: "pointer" }}
+                >
+                  &#215;
+                </button>
+              </p>
+            )}
             {detected && detected.bpm !== null && detected.key !== null && (
               <p className="detected-line" data-detected-tempo-key>
                 <span>{t.detectedLabel}:</span> {format(t.detectedLine, { bpm: String(Math.round(detected.bpm)), key: detected.key })}
@@ -1432,6 +1482,21 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 );
               })}
             </ul>
+            {/* The result moment: one paid card, right under the finished
+                stems, naming what the visitor just got and the one paid
+                choice. It never covers the tool's own controls, and the
+                limit card (a free limit hit) replaces it, never joins it. */}
+            {phase === "success" && longWarnMin === null && (
+              <div className="tool-offer" style={{ marginTop: "1rem" }}>
+                <OfferCard
+                  moment="result"
+                  offer={FAST_INTRO_OFFER}
+                  title={t.resultOfferTitle}
+                  bullets={[t.resultOfferBullet1, t.resultOfferBullet2, t.resultOfferBullet3]}
+                  workaround={t.resultOfferFree}
+                />
+              </div>
+            )}
           </>
         )}
 
