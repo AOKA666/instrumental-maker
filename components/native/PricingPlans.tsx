@@ -24,32 +24,23 @@ function feats(text: string): string[] {
     .filter(Boolean);
 }
 
-type PromptState = {
-  /** The plan's display name ("Fast"). */
-  planName: string;
-  /** The checkout the visitor returns to after signing in. */
-  next: string;
-  /** What the visitor will pay, in the card's own figures. */
-  price: string;
-};
-
 /**
  * The pricing cards. The billing toggle switches which price block each paid
  * card shows and which yearly figures it reads.
  *
- * Each paid card's CTA is the checkout link (data-shipsite-checkout): the
- * click is handled here instead of a blind navigation, so a signed-out
- * visitor gets a visible prompt — "sign in to buy this plan" with the price —
- * instead of being dropped on Google's sign-in page with nothing said. A
- * signed-in visitor goes straight to /api/pay/checkout?plan=…, which opens
- * Waffo's hosted checkout.
+ * Each paid card's CTA is the checkout link (data-shipsite-checkout): one
+ * press takes the visitor straight out of this page. The Worker owns what
+ * happens next — payment needs an account (owner rule), so a signed-out press
+ * lands on Google's sign-in and comes back to this plan's checkout, and a
+ * signed-in press goes on to Waffo's hosted checkout. Nothing is decided in
+ * the browser, so a press can never be swallowed and leave the visitor
+ * sitting on the pricing page.
  */
 export function PricingPlans({ strings, data }: { strings: UiStrings; data: PlanData }) {
   const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [prompt, setPrompt] = useState<PromptState | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const signInCtaRef = useRef<HTMLAnchorElement | null>(null);
+  const busyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const p = strings.pages.pricing;
 
   // The prices on this page are shown: the funnel records the view, and the
@@ -59,16 +50,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
   }, [annual]);
 
   useEffect(() => {
-    if (!prompt) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPrompt(null);
+    return () => {
+      if (busyTimer.current) clearTimeout(busyTimer.current);
     };
-    window.addEventListener("keydown", onKey);
-    // Move the focus into the prompt so keyboard and screen-reader visitors
-    // land on the sign-in button rather than on the page behind it.
-    signInCtaRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [prompt]);
+  }, []);
 
   // A checkout that did not end at Waffo comes back to this page with a note
   // (?checkout=…). Say what happened, so the visitor is never left staring at
@@ -87,58 +72,20 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
   }, [p.checkoutSuccess, p.checkoutCancelled, p.checkoutUnavailable, p.checkoutUnknownPlan]);
 
   /**
-   * Is there a session? The free tool needs none; a paid plan does. The check
-   * gives up after a few seconds, so a session store that never answers
-   * cannot leave the pressed button spinning with nothing on the page.
+   * The CTA press. The browser follows the link itself — the pressed state is
+   * shown at once so the button never looks dead, and the funnel records the
+   * press. The link goes to this plan's checkout, where the Worker sends a
+   * signed-out visitor to sign-in first and a signed-in one to the provider.
    */
-  async function signedIn(): Promise<boolean> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
-    try {
-      const res = await fetch("/api/auth/me", {
-        credentials: "same-origin",
-        headers: { accept: "application/json" },
-        signal: controller.signal,
-      });
-      if (!res.ok) return false;
-      const body = (await res.json()) as { authenticated?: boolean };
-      return Boolean(body?.authenticated);
-    } catch {
-      return false;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  /**
-   * The CTA press: show the pressed state at once, then either open the
-   * checkout (signed in) or the sign-in prompt (signed out).
-   */
-  async function startCheckout(
-    key: string,
-    checkoutUrl: string,
-    promptState: Omit<PromptState, "next">,
-  ): Promise<void> {
-    // A press is never swallowed: a second press while the first one is still
-    // being answered runs the same check again, so the visitor always ends
-    // up in the checkout or in the sign-in prompt instead of on a button that
-    // does nothing.
-    setBusy(key);
+  function startCheckout(key: string): void {
     track("cta_click", { moment: "pricing_card", plan: key });
-    const isSignedIn = await signedIn();
-    if (isSignedIn) {
-      track("checkout_started", { plan: key });
-      window.location.href = checkoutUrl;
-      return;
-    }
-    track("signin_required", { plan: key });
-    setBusy(null);
-    setPrompt({ ...promptState, next: checkoutUrl });
+    setBusy(key);
+    // If the browser does not leave (a blocked navigation, a dropped
+    // connection), the button says so again instead of staying stuck on
+    // "Opening checkout…".
+    if (busyTimer.current) clearTimeout(busyTimer.current);
+    busyTimer.current = setTimeout(() => setBusy(null), 8000);
   }
-
-  const signInHref = prompt
-    ? `/api/auth/google/start?next=${encodeURIComponent(prompt.next)}`
-    : "#";
 
   const fastPrice = annual
     ? `${p.fastAnnualFig}${p.perMonth} — ${p.fastAnnualBilled}`
@@ -227,13 +174,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-product="fast"
               hidden={annual}
               aria-busy={busy === "fast"}
-              onClick={(event) => {
-                event.preventDefault();
-                void startCheckout("fast", "/api/pay/checkout?plan=fast_monthly", {
-                  planName: data.nameFast,
-                  price: fastPrice,
-                });
-              }}
+              onClick={() => startCheckout("fast")}
             >
               {busy === "fast" ? p.openingCheckout : p.chooseFast}
             </a>
@@ -246,13 +187,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-product="fast-annual"
               hidden={!annual}
               aria-busy={busy === "fast-annual"}
-              onClick={(event) => {
-                event.preventDefault();
-                void startCheckout("fast-annual", "/api/pay/checkout?plan=fast-annual", {
-                  planName: data.nameFast,
-                  price: fastPrice,
-                });
-              }}
+              onClick={() => startCheckout("fast-annual")}
             >
               {busy === "fast-annual" ? p.openingCheckout : p.chooseFastY}
             </a>
@@ -292,13 +227,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-product="studio"
               hidden={annual}
               aria-busy={busy === "studio"}
-              onClick={(event) => {
-                event.preventDefault();
-                void startCheckout("studio", "/api/pay/checkout?plan=studio_monthly", {
-                  planName: data.nameStudio,
-                  price: studioPrice,
-                });
-              }}
+              onClick={() => startCheckout("studio")}
             >
               {busy === "studio" ? p.openingCheckout : p.chooseStudio}
             </a>
@@ -311,63 +240,13 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
               data-product="studio-annual"
               hidden={!annual}
               aria-busy={busy === "studio-annual"}
-              onClick={(event) => {
-                event.preventDefault();
-                void startCheckout("studio-annual", "/api/pay/checkout?plan=studio-annual", {
-                  planName: data.nameStudio,
-                  price: studioPrice,
-                });
-              }}
+              onClick={() => startCheckout("studio-annual")}
             >
               {busy === "studio-annual" ? p.openingCheckout : p.chooseStudioY}
             </a>
           </div>
         </article>
       </div>
-
-      {prompt ? (
-        // The backdrop does not close the prompt on a stray click: a visitor
-        // who presses the buy button twice must not be able to dismiss the
-        // sign-in step with the second press and stay on the page. The Cancel
-        // button and Escape close it.
-        <div className="signin-prompt-backdrop">
-          <div
-            className="signin-prompt"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="signin-prompt-title"
-            data-shipsite-signin-prompt=""
-          >
-            <h3 className="signin-prompt-title" id="signin-prompt-title">
-              {p.signInTitle.replace("{plan}", prompt.planName)}
-            </h3>
-            <p className="signin-prompt-price">
-              {p.signInPrice.replace("{price}", prompt.price)}
-            </p>
-            <p className="signin-prompt-body">{p.signInBody}</p>
-            <div className="signin-prompt-actions">
-              <a
-                className="btn btn-primary signin-prompt-cta"
-                href={signInHref}
-                ref={signInCtaRef}
-                data-shipsite-signin-cta=""
-                data-shipsite-moment="pricing_signin"
-                data-product={prompt.planName}
-                onClick={() => track("signin_started", { plan: prompt.planName })}
-              >
-                {p.signInCta}
-              </a>
-              <button
-                type="button"
-                className="btn btn-secondary signin-prompt-cancel"
-                onClick={() => setPrompt(null)}
-              >
-                {p.cancel}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       <p className="plan-manage">
         <a className="quiet-link" href="/api/pay/portal" data-shipsite-billing-portal="">
