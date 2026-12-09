@@ -190,9 +190,19 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
-        {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        {/* Sign-in is always a working link. The sign-in route itself decides
+            what happens: it runs Google's flow when the client is connected
+            and lands on a page of this site in plain English when it is not,
+            so the control is never a dead "coming soon" button that leaves a
+            visitor stuck. */}
+        <a
+          href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`}
+          data-shipsite-google-login="true"
+          data-shipsite-signin-ready={ready ? "true" : "false"}
+          style={look.signIn}
+        >
+          {words.signIn}
+        </a>
       </div>
     );
   }

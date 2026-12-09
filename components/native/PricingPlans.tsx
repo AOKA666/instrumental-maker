@@ -48,6 +48,7 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
   const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<PromptState | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const signInCtaRef = useRef<HTMLAnchorElement | null>(null);
   const p = strings.pages.pricing;
 
@@ -69,18 +70,43 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
     return () => window.removeEventListener("keydown", onKey);
   }, [prompt]);
 
-  /** Is there a session? The free tool needs none; a paid plan does. */
+  // A checkout that did not end at Waffo comes back to this page with a note
+  // (?checkout=…). Say what happened, so the visitor is never left staring at
+  // the same page, unsure whether the button did anything.
+  useEffect(() => {
+    const state = new URLSearchParams(window.location.search).get("checkout");
+    if (!state) return;
+    const messages: Record<string, string> = {
+      success: p.checkoutSuccess,
+      cancel: p.checkoutCancelled,
+      unavailable: p.checkoutUnavailable,
+      unknown_plan: p.checkoutUnknownPlan,
+    };
+    const message = messages[state];
+    if (message) setStatus(message);
+  }, [p.checkoutSuccess, p.checkoutCancelled, p.checkoutUnavailable, p.checkoutUnknownPlan]);
+
+  /**
+   * Is there a session? The free tool needs none; a paid plan does. The check
+   * gives up after a few seconds, so a session store that never answers
+   * cannot leave the pressed button spinning with nothing on the page.
+   */
   async function signedIn(): Promise<boolean> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
     try {
       const res = await fetch("/api/auth/me", {
         credentials: "same-origin",
         headers: { accept: "application/json" },
+        signal: controller.signal,
       });
       if (!res.ok) return false;
       const body = (await res.json()) as { authenticated?: boolean };
       return Boolean(body?.authenticated);
     } catch {
       return false;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -93,7 +119,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
     checkoutUrl: string,
     promptState: Omit<PromptState, "next">,
   ): Promise<void> {
-    if (busy) return;
+    // A press is never swallowed: a second press while the first one is still
+    // being answered runs the same check again, so the visitor always ends
+    // up in the checkout or in the sign-in prompt instead of on a button that
+    // does nothing.
     setBusy(key);
     track("cta_click", { moment: "pricing_card", plan: key });
     const isSignedIn = await signedIn();
@@ -138,6 +167,12 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
           {p.annual}
         </button>
       </div>
+
+      {status ? (
+        <p className="plan-status" role="status">
+          {status}
+        </p>
+      ) : null}
 
       <div className="plan-grid">
         <article className="plan-card">
@@ -291,14 +326,17 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
       </div>
 
       {prompt ? (
-        <div className="signin-prompt-backdrop" onClick={() => setPrompt(null)}>
+        // The backdrop does not close the prompt on a stray click: a visitor
+        // who presses the buy button twice must not be able to dismiss the
+        // sign-in step with the second press and stay on the page. The Cancel
+        // button and Escape close it.
+        <div className="signin-prompt-backdrop">
           <div
             className="signin-prompt"
             role="dialog"
             aria-modal="true"
             aria-labelledby="signin-prompt-title"
             data-shipsite-signin-prompt=""
-            onClick={(event) => event.stopPropagation()}
           >
             <h3 className="signin-prompt-title" id="signin-prompt-title">
               {p.signInTitle.replace("{plan}", prompt.planName)}

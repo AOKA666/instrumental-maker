@@ -166,6 +166,12 @@ export const uiStrings = {
         "Sign in with Google to continue to checkout. We use your Google account to confirm it is you and to attach the plan to your account — the fast tool works without an account.",
       signInCta: "Sign in with Google",
       cancel: "Cancel",
+      checkoutSuccess: "Payment received — your plan is on your account now.",
+      checkoutCancelled:
+        "Checkout was cancelled, so nothing was charged. You can start again here.",
+      checkoutUnavailable:
+        "Checkout could not open just now — nothing was charged. Please try again in a moment.",
+      checkoutUnknownPlan: "That plan link is out of date — choose one of the plans below.",
     },
     contact: {
       emailLabel: "Your email",
