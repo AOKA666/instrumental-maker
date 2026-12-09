@@ -76,6 +76,34 @@ export const PLANS = {
 
 const NOT_CONNECTED = "Paid plans aren't open yet — the free tool needs no account.";
 
+/**
+ * The price catalog this Worker charges with: the approved catalog above, with
+ * the Waffo product ids of THIS environment on top (PAYMENT_CATALOG, a var in
+ * wrangler.toml per environment: the preview lists the test products, the
+ * production lists the live ones). The product id is public (a checkout link
+ * carries it), so it is a var and not a secret. A missing or broken catalog
+ * falls back to the built-in ids, never to another environment's.
+ */
+export function catalogFor(env) {
+  const raw = String(env?.PAYMENT_CATALOG ?? "").trim();
+  if (!raw) return PLANS;
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return PLANS;
+  }
+  if (!parsed || typeof parsed !== "object") return PLANS;
+  const out = { ...PLANS };
+  for (const [id, value] of Object.entries(parsed)) {
+    const base = out[id];
+    if (!base) continue;
+    const patch = typeof value === "string" ? { product_id: value } : (value ?? {});
+    out[id] = { ...base, ...patch };
+  }
+  return out;
+}
+
 /** One line, no stack trace, whatever the provider or the runtime threw. */
 function plainMessage(error, fallback) {
   const raw = String(error?.message ?? error ?? "")
@@ -90,21 +118,21 @@ function plainMessage(error, fallback) {
  * "fast-annual", "studio_monthly") resolves to one catalog entry. The default
  * period is monthly: the pricing page opens on monthly.
  */
-export function resolvePlan(name, billingPeriod) {
+export function resolvePlan(name, billingPeriod, catalog = PLANS) {
   const clean = String(name ?? "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   if (!clean) return null;
-  if (PLANS[clean]) return PLANS[clean];
+  if (catalog[clean]) return catalog[clean];
   const period = String(billingPeriod ?? "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z]/g, "");
   const wantsAnnual = period === "annual" || period === "yearly" || period === "year" || period === "annually";
   if (clean === "fast" || clean === "studio") {
-    return PLANS[`${clean}_${wantsAnnual ? "annual" : "monthly"}`] ?? null;
+    return catalog[`${clean}_${wantsAnnual ? "annual" : "monthly"}`] ?? null;
   }
   if (clean === "monthly" || clean === "annual" || clean === "yearly") {
     return null;
@@ -114,7 +142,7 @@ export function resolvePlan(name, billingPeriod) {
     const tier = clean.split("_")[0];
     const rest = clean.slice(tier.length + 1);
     const annual = rest.startsWith("annual") || rest.startsWith("year");
-    return PLANS[`${tier}_${annual ? "annual" : "monthly"}`] ?? null;
+    return catalog[`${tier}_${annual ? "annual" : "monthly"}`] ?? null;
   }
   return null;
 }
@@ -338,7 +366,7 @@ export async function handlePayCheckoutLink(request, env) {
 
 export async function handlePayCheckout(request, env) {
   const body = await readJson(request, 8_000);
-  const plan = resolvePlan(body?.plan ?? body?.tier ?? body?.plan_id, body?.billing_period ?? body?.period);
+  const plan = resolvePlan(body?.plan ?? body?.tier ?? body?.plan_id, body?.billing_period ?? body?.period, catalogFor(env));
   if (!plan) {
     return json(
       { error: "invalid_plan", detail: "Choose a plan: fast_monthly, fast_annual, studio_monthly or studio_annual." },
