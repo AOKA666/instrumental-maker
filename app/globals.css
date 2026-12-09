@@ -1122,3 +1122,17 @@ a.btn-primary {
   .welcome-back .welcome-actions { width: 100%; }
   .welcome-back .welcome-actions .btn { flex: 1 1 auto; }
 }
+
+/* A checkout that ended away from Waffo comes back to /pricing/ with a note:
+   say plainly what happened, so the buy button never looks like it did nothing. */
+.plan-status {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid rgba(24, 24, 22, 0.18);
+  border-left: 3px solid #b4463a;
+  border-radius: 8px;
+  background: #f7f6f3;
+  color: #1b1b19;
+  font-size: 15px;
+  line-height: 1.5;
+}
