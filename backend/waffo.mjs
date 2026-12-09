@@ -31,7 +31,7 @@ const encoder = new TextEncoder();
 /** "test" or "live": which Waffo key pair this Worker may use, or null. */
 export function waffoMode(env) {
   if (!env.PAYMENT_PROVIDER || String(env.PAYMENT_PROVIDER).toLowerCase() !== "waffo") return null;
-  const live = Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY);
+  const live = Boolean(liveCredentials(env));
   const test = Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY);
   const isProduction = env.SHIPSITE_ENVIRONMENT === "production";
   if (isProduction) return live ? "live" : null;
@@ -42,10 +42,22 @@ export function waffoReady(env) {
   return waffoMode(env) !== null;
 }
 
+/**
+ * The live pair, under the names the owner's account uses
+ * (PAYMENT_MERCHANT_ID / PAYMENT_PRIVATE_KEY). The older PAYMENT_LIVE_*
+ * names are still read so a Worker that carries them keeps charging live.
+ */
+export function liveCredentials(env) {
+  const merchantId = env.PAYMENT_MERCHANT_ID || env.PAYMENT_LIVE_MERCHANT_ID;
+  const privateKey = env.PAYMENT_PRIVATE_KEY || env.PAYMENT_LIVE_PRIVATE_KEY;
+  if (!merchantId || !privateKey) return null;
+  return { merchantId: String(merchantId), privateKey: String(privateKey) };
+}
+
 function credentials(env) {
   const mode = waffoMode(env);
   if (mode === "live") {
-    return { mode, merchantId: env.PAYMENT_LIVE_MERCHANT_ID, privateKey: env.PAYMENT_LIVE_PRIVATE_KEY };
+    return { mode, ...liveCredentials(env) };
   }
   if (mode === "test") {
     return { mode, merchantId: env.PAYMENT_TEST_MERCHANT_ID, privateKey: env.PAYMENT_TEST_PRIVATE_KEY };
