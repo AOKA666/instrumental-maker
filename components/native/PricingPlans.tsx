@@ -79,6 +79,10 @@ export function PricingPlans({ strings, data }: { strings: UiStrings; data: Plan
    */
   function startCheckout(key: string): void {
     track("cta_click", { moment: "pricing_card", plan: key });
+    // The funnel's "opened checkout" step: the press that leaves for the
+    // Worker. The Worker records the same step from its own side, so a press
+    // is counted even when this event never reaches it.
+    track("checkout_opened", { moment: "pricing_card", plan: key });
     setBusy(key);
     // If the browser does not leave (a blocked navigation, a dropped
     // connection), the button says so again instead of staying stuck on

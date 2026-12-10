@@ -215,6 +215,13 @@ function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: Payw
       offer_id: offer.id,
       ...(marks.variant && TAG.test(marks.variant) ? { variant: marks.variant } : {}),
     });
+    // The funnel's "opened checkout" step, with the moment it was opened
+    // from: the press that leaves for the Worker.
+    track("checkout_opened", {
+      moment,
+      offer_id: offer.id,
+      ...(marks.variant && TAG.test(marks.variant) ? { variant: marks.variant } : {}),
+    });
   };
   return (
     <>

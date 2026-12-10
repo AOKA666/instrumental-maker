@@ -303,6 +303,18 @@ export async function handlePayCheckoutLink(request, env) {
     session = null;
   }
   if (!session) {
+    // The press that opened checkout while signed out counts in the funnel
+    // like any other: the server records it here, so a press is never lost
+    // because the browser's own event did not arrive.
+    await recordEvent(env, request, "checkout_opened", {
+      plan: plan.id,
+      tier: plan.tier,
+      billing_period: plan.billing_period,
+      list_price_usd: plan.amount_usd,
+      provider: "waffo",
+      where: "checkout_link",
+      signed_in: false,
+    });
     // The sign-in's return address is the checkout itself: once Google signs
     // the visitor in they land straight back here and go on to Waffo — no
     // second press of the buy button.

@@ -46,13 +46,18 @@ const EXAMPLE_FILE_NAME = "goodbar-good-night-thespinwires-ccmixter.mp3";
 const STALL_TIMEOUT_MS = 60_000;
 const STALL_NOTE =
   "The split stalled — the processing engine made no progress for over a minute, so this run was stopped. Your song is still chosen and stays on your device; press the button below to try again.";
-// A run that keeps ticking progress but crawls past this cap is never going
-// to finish on this device: stop it in a visible error inside a normal
-// acceptance window instead of a silent wait (the stall watchdog above only
-// fires when progress stops altogether).
-const ABS_MAX_MS = 100_000;
+// A run that keeps making progress is not stopped for being slow. A
+// full-length song on a laptop or a phone legitimately takes minutes here,
+// and a fixed 100-second cap ended those runs in an error with no result —
+// the visitor came for a split and got a message. The stall watchdog above
+// still catches a run whose progress stops altogether. The one slow stop
+// left is a device so far behind that the song cannot finish in a wait
+// anyone would sit through: the cap scales with the song's length, so a
+// device up to eight times slower than real time still gets its result.
+const ABS_MIN_MS = 900_000;
+const ABS_PER_SONG_SECOND_MS = 8_000;
 const SLOW_NOTE =
-  "This device could not finish the split in about a minute and a half, so this run was stopped. Your song is still chosen and stays on your device; press Try again to give it another go.";
+  "This device is separating the song far too slowly to finish in a reasonable time, so this run was stopped. Your song is still chosen and stays on your device; press Try again to give it another go, or try a shorter clip first.";
 // The credited example track served from public/audio/sample/: "Goodbar Good
 // night" by Thespinwires on ccMixter, CC BY 3.0 — a short (~55 s) excerpt, so
 // the one-press example split completes inside a normal browser acceptance
@@ -336,15 +341,22 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     const touch = () => {
       lastTick = Date.now();
     };
+    // The slow cap depends on the song's length, known once it is decoded.
+    let slowCapMs = ABS_MIN_MS;
+    // Decoding a long file is work too, and it reports no progress ticks:
+    // while it runs the watchdog must not mistake it for a stalled split.
+    let decoding = true;
     const stallTimer = window.setInterval(() => {
+      if (decoding) touch();
       if (Date.now() - lastTick > STALL_TIMEOUT_MS) {
         stalledRef.current = true;
         ac.abort();
         return;
       }
-      // Slow but ticking runs never trip the stall check; the absolute cap
-      // ends them in a visible error instead of a silent wait.
-      if (Date.now() - runStart > ABS_MAX_MS) {
+      // Slow but ticking runs never trip the stall check and they run to a
+      // result; only a device too far behind for this song's length is
+      // stopped, in a visible error with a retry instead of a silent wait.
+      if (Date.now() - runStart > slowCapMs) {
         slowRef.current = true;
         ac.abort();
       }
@@ -362,6 +374,9 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
     setDetected(null);
     try {
       const decoded = await decodeAudio(source);
+      decoding = false;
+      touch();
+      slowCapMs = Math.max(ABS_MIN_MS, decoded.duration * ABS_PER_SONG_SECOND_MS);
       // Tempo/key detection runs on the decoded planes right away — the
       // estimate is on screen while the split is still working (P10), and
       // detection must never break the split itself.
@@ -1514,7 +1529,17 @@ export function SplitTool({ strings }: { strings: UiStrings }) {
                 type="button"
                 className="btn btn-secondary"
                 data-shipsite-retry
-                onClick={() => void runSplit()}
+                onClick={() => {
+                  // The file itself is the problem when it is not audio:
+                  // running it again would fail the same way, so the retry
+                  // opens the chooser for a different one.
+                  if (errorKey === "notAudio") {
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                    fileInputRef.current?.click();
+                    return;
+                  }
+                  void runSplit();
+                }}
               >
                 {t.retryLabel}
               </button>

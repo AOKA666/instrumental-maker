@@ -2,11 +2,11 @@
   "title": "Vocal Remover – Remove Vocals from a Song Online Free",
   "description": "This free vocal remover splits a song into instrumental and vocal tracks in your browser. No signup, no upload, free WAV or MP3 download of every stem.",
   "h1": "Vocal remover: remove vocals from a song online, free",
-  "heroText": "Drop a song on this page and the vocal remover gives you two tracks: an instrumental with the vocal gone, and a vocal track with the music gone. It runs as browser audio processing on your own device, so no signup is needed and nothing is uploaded. Preview both stems, then download whichever you want as WAV or MP3.",
+  "heroText": "Drop a song on this page and this song vocal remover gives you two tracks: an instrumental with the vocal gone, and a vocal track with the music gone. It runs as browser audio processing on your own device, so no signup is needed and nothing is uploaded. Preview both stems, then download whichever you want as WAV or MP3.",
   "ctas": [
     {
       "label": "Remove the vocals now",
-      "href": "/",
+      "href": "#tool",
       "primary": true
     },
     {
@@ -17,28 +17,8 @@
   ],
   "sections": [
     {
-      "id": "what-you-get",
-      "title": "What a vocal remover gives you",
-      "body": "One split, two finished files, no editing on your side.",
-      "items": [
-        {
-          "title": "The instrumental",
-          "body": "A backing track with the vocal removed, for singing over, practicing with, or sampling in your own production."
-        },
-        {
-          "title": "The vocal track",
-          "body": "The isolated vocal with the music removed, useful for studying how a line is phrased or pulling a hook for a remix."
-        },
-        {
-          "title": "A four-stem option",
-          "body": "When the vocal is not the only part you need, split song into stems instead: vocals, drums, bass and other, each on its own track."
-        }
-      ],
-      "image": null
-    },
-    {
       "id": "how-it-works",
-      "title": "How to remove vocals from a song",
+      "title": "Three steps to remove vocals from a song",
       "body": "Three steps and one setting: pick the stem layout (Instrumental + Vocals, or Vocals, Drums, Bass, Other) — nothing else to learn. The page is already set up for the vocal-plus-instrumental split.",
       "steps": [
         {
@@ -62,23 +42,30 @@
       }
     },
     {
-      "id": "quality",
-      "title": "What to expect from the result",
-      "body": "The split is built on published signal-processing methods — [REPET](https://github.com/zafarrafii/REPET) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
+      "id": "what-you-get",
+      "title": "What a vocal remover gives you",
+      "body": "One split, two finished files, no editing on your side.",
       "items": [
         {
-          "title": "Best on clear mixes",
-          "body": "Songs where the vocal is distinct give the cleanest backing track."
+          "title": "The instrumental",
+          "body": "A backing track with the vocal removed, for singing over, practicing with, or sampling in your own production."
         },
         {
-          "title": "Heavy effects are harder",
-          "body": "Drenched, layered vocals can leave faint traces behind."
+          "title": "The vocal track",
+          "body": "The isolated vocal with the music removed, useful for studying how a line is phrased or pulling a hook for a remix."
         },
         {
-          "title": "Preview before you save",
-          "body": "Every stem is playable before download, so you know what you are taking."
+          "title": "A four-stem option",
+          "body": "When the vocal is not the only part you need, split song into stems instead: vocals, drums, bass and other, each on its own track."
         }
       ],
+      "image": null
+    },
+    {
+      "id": "before-after",
+      "title": "Hear a real before and after",
+      "body": "This is the tool's own output, not a mock-up: the same sample song before the split and the two stems the split produced. Press play on the original, then on the instrumental, and hear the vocal step out of the mix.",
+      "sample": true,
       "image": null
     },
     {
@@ -102,6 +89,50 @@
       "image": null
     },
     {
+      "id": "quality",
+      "title": "Which songs separate cleanly",
+      "body": "The split is built on published signal-processing methods — [REPET](https://github.com/zafarrafii/REPET) for the repeating background that carries the music, and median-based harmonic/percussive separation for the rest. It is honest about its limits: vocals that sit deep inside a repeating arrangement separate more cleanly than vocals drenched in reverb, and a little of the vocal's character can remain on the instrumental.",
+      "items": [
+        {
+          "title": "Best on clear mixes",
+          "body": "Songs where the vocal is distinct give the cleanest backing track: a lead vocal over a steady band, a piano or a guitar."
+        },
+        {
+          "title": "Heavy effects are harder",
+          "body": "Drenched, layered vocals, or a vocal that is doubled and stacked in a dense wall of sound, can leave faint traces behind."
+        },
+        {
+          "title": "Live recordings and old tapes",
+          "body": "A roomy live recording or a noisy tape has no repeating background to tell music from voice, so more of the vocal stays on the backing track."
+        },
+        {
+          "title": "Preview before you save",
+          "body": "Every stem is playable before download, so you know what you are taking."
+        }
+      ],
+      "image": null
+    },
+    {
+      "id": "export",
+      "title": "Export as WAV or MP3",
+      "body": "Every stem can be saved in both formats on the free tool, with no account, so the choice is only about what you will do with the file next.",
+      "items": [
+        {
+          "title": "WAV — the full-quality master",
+          "body": "Uncompressed audio, exactly as the split produced it. Take it into a DAW, a video editor or a sampler with no generation loss."
+        },
+        {
+          "title": "MP3 — the small, shareable copy",
+          "body": "A compressed file that plays everywhere and is a fraction of the size. Pick it for karaoke nights, a practice playlist or sending a track to a friend."
+        },
+        {
+          "title": "How the export works",
+          "body": "Press the download button on the stem you want. The WAV is saved straight away; the MP3 is encoded in this tab and its link appears as soon as it is ready."
+        }
+      ],
+      "image": null
+    },
+    {
       "id": "closing",
       "title": "Ready to strip the vocal",
       "body": "The vocal remover is set up on [the home page](/) and waiting: drop your song, listen, download the stems.",
@@ -112,6 +143,14 @@
     {
       "question": "Is the vocal removed perfectly?",
       "answer": "Separation is a method's best estimate, not an edit. Clear mixes usually give a clean instrumental; vocals with heavy reverb or heavy layering can leave faint traces. Preview the result before downloading and you will know exactly what you have."
+    },
+    {
+      "question": "Is this song vocal remover really free?",
+      "answer": "Yes. There is no sign-up, no watermark and no limit on how many songs you split. The split runs on your own device and you download both stems as WAV or MP3."
+    },
+    {
+      "question": "How long can my song be?",
+      "answer": "The free tool splits files up to 10 minutes long. A longer file is not split on this page: the tool tells you so before it starts, and a paid plan lifts the limit (Fast handles 20 minutes, Studio 60). [See the plans](/pricing/)."
     },
     {
       "question": "Does removing vocals break copyright?",
