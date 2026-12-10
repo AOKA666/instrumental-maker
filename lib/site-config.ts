@@ -192,6 +192,18 @@ export type SiteConfig = {
     backendMode?: "STATIC_ONLY" | "WORKER_REQUIRED";
   };
   fontLinks?: string[];
+  /** The owner's measurement tags. Shipsite keeps this current from the
+   * owner's settings, so an id change needs no code: components/site/
+   * AnalyticsTags.tsx reads every id and address from here and installs the
+   * tags on the production build only (never on a preview). */
+  analyticsTags?: {
+    ga4?: string | null;
+    clarity?: string | null;
+    cloudflare?: string | null;
+    gtm?: string | null;
+    /** src is the site's own plausible script address; domain is its data-domain. */
+    plausible?: { src?: string | null; domain?: string | null } | null;
+  } | null;
   ogImage?: string | null;
   brandLogo?: string | null;
   assetPlan?: AssetPlanEntry[];
