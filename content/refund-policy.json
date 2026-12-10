@@ -1,42 +1,137 @@
 {
-  "title": "Refund Policy – Instrumental Maker",
-  "description": "Instrumental Maker refunds: plans renew monthly or yearly and can be cancelled anytime; charges made in error are refunded when you write to us with the details.",
-  "h1": "Instrumental Maker refund policy",
-  "heroText": "Plans are subscriptions: you pay for the period ahead and can cancel anytime, with access running to the end of what you paid for. Charges made in error are refunded. Here is exactly how each case works.",
+  "title": "Refund and Cancellation Policy – Instrumental Maker",
+  "description": "How to cancel a Maker or Studio plan at Instrumental Maker, when a refund is given, and how cloud splits already used are treated.",
+  "h1": "Refund and Cancellation Policy",
+  "heroText": "This page covers the plans called Maker and Studio; nothing is ever charged for splitting on your own device. Read it before you pay, and cancel from your account whenever you like.",
   "ctas": [
     {
-      "label": "Write to us about a charge",
-      "href": "/contact/",
-      "primary": true
+      "label": "See the plans again",
+      "href": "/pricing/",
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "cancelling",
       "title": "Cancelling a plan",
-      "body": "You can cancel at any time from your account page. Cancelling stops the next charge immediately. You keep your plan and its remaining cloud generations until the end of the period you already paid for, then it simply ends. There is no cancellation fee."
-    },
-    {
-      "id": "when-we-refund",
-      "title": "When we refund",
-      "body": "We refund charges that went through in error: a double charge, a charge after you cancelled, or a plan bought by mistake in the current billing cycle. Write to us through the contact page with the date, the amount and the email on the account.",
+      "body": "Cancel from your account in a couple of clicks. The plan stays active to the end of the period you have paid for, its allowance keeps resetting until that date, and no further charge is made.",
       "items": [
         {
-          "title": "When we do not refund",
-          "body": "A period you used is not refundable afterwards: if you split songs with cloud generations through the month, that month's charge stands. This is why cancelling before renewal matters."
+          "title": "What you keep",
+          "body": "The cloud splits left in the current month and the on-device split, which needs no account and never ends. The [account page](/account/) shows the plan and its end date."
+        },
+        {
+          "title": "Cancelling after a breach",
+          "body": "A plan cancelled because the [terms of service](/terms/) were broken ends at once and the part already used is not refunded."
         }
       ]
     },
     {
-      "id": "intro-offer",
-      "title": "The first-month offer",
-      "body": "New customers can start the Fast plan at half price for the first month, then the regular monthly price applies. If you cancel during that first month, the offer price you paid stands and nothing further is charged.\n\nQuestions about a charge are also answered on [the page about Instrumental Maker](/about/), which explains who runs the site and how the plans work."
+      "id": "refunds",
+      "title": "When a refund is given",
+      "body": "A cloud split that has been made has already cost server time, so used allowance is not refunded. The lines below are the whole of the refund promise.",
+      "table": {
+        "caption": "What a refund covers",
+        "columns": [
+          "Situation",
+          "What you receive",
+          "Time"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "New subscription cancelled within 14 days, fewer than 10 cloud splits used",
+              "Full refund of the first payment",
+              "5 to 10 working days to the original card"
+            ],
+            "status": "working",
+            "recordKey": "refund-intro",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Yearly plan cancelled within 14 days, fewer than 10 cloud splits used",
+              "Full refund, including the intro price paid on the first month",
+              "5 to 10 working days to the original card"
+            ],
+            "status": "working",
+            "recordKey": "refund-yearly-intro",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Yearly plan cancelled after 14 days with whole months left on it",
+              "Refund of the months not started",
+              "5 to 10 working days to the original card"
+            ],
+            "status": "working",
+            "recordKey": "refund-yearly-unused",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "A renewal you did not mean to keep, reported within 7 days and with fewer than 3 cloud splits used on it",
+              "Refund of that renewal",
+              "5 to 10 working days to the original card"
+            ],
+            "status": "working",
+            "recordKey": "refund-accidental-renewal",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "A plan in any period with 10 or more cloud splits used on it",
+              "No refund; cancelling still stops the next charge",
+              "Not applicable"
+            ],
+            "status": "working",
+            "recordKey": "refund-used-allowance",
+            "observedAt": "2026-12-06"
+          }
+        ],
+        "lastCheckedAt": "2026-12-06"
+      }
+    },
+    {
+      "id": "how-to-ask",
+      "title": "Asking for a refund",
+      "body": "Write through the form on the [contact page](/contact/) with the email used at checkout, the plan name and the payment date, and say what went wrong; the decision and the refund time come back in the same reply. The [terms of service](/terms/) set out what happens to a plan cancelled because the rules were broken.",
+      "items": [
+        {
+          "title": "If a split failed",
+          "body": "A cloud split that could not be completed is not counted against your allowance, so tell us the date and the file length and the count is corrected."
+        },
+        {
+          "title": "Two charges for one month",
+          "body": "Where a card was charged twice, the second charge is refunded in full as soon as it is confirmed."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the on-device split ever charged?",
+      "answer": "No. Splitting on your own device needs no account, no card and no plan, so there is nothing to cancel or refund for it."
+    },
+    {
+      "question": "Does cancelling delete my account?",
+      "answer": "No. Cancelling ends billing and the plan, and the account stays until you ask for it to be deleted through the contact form."
+    },
+    {
+      "question": "Can I switch from monthly to yearly?",
+      "answer": "Yes. The new period starts when the current one ends, and you are not charged twice for the same month."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Instrumental Maker refund policy",
-    "url": "https://instrumentalmaker.online/refund-policy/"
+    "name": "Refund and Cancellation Policy – Instrumental Maker",
+    "url": "https://instrumentalmaker.online/refund-policy/",
+    "inLanguage": "en",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    }
   }
 }

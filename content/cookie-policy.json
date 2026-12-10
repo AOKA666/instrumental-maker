@@ -1,30 +1,98 @@
 {
-  "title": "Cookie Policy — Instrumental Maker",
-  "description": "Cookie Policy for Instrumental Maker: data practices, commitments, and how to reach the operator.",
+  "title": "Cookie Policy – Instrumental Maker",
+  "description": "The small amount of storage Instrumental Maker keeps in your browser, why it is there, and how to clear it or refuse it.",
   "h1": "Cookie Policy",
-  "heroText": "This page states the cookie policy for Instrumental Maker. Practices change only after this page is updated.",
-  "ctas": [],
+  "heroText": "Instrumental Maker keeps very little in your browser: enough to hold a signed-in session and to remember a setting or two. This page lists what is stored, why, and how to remove it.",
+  "ctas": [
+    {
+      "label": "Read the privacy policy",
+      "href": "/privacy/",
+      "primary": false
+    }
+  ],
   "sections": [
     {
-      "id": "no-tracking-or-storage-cookies-on-free-tier",
-      "title": "No Tracking Or Storage Cookies On Free Tier",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "what-is-stored",
+      "title": "What is stored in your browser",
+      "body": "Nothing is stored for a device split of a song, because the audio never leaves your browser. The list below covers an account and the site itself.",
+      "items": [
+        {
+          "title": "Settings",
+          "body": "Remembers a choice such as the last stem view you picked, so the tool opens the way you left it."
+        },
+        {
+          "title": "Payment provider",
+          "body": "The payment provider's own cookie exists only during checkout and disappears when it ends. Our page explains it at that point."
+        }
+      ],
+      "table": {
+        "caption": "What each item does and how long it stays",
+        "columns": [
+          "Item",
+          "Purpose",
+          "Lasts"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Session cookie",
+              "Keeps a signed-in account signed in",
+              "Up to 30 days"
+            ],
+            "status": "working",
+            "recordKey": "cookie-session",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Settings",
+              "Remembers your last stem view",
+              "Until you clear it"
+            ],
+            "status": "working",
+            "recordKey": "cookie-settings",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Payment provider cookie",
+              "Completes a checkout",
+              "The checkout only"
+            ],
+            "status": "working",
+            "recordKey": "cookie-payment",
+            "observedAt": "2026-12-06"
+          }
+        ],
+        "lastCheckedAt": "2026-12-06"
+      }
     },
     {
-      "id": "session-cookie-only-for-paid-sign-in",
-      "title": "Session Cookie Only For Paid Sign-In",
-      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
+      "id": "your-choices",
+      "title": "Your choices",
+      "body": "You can refuse or clear these in your browser settings at any time; a device split keeps working when you do, and only a signed-in account has to sign in again. The [privacy policy](/privacy/) covers what is kept on our side once a cloud split is chosen."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the site use advertising cookies?",
+      "answer": "No. There is no advertising or tracking cookie on the site, and nothing here follows you to another site."
     },
     {
-      "id": "non-affiliation",
-      "title": "Non-Affiliation",
-      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners.\n\nInstrumental Maker runs this site as a small, independent tool — [read about Instrumental Maker](/about/) to see who is behind it and how it works."
+      "question": "What happens if I clear everything?",
+      "answer": "A device split is unaffected, and you are signed out of any account. Nothing is lost from an outcome you already downloaded."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Cookie Policy",
-    "dateModified": "2026-12-06"
+    "name": "Cookie Policy – Instrumental Maker",
+    "url": "https://instrumentalmaker.online/cookie-policy/",
+    "inLanguage": "en",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    }
   }
 }

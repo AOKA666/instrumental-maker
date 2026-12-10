@@ -1,53 +1,118 @@
 {
   "title": "Privacy Policy – Instrumental Maker",
-  "description": "How Instrumental Maker handles your data: songs split in your browser never leave your device; a paid cloud generation sends the file to our server for processing only.",
-  "h1": "Instrumental Maker privacy policy",
-  "heroText": "This page explains, in plain words, what happens to a song you split here and what an account adds. The short answer: a free split never leaves your device, and a paid cloud generation is processed on our server and not kept as your music library.",
+  "description": "What Instrumental Maker keeps, what your browser never sends, what a cloud split sends to our server, and how to ask for your data back or deleted.",
+  "h1": "Privacy Policy",
+  "heroText": "A split made on your own device stays there. A paid cloud split is different, because the file has to reach our server for the stronger model to run. This page covers each case in turn and what you can ask us to do.",
   "ctas": [
     {
-      "label": "Read the terms of service",
-      "href": "/terms/",
+      "label": "Read the cookie policy",
+      "href": "/cookie-policy/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "browser-processing",
-      "title": "Songs split in your browser",
-      "body": "The free stem separation runs the published signal-processing methods (REPET and median-based harmonic/percussive separation) as plain code entirely in your browser. Your audio file is never uploaded: the processing happens on your own device, and the downloaded stems come straight from your browser to your disk.",
+      "id": "on-device-splits",
+      "title": "Device splits",
+      "body": "When the split runs in your browser, your device reads the file and nothing is sent to us. We do not receive the song, the stems or a copy of either, and there is no record of which song you split.",
+      "image": {
+        "src": "/images/privacy-laptop.jpg",
+        "alt": "Headphones resting on a laptop lid",
+        "credit": "Olena Bohovyk via Pexels",
+        "sourceUrl": "https://images.pexels.com/photos/3541365/pexels-photo-3541365.jpeg?auto=compress&cs=tinysrgb&w=940"
+      }
+    },
+    {
+      "id": "cloud-splits",
+      "title": "Cloud splits",
+      "body": "When you choose a cloud split, your file is uploaded, processed with the stronger model and returned to you. We keep a count of the cloud splits used against your plan; the audio itself is deleted once the split is finished.",
       "items": [
         {
-          "title": "What this means for you",
-          "body": "No copy of your song reaches us, so there is nothing on our side to leak, sell or delete. You can also use the tool offline once the page has loaded."
+          "title": "What is stored",
+          "body": "Your sign-in email, your plan, the number of cloud splits used this period, and the payment record kept by the payment provider. Card details are entered at the provider and we never store them."
+        },
+        {
+          "title": "Who sees it",
+          "body": "Only the people who run the site, plus the processors that make it work: the payment provider and the hosting provider. We do not sell data and we do not share it for advertising."
         }
       ]
     },
     {
-      "id": "cloud-generations",
-      "title": "Paid cloud generations",
-      "body": "When you use a paid cloud generation, the song you submit is sent to our server so the same separation can run on faster cloud hardware. We use it to produce your stems and do not keep it as a library or share it. Each cloud generation sends only the file you chose and nothing else from your device."
+      "id": "your-controls",
+      "title": "Your controls",
+      "body": "You can ask for a readable export of your account data, and you can ask for the account to be deleted; the payment record kept for tax stays as long as law requires.",
+      "table": {
+        "caption": "What you can ask for",
+        "columns": [
+          "Request",
+          "What you get",
+          "How to ask"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Access",
+              "A copy of your account details and your split count",
+              "The form on the [contact page](/contact/)"
+            ],
+            "status": "working",
+            "recordKey": "privacy-access",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Deletion",
+              "Your account and its stored records removed",
+              "The same form"
+            ],
+            "status": "working",
+            "recordKey": "privacy-deletion",
+            "observedAt": "2026-12-06"
+          },
+          {
+            "cells": [
+              "Correction",
+              "Your email or plan name corrected",
+              "The same form"
+            ],
+            "status": "working",
+            "recordKey": "privacy-correction",
+            "observedAt": "2026-12-06"
+          }
+        ],
+        "lastCheckedAt": "2026-12-06"
+      }
     },
     {
-      "id": "accounts",
-      "title": "Accounts and payments",
-      "body": "If you buy a plan, you sign in with Google, so we hold your Google account email to recognise your subscription. Payments run through our payment provider; we see the plan, the charge status and the email, not your card details.",
-      "items": [
-        {
-          "title": "Deleting your data",
-          "body": "Write to us through the contact page and we will delete your account record and confirm it. Songs split in the browser were never stored, so there is nothing of them to delete."
-        }
-      ]
+      "id": "changes",
+      "title": "Changes to this policy",
+      "body": "If the way a split or an account is handled changes, this page changes with it and the date above moves. The [terms of service](/terms/) and the [refund policy](/refund-policy/) sit beside it, and the [cookie policy](/cookie-policy/) covers the small amount of storage your browser keeps. Splitting a song on your own device and saving a download instrumental mp3 never involves this page's account records."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is my song uploaded when the split runs on my device?",
+      "answer": "No. That split reads the file inside your browser and nothing is sent to us, so the song, the stems and the results never reach our server. Only a cloud split you choose uploads anything."
     },
     {
-      "id": "contact-messages",
-      "title": "Messages you send us",
-      "body": "A message through the contact form is kept so we can answer it, and nothing else is done with it. You can ask us to delete a past conversation at any time."
+      "question": "Do you sell or share my data?",
+      "answer": "No. We do not sell it and we do not share it for advertising or profiling. A cloud split shares what is needed with the hosting provider, and a payment shares what is needed with the payment provider."
+    },
+    {
+      "question": "What are my rights over my data?",
+      "answer": "You can ask to see the account data we hold, ask for it to be corrected, or ask for the account to be deleted, at any time through the contact form. A request is answered within 30 days."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Instrumental Maker privacy policy",
-    "url": "https://instrumentalmaker.online/privacy/"
+    "name": "Privacy Policy – Instrumental Maker",
+    "url": "https://instrumentalmaker.online/privacy/",
+    "inLanguage": "en",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    }
   }
 }

@@ -76,8 +76,8 @@ export default function NotFound() {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {/* Next serializes this tree into every page's React data, so the
             recipe is linked as the same cached file PageRenderer links
-            (Beat Maker, 2026-11-18). The page's look is the site's: the
-            platform ships no stylesheet and no layout for it. */}
+            (Beat Maker, 2026-11-18). The page's look is the site's; its
+            geometry is the layout kit's (app/frame.css). */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
       </head>
       <body>

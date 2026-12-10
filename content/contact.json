@@ -1,49 +1,70 @@
 {
-  "title": "Contact Instrumental Maker",
-  "description": "Reach the Instrumental Maker team through the message form: questions about a split result, a missing feature, billing on a paid plan, or a privacy request.",
+  "title": "Contact Instrumental Maker – support, bugs and billing",
+  "description": "Write to Instrumental Maker about a split that looks wrong, a missing feature, a plan or a bill, or your data. Use the form and send the details we need.",
   "h1": "Contact Instrumental Maker",
-  "heroText": "Write to us through the form on this page. A real person reads every message, and most get an answer within a few days. Tell us what you were doing in the tool and what happened, and we can actually help instead of guessing.",
+  "heroText": "The form on this page is the way to reach us, and a reply comes to the address you give. Saying up front whether the split ran on your device or in the cloud, and what you expected to hear, makes the first reply an answer rather than a question.",
   "ctas": [
     {
-      "label": "Back to the free splitter",
-      "href": "/",
-      "primary": false
+      "label": "Write your message",
+      "href": "/contact/",
+      "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-to-write",
-      "title": "What people write to us about",
-      "body": "Most messages fall into a few kinds. Whichever yours is, a little detail up front saves a round of replies.",
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "One kind of message per topic; the detail below is what makes an answer possible.",
       "items": [
         {
-          "title": "A result that looks wrong",
-          "body": "Say which song you split, whether you used the free split or a cloud generation, and what you expected to hear in the vocal or instrumental stems."
+          "title": "A split that looks wrong",
+          "body": "Say whether the split ran on your device or in the cloud, the length of the track, the minute where it goes wrong, and what you expected to hear there instead."
         },
         {
-          "title": "A missing feature or a bug",
-          "body": "Tell us what you tried to do, in which browser, and what happened instead."
+          "title": "A missing feature",
+          "body": "Name the job you wanted done and, if you have one, a tool that does it. Separation into more parts than the four we offer is the request we get most."
         },
         {
-          "title": "A paid plan or billing question",
-          "body": "Include the plan name, the date of the charge and the email on the account. Refunds are covered on the refund policy page."
+          "title": "A plan, bill or refund",
+          "body": "Give the email used at checkout, the plan name and the date, and what you would like done. Do not send card numbers; the checkout takes those directly, and the [refund policy](/refund-policy/) lists what a refund covers."
         },
         {
-          "title": "A privacy or deletion request",
-          "body": "Tell us which account to act on. We delete what you ask and confirm it in a reply."
+          "title": "Privacy and deletion",
+          "body": "Say what should be removed: an account, or a file sent for a cloud split. The [privacy policy](/privacy/) lists what we keep and what is deleted."
+        },
+        {
+          "title": "A bug or a broken download",
+          "body": "Name the browser and the device, the stem or file you were saving (WAV or MP3), and what happened instead of the file."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/contact-desk.jpg",
+        "alt": "A person typing on a laptop at a desk",
+        "credit": "cottonbro studio via Pexels",
+        "sourceUrl": "https://images.pexels.com/photos/3202235/pexels-photo-3202235.jpeg?auto=compress&cs=tinysrgb&w=940"
+      }
     },
     {
-      "id": "what-we-cannot-help",
+      "id": "what-we-cannot-help-with",
       "title": "What we cannot help with",
-      "body": "We cannot remove protection from music you do not have the rights to use, and we cannot settle copyright questions about how you use a karaoke version or a stem separation you made. If your question is about a different website or app, we will not be able to answer for it. If your question is about the tool rather than the message, [About Instrumental Maker](/about/) explains what it does and how a separation runs."
+      "body": "We cannot tell you whether a song may be used in your video or stream, find a song for you by its lyrics, or make stems from a file you cannot provide. Those answers belong to whoever holds the rights. For anything about how results are handled, the [privacy policy](/privacy/) answers before you write."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "WebPage",
+    "@type": "ContactPage",
     "name": "Contact Instrumental Maker",
-    "url": "https://instrumentalmaker.online/contact/"
+    "url": "https://instrumentalmaker.online/contact/",
+    "inLanguage": "en",
+    "mainEntity": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    }
   }
 }

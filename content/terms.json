@@ -1,8 +1,8 @@
 {
   "title": "Terms of Service – Instrumental Maker",
-  "description": "The terms for using Instrumental Maker: what the service does, how paid plans bill, what you may do with the stems you get, and the limits of our responsibility.",
-  "h1": "Instrumental Maker terms of service",
-  "heroText": "These terms cover the free browser tool, paid plans and accounts on Instrumental Maker. In short: use the service, keep the rights to your own files straight, and do not use the site to break the law or someone else's rights.",
+  "description": "The rules for using Instrumental Maker: what you may split, what you may not do, what follows a rule broken, and how a paid plan ends.",
+  "h1": "Terms of Service",
+  "heroText": "These terms are the agreement between you and Instrumental Maker when you use the site, the on-device split or a paid plan. Using any of it means you accept them; if you do not, stop using the site.",
   "ctas": [
     {
       "label": "Read the privacy policy",
@@ -12,51 +12,98 @@
   ],
   "sections": [
     {
-      "id": "the-service",
-      "title": "What the service is",
-      "body": "Instrumental Maker splits a song you provide into stems, such as an instrumental version and vocals, on your own device or, on a paid plan, in the cloud. We provide the splitting; we do not provide, host or license any music. You must hold the rights to the files you process."
-    },
-    {
-      "id": "your-rights",
-      "title": "What you may do with the results",
-      "body": "The stems and instrumental files you produce are yours to use to the extent your rights in the source song allow. How you may publish a karaoke version, a remix or a cover depends on the rights in the original recording, which sit with its rights holders, not with us."
-    },
-    {
-      "id": "accounts-and-billing",
-      "title": "Accounts, plans and billing",
-      "body": "The free tool needs no account. A paid plan requires signing in with Google before checkout. Plans renew at the price shown on the pricing page until you cancel: cancel from your billing portal, opened with the \"Manage or cancel your plan\" link at the bottom of the pricing page (or on your account page); cancelling takes effect at the end of the paid period, as the pricing page's billing questions describe.",
+      "id": "what-you-may-do",
+      "title": "What you may do",
+      "body": "You may use the device split on any audio file you have the right to process, with no account, and keep the stems it produces.",
       "items": [
         {
-          "title": "Fair use of the plans",
-          "body": "A plan's cloud generations are for your own use. Reselling access, sharing one account across a team beyond its plan, or automating the site outside its interface is not allowed."
+          "title": "Personal use first",
+          "body": "A backing track to practise over, a loop to learn a solo from, a cover you are studying: these are the everyday uses. Whether a stem may be published, streamed or sold depends on the rights you hold, and that judgment is yours."
+        },
+        {
+          "title": "Your files stay yours",
+          "body": "We claim no ownership of your audio or of the stems made from it. You keep the rights you had before and after a split."
+        },
+        {
+          "title": "What can be split",
+          "body": "Any audio file you have the right to process, up to the length the tool accepts. Stems are yours to download as WAV or MP3."
         }
       ]
     },
     {
-      "id": "termination",
-      "title": "Termination for breach",
-      "body": "You must not use Instrumental Maker for anything unlawful, or in a way that infringes another person's rights. If you break these terms — for example by processing music you have no rights to, by sharing or reselling access in breach of the plan terms, by abusing the service to disrupt it for others, or by any other unlawful use — we may take these steps, in proportion to the breach: limit or suspend your use of the service, freeze or close your account, and cancel any subscription you have, without refunding the part of the paid period or the cloud generations you have already used. Where the law allows it, we will tell you why and give you a chance to put it right before we close the account. These terms end when you stop using the service and, if you have a paid plan, when you cancel it."
+      "id": "what-you-may-not-do",
+      "title": "What you may not do",
+      "body": "These rules carry consequences, and the [account page](/account/) is where you would see one.",
+      "items": [
+        {
+          "title": "No material you have no right to use",
+          "body": "Do not split, store or share material that infringes copyright or other rights, or material that is illegal where you are."
+        },
+        {
+          "title": "No attacks and no reselling the service",
+          "body": "Do not overload, scrape or reverse-engineer the site, share one account between unrelated people, or resell cloud splits as your own product."
+        },
+        {
+          "title": "No using it against someone",
+          "body": "Do not use the tool to harass a person, to impersonate a performer, or to build a dataset of someone's voice or music without their consent."
+        }
+      ]
     },
     {
-      "id": "breach-of-terms",
-      "title": "Your responsibilities, and what happens if you break these terms",
-      "body": "You must not use Instrumental Maker to do anything unlawful, and you must not use it to take or damage someone else's rights. That means: no processing music you have no right to use, no removing or defeating any copy protection on a recording, no using the service to distribute or sell content you are not licensed to, no abusing, overloading or attacking the service or the people who use it, and no sharing, reselling or automating your paid plan beyond what the plan allows.\n\nWhat we may do if you break these terms: we may limit or suspend your use of the service, freeze or close your account, and cancel any subscription you hold. When we cancel a subscription for a breach, we do not refund the part of the paid period you have already used, and any cloud generations you have already spent stay spent.\n\nWhere we can, we tell you which rule you broke and give you a chance to put it right before we close an account. Some breaches — such as using the service for unlawful activity — end the account straight away."
+      "id": "consequences",
+      "title": "What happens if you break the rules",
+      "body": "We may warn you, remove a cloud split request, freeze an account until it is explained, suspend or terminate an account after a serious or repeated breach, and cancel a subscription without refunding the part already used.",
+      "items": [
+        {
+          "title": "What a cancellation means",
+          "body": "Access to the cloud model ends at once and the month already used is not refunded. The [refund policy](/refund-policy/) sets out the ordinary case, including the 14-day window."
+        },
+        {
+          "title": "If you think it was a mistake",
+          "body": "Write through the form on the [contact page](/contact/) with the account email and the date, and the decision is reviewed."
+        }
+      ]
     },
     {
-      "id": "liability",
-      "title": "Our responsibility",
-      "body": "We provide the service as it is, without a promise that every split is perfect: separation quality depends on the song. We are not responsible for how you use the results, for losses caused by the service being unavailable, or for disputes over rights in music you process."
+      "id": "plans-and-changes",
+      "title": "Plans and changes",
+      "body": "A paid plan starts at checkout and renews each month or year until you cancel, as the [pricing page](/pricing/) sets out. Splitting on your own device needs no signup and is never sold.",
+      "items": [
+        {
+          "title": "Changes to the terms",
+          "body": "These terms may change and the date on this page moves when they do. Where a change matters and you hold a plan, you are told before it applies."
+        },
+        {
+          "title": "Independent site",
+          "body": "Instrumental Maker is independent: it is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker whose music may pass through it."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do these terms apply to the free split too?",
+      "answer": "Yes, and no signup is involved. Using the site at all means accepting these terms, including the rule that you only split material you have the right to process."
     },
     {
-      "id": "changes",
-      "title": "Changes to these terms",
-      "body": "We may update these terms as the service changes. Material changes are announced on the site, and continuing to use it after that means you accept the updated terms."
+      "question": "Can an account be closed for breaking the rules?",
+      "answer": "Yes. A single serious breach, or more than one ordinary breach, can end in a suspended account and a cancelled subscription, and a cancellation in that case does not refund the part already used."
+    },
+    {
+      "question": "Who owns the stems I download?",
+      "answer": "You own what you owned. We claim neither the audio you provide nor the stems made from it, and the rights that apply are those attached to the original song."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Instrumental Maker terms of service",
-    "url": "https://instrumentalmaker.online/terms/"
+    "name": "Terms of Service – Instrumental Maker",
+    "url": "https://instrumentalmaker.online/terms/",
+    "inLanguage": "en",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
+    }
   }
 }

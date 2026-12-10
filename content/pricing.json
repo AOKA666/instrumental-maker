@@ -1,138 +1,198 @@
 {
-  "title": "Pricing – Instrumental Maker Plans",
-  "description": "Instrumental Maker pricing: split songs free in your browser, or add a Fast or Studio plan for faster cloud processing, longer files and batch jobs. Cancel anytime.",
+  "title": "Instrumental Maker pricing – cloud stem separation plans",
+  "description": "Maker and Studio plans for Instrumental Maker: cloud splits made on a stronger model than the on-device split, billed monthly or yearly, cancel any time.",
   "h1": "Instrumental Maker pricing",
-  "heroText": "Splitting a song into an instrumental and vocals is free, right in your browser. A paid plan only adds fast cloud processing, longer files, batches and a 6-stem split.",
+  "heroText": "These plans are for people who split songs often and want the stronger cloud result without waiting on their own laptop. The on-device split stays open to everyone with no account and no count; a plan adds cloud splits you can lean on for a full set list or a batch of backing tracks.",
   "ctas": [
     {
-      "label": "Start free in your browser",
+      "label": "Start with the on-device split",
       "href": "/",
-      "primary": true
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Every plan includes everything the free tool does. The paid part is only the cloud job: the same split, finished in seconds instead of minutes, for files too long or too many for your device to handle comfortably. For what the tool itself does, who it is for and how a split runs, see [About Instrumental Maker](/about/).",
+      "body": "A card per plan, and under them one table where they differ. Every plan takes one song at a time through stem separation and ends with WAV and MP3 downloads; the split on your own device stays open to everyone, with no signup.",
       "items": [
         {
-          "title": "Free",
-          "body": "$0. Split a song on your own device into an instrumental version and vocals, or into four stems. Preview each stem and download WAV or MP3. No sign-up, no watermark, nothing uploaded. Files up to 10 minutes, with no limit on how many songs you split."
+          "title": "Free · $0",
+          "body": "The split runs on your device, nothing is uploaded and there is no signup. One song in, a vocal part and an instrumental part, or four separate stems out. For a song or two."
         },
         {
-          "title": "Fast",
-          "body": "60 cloud separations a month, each a full stem separation finished in seconds. For one person splitting songs regularly. No wait on your own device, and files longer than your machine can handle. New customers pay $4.50 for the first month, then $9/mo."
+          "title": "Maker · $9 a month",
+          "body": "$4.50 your first month as a new customer, then $9 a month. 60 cloud splits a month on the stronger model, for someone building a backing track for a whole set list or a lesson plan each week."
         },
         {
-          "title": "Studio",
-          "body": "Everything in Fast, plus 120 cloud separations a month at the same speed, room for longer files and bigger batches, and a 6-stem split that adds separate guitar and piano stems. $19 a month."
+          "title": "Maker (yearly) · $7.50 a month",
+          "body": "Billed $90 yearly: the same 60 cloud splits a month, at a lower per-month price with one renewal a year. Save 17% against monthly."
+        },
+        {
+          "title": "Studio · $19 a month",
+          "body": "180 cloud splits a month, three times what Maker carries, for a band taking a whole live set apart or a teacher with a class of songs."
+        },
+        {
+          "title": "Studio (yearly) · $15.83 a month",
+          "body": "Billed $190 yearly for 180 cloud splits a month. A year that fits a school year, a tour or a twice-weekly session."
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/account-speakers.jpg",
+        "alt": "Black studio speakers beside a computer screen on a wooden desk",
+        "credit": "John Taran via Pexels",
+        "sourceUrl": "https://images.pexels.com/photos/11044640/pexels-photo-11044640.jpeg?auto=compress&cs=tinysrgb&w=940"
+      }
     },
     {
       "id": "comparison",
       "title": "What separates the plans",
-      "body": "The split quality is the same on every plan: the same 2- or 4-stem separation, the same formats and no watermark anywhere. Studio adds a 6-stem split with separate guitar and piano stems.",
+      "body": "One row per thing that changes between them. What the on-device split gives a song is set out in [how to make an instrumental](/vocal-remover/).",
       "table": {
-        "caption": "Plan comparison",
+        "caption": "What separates the plans",
         "columns": [
-          "Free",
-          "Fast",
-          "Studio"
+          "Plan",
+          "Cloud splits a month",
+          "Billing",
+          "Effective monthly price"
         ],
         "rows": [
           {
             "cells": [
-              "Yearly option",
-              "—",
-              "$90 a year ($7.50/mo equivalent)",
-              "$180 a year ($15/mo equivalent)"
+              "Free",
+              "0, device split only",
+              "No account",
+              "$0"
             ],
             "status": "working",
-            "recordKey": "cmp-yearly",
+            "recordKey": "plan-free",
             "observedAt": "2026-12-06"
           },
           {
             "cells": [
-              "Cloud generations a month",
-              "None",
+              "Maker",
               "60",
-              "120"
+              "Monthly",
+              "$9"
             ],
             "status": "working",
-            "recordKey": "cmp-quota",
+            "recordKey": "plan-maker",
             "observedAt": "2026-12-06"
           },
           {
             "cells": [
-              "Processing time",
-              "A few minutes on your device",
-              "Seconds in the cloud",
-              "Seconds in the cloud"
+              "Maker (yearly)",
+              "60",
+              "Yearly, $90",
+              "$7.50"
             ],
             "status": "working",
-            "recordKey": "cmp-speed",
+            "recordKey": "plan-maker-yearly",
             "observedAt": "2026-12-06"
           },
           {
             "cells": [
-              "Long files and batches",
-              "Depends on your device",
-              "Longer files and batch uploads",
-              "Longest files, batch uploads"
+              "Studio",
+              "180",
+              "Monthly",
+              "$19"
             ],
             "status": "working",
-            "recordKey": "cmp-files",
+            "recordKey": "plan-studio",
             "observedAt": "2026-12-06"
           },
           {
             "cells": [
-              "Stems, formats, watermark",
-              "2 or 4 stems, WAV/MP3, no watermark",
-              "2 or 4 stems, WAV/MP3, no watermark",
-              "2 or 4 stems plus a 6-stem split (guitar, piano), WAV/MP3, no watermark"
+              "Studio (yearly)",
+              "180",
+              "Yearly, $190",
+              "$15.83"
             ],
             "status": "working",
-            "recordKey": "cmp-output",
+            "recordKey": "plan-studio-yearly",
             "observedAt": "2026-12-06"
           }
         ],
-        "lastCheckedAt": ""
+        "lastCheckedAt": "2026-12-06"
       }
     },
     {
       "id": "faq",
-      "title": "Billing questions",
-      "body": "How billing, cancelling and refunds work on Instrumental Maker."
+      "title": "Billing, cancelling and refunds",
+      "body": "Each answer follows the [terms of service](/terms/) and the [refund policy](/refund-policy/), and the plans themselves are on [this page's cards](/pricing/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How am I charged?",
+      "answer": "The first payment is taken at checkout, and the confirmation step shows the exact amount and period before you pay. A renewal charges the same amount for the same period until you cancel."
+    },
+    {
+      "question": "How do I cancel?",
+      "answer": "Cancel from your account at any time. The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "A subscription cancelled within 14 days with fewer than 10 cloud splits used is refunded in full, and an unused part of a yearly plan is refunded on the same terms. Splits already made are not refunded."
+    },
+    {
+      "question": "What happens when the month's cloud splits run out?",
+      "answer": "The next cloud request is declined before it starts and offers the larger plan, while the on-device split keeps working. Nothing is charged for the declined request."
+    },
+    {
+      "question": "Do the on-device splits count against a plan?",
+      "answer": "No. Splitting on your device runs in your browser, is never counted, and needs no signup, so it stays available whatever the plan."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Instrumental Maker pricing",
-    "url": "https://instrumentalmaker.online/pricing/"
-  },
-  "faq": [
-    {
-      "question": "What is the $4.50 first month?",
-      "answer": "It is a standing offer for new customers: your first month of the Fast plan costs $4.50 instead of $9, then the regular $9/mo applies until you cancel. It has no end date and each customer gets it once."
+    "url": "https://instrumentalmaker.online/pricing/",
+    "inLanguage": "en",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Instrumental Maker",
+      "url": "https://instrumentalmaker.online/"
     },
-    {
-      "question": "How do I cancel?",
-      "answer": "Cancel any time from your billing portal: use the \"Manage or cancel your plan\" link at the bottom of the pricing page, or the same link on your account page. Cancelling stops the next charge immediately; you keep your plan and its remaining cloud generations until the end of the period you already paid for. There is no cancellation fee."
-    },
-    {
-      "question": "Can I get a refund?",
-      "answer": "We refund charges made in error: a double charge, a charge after you cancelled, or a plan bought by mistake in the current billing cycle. Write to us through the contact page with the date, the amount and the email on the account. A month you used is not refundable afterwards."
-    },
-    {
-      "question": "Do unused cloud generations roll over?",
-      "answer": "No. Your generations reset at the start of each billing month. Anything you did not use does not carry over."
-    },
-    {
-      "question": "Does the free tool have a limit?",
-      "answer": "No count limit and no sign-up. It runs on your own device, handles files up to 10 minutes, and produces the same 2- or 4-stem WAV and MP3 downloads the paid plans use. Paid plans add the cloud fast lane."
+    "mainEntity": {
+      "@type": "Product",
+      "name": "Instrumental Maker plans",
+      "description": "Maker and Studio cloud stem-separation plans, billed monthly or yearly.",
+      "brand": {
+        "@type": "Brand",
+        "name": "Instrumental Maker"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Maker",
+          "price": "9.00",
+          "priceCurrency": "USD",
+          "url": "https://instrumentalmaker.online/pricing/"
+        },
+        {
+          "@type": "Offer",
+          "name": "Maker (yearly)",
+          "price": "90.00",
+          "priceCurrency": "USD",
+          "url": "https://instrumentalmaker.online/pricing/"
+        },
+        {
+          "@type": "Offer",
+          "name": "Studio",
+          "price": "19.00",
+          "priceCurrency": "USD",
+          "url": "https://instrumentalmaker.online/pricing/"
+        },
+        {
+          "@type": "Offer",
+          "name": "Studio (yearly)",
+          "price": "190.00",
+          "priceCurrency": "USD",
+          "url": "https://instrumentalmaker.online/pricing/"
+        }
+      ]
     }
-  ]
+  }
 }

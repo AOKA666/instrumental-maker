@@ -1,142 +1,191 @@
 {
-  "title": "Instrumental Maker – Instrumental & Vocal Remover Online",
-  "description": "Split any song into an instrumental and vocal stems in your browser. No signup, and the file never leaves your device.",
-  "h1": "Instrumental Maker: split any song into stems, free",
-  "heroText": "Upload a song and Instrumental Maker separates it into an instrumental and a vocal track, or into four stems: vocals, drums, bass and other. The free split is browser audio processing on your own device — no signup, nothing uploaded — and every stem downloads as WAV or MP3. Need a backing track for music practice? It is ready in a few minutes.",
+  "title": "Instrumental Maker – Split Any Song into Stems Online",
+  "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
+  "h1": "Instrumental Maker",
+  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. You also get the split time, the vocal stem's share of the song's energy, and where that share sits across our reference songs. Need it back in about half a minute, or a song longer than 8 minutes? That runs on [the cloud model sold with the paid plans](/pricing/).",
   "ctas": [
     {
-      "label": "Split a song now",
+      "label": "Split my song",
       "href": "/vocal-remover/",
       "primary": true
     },
     {
-      "label": "See the paid plan",
+      "label": "Compare cloud plans",
       "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
+      "id": "what-you-get",
+      "title": "What comes out",
+      "body": "Every split returns stems you can play one by one and download, plus three measurements for that song.",
+      "items": [
+        {
+          "title": "Vocals and instrumental",
+          "body": "Two stems for a karaoke or practice backing track, or four when you want drums and bass on their own."
+        },
+        {
+          "title": "WAV and MP3",
+          "body": "Download each stem as WAV or MP3, with no watermark in the audio."
+        },
+        {
+          "title": "Split time and vocal share",
+          "body": "How long the split took, and what share of the song's energy sits in the vocal stem."
+        },
+        {
+          "title": "A range to compare against",
+          "body": "That vocal share placed against the same figure measured on our reference songs."
+        }
+      ]
+    },
+    {
       "id": "how-it-works",
-      "title": "How it works",
-      "body": "Four steps from a full mix to a usable instrumental. The whole split runs in your browser on your own device.",
+      "title": "How the split works",
+      "body": "A separation model called Demucs reads the song's waveform and pulls apart what belongs to a voice and what belongs to instruments.",
       "steps": [
         {
-          "title": "Choose your song",
-          "body": "Drag an audio file onto the drop zone or press \"Choose a file\". It decodes in this tab and is processed where it already sits — nothing is uploaded anywhere."
+          "title": "Choose a file",
+          "body": "Pick a song from your device or drop it in. Songs up to 8 minutes split in the browser."
         },
         {
-          "title": "Pick the split",
-          "body": "Choose \"Instrumental + Vocals\" for a clean backing track and its vocal, or \"Four stems\" when you also want the drums, bass and everything else on their own tracks."
+          "title": "Wait for the split",
+          "body": "The model runs on your own processor, so expect minutes rather than seconds on a phone."
         },
         {
-          "title": "Watch it separate",
-          "body": "Press \"Separate the stems\" and the button becomes a progress bar with named stages — reading the audio, separating, assembling the stems — with a time estimate and a cancel button. When a stage finishes, its step chip ticks off."
-        },
-        {
-          "title": "Listen, then download",
-          "body": "Each stem arrives as its own strip with play/pause, mute, solo, volume and a seek bar, so you can check the split before committing. Save any stem as WAV or MP3 from the strip itself."
+          "title": "Compare, then download",
+          "body": "Play each stem, read the split time and vocal share, then save WAV or MP3 files."
         }
-      ],
-      "image": {
-        "src": "/images/hero-practice-room.jpg",
-        "alt": "Guitarist practicing over a backing track made with Instrumental Maker",
-        "credit": "Vitaly Gariev via Pexels",
-        "sourceUrl": "https://www.pexels.com/photo/bearded-man-playing-electric-guitar-indoors-36812549/"
-      }
+      ]
     },
     {
-      "id": "why-free",
-      "title": "What you can make with the instrumental",
-      "body": "Instrumental Maker turns any song into an instrumental backing track and separate vocal stems right in your browser — no signup needed. Musicians, singers and content creators use it for practice, covers and remixes, and every stem downloads as WAV or MP3. If you want the longer story behind the tool — what it does and how a split actually happens — read [About Instrumental Maker](/about/).",
+      "id": "where-it-runs",
+      "title": "Where the split happens",
+      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster.",
       "items": [
         {
-          "title": "Backing tracks for practice",
-          "body": "Guitarists, pianists and vocalists rehearse over a clean instrumental of any song — the fastest way to build a practice backing track without hunting for sheet music or MIDI files."
+          "title": "On your device",
+          "body": "No account, no count and no waiting for a queue. It strains a phone's memory on four stems."
         },
         {
-          "title": "Karaoke and cover versions",
-          "body": "Remove the vocals from a song to get an instant karaoke track, or record your own voice over the original instrumental for covers and auditions."
-        },
-        {
-          "title": "Remixes, samples and content",
-          "body": "Pull drums, bass and vocals onto separate stems for remixing and sampling, or strip music out of a clip for videos and podcasts. Your file never leaves your device, so nothing is uploaded or stored."
-        },
-        {
-          "title": "Faster splits in the cloud",
-          "body": "The free split runs on your device; paid plans run the same separation on cloud hardware in seconds, with batch uploads and extra stems on Studio. See the pricing page for the exact limits."
+          "title": "On our server",
+          "body": "The stronger model returns about half a minute and takes songs past the browser's 8-minute limit, with batch sizes and caps in [what each plan includes](/pricing/)."
         }
-      ],
-      "image": {
-        "src": "/images/privacy-laptop.jpg",
-        "alt": "Headphones resting on a laptop while a song is split into stems locally",
-        "credit": "Olena Bohovyk via Pexels",
-        "sourceUrl": "https://www.pexels.com/photo/black-headphones-on-a-laptop-3541365/"
-      }
+      ]
     },
     {
-      "id": "paid-lane",
-      "title": "When you need it faster",
-      "body": "Splitting on your own device takes as long as your machine needs — usually a few minutes for a typical song. Paid plans run the same separation on cloud hardware, so a song finishes in seconds, and the paid lane adds things the browser cannot: long files, batch uploads, and guitar and piano stems on Studio. The [pricing page](/pricing/) lists every limit in plain numbers.",
+      "id": "who-it-is-for",
+      "title": "Who splits songs here",
+      "body": "People who play, sing or edit music and want the version without vocals today.",
       "items": [
         {
-          "title": "Cloud speed",
-          "body": "The Fast plan is $9 a month — $4.50 for your first month as a new customer — for 60 cloud generations. Studio, at $19 a month, adds six-stem splits with guitar and piano and batch uploads."
-        }
-      ],
-      "image": null
-    },
-    {
-      "id": "closing",
-      "title": "Ready for your first split",
-      "body": "Drop a song on the page, listen to the stems, download the ones you want.",
-      "ctas": [
-        {
-          "label": "Split a song now",
-          "href": "#tool",
-          "primary": true
+          "title": "Players",
+          "body": "Guitarists and drummers practising to a backing track with the original vocal mix gone."
         },
         {
-          "label": "See the paid plan",
-          "href": "/pricing/",
-          "primary": false
+          "title": "Singers and hosts",
+          "body": "Cover singers and karaoke nights that need an instrumental version in the right key."
+        },
+        {
+          "title": "Editors and remixers",
+          "body": "Video editors and producers who want vocals or drums as separate files."
+        }
+      ]
+    },
+    {
+      "id": "before-you-upload",
+      "title": "Before you split a song you did not write",
+      "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
+      "items": [
+        {
+          "title": "Personal practice",
+          "body": "Working out a part along to a track at home is the ordinary case for most visitors."
+        },
+        {
+          "title": "Publishing what you split",
+          "body": "Uploading a separated version needs permission for both the song and the recording."
+        },
+        {
+          "title": "Where to check",
+          "body": "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work."
         }
       ]
     }
   ],
   "faq": [
     {
-      "question": "What can I use the instrumental for?",
-      "answer": "Backing tracks for music practice, karaoke versions, samples and remixes. The split does not change who owns the recording: use stems from songs you have the rights to. The [terms page](/terms/) explains what that means for your uploads."
-    },
-    {
-      "question": "How long does a split take?",
-      "answer": "It depends on your device and the song's length. The page shows progress while the split runs, and a recent desktop browser or laptop usually finishes a typical pop song in a few minutes."
-    },
-    {
-      "question": "What if a stem sounds wrong or a file won't split?",
-      "answer": "Tell us through the form on the [contact page](/contact/). Include the song's length and format and what you expected, and we will look into it."
+      "question": "How long a song can I split?",
+      "answer": "Songs up to 8 minutes split in your browser, which is the free path. A cloud split on a paid plan handles longer songs; the exact cap for each plan sits in the plan comparison."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": "WebSite",
+        "@id": "https://instrumentalmaker.online/#website",
         "name": "Instrumental Maker",
-        "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Web",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
         "url": "https://instrumentalmaker.online/"
       },
       {
-        "@type": "WebSite",
+        "@type": "SoftwareApplication",
+        "@id": "https://instrumentalmaker.online/#app",
+        "name": "Instrumental Maker",
+        "url": "https://instrumentalmaker.online/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any modern desktop or mobile browser",
+        "description": "Split a song into a vocal stem and an instrumental stem, or into four stems, running on the visitor's own device, with WAV and MP3 downloads.",
+        "featureList": [
+          "Split a song into vocals and instrumental or into four stems",
+          "Play each stem before downloading",
+          "Download stems as WAV or MP3",
+          "Measure split time and the vocal stem's energy share"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Splitting in the browser costs nothing and needs no account."
+        },
+        "publisher": {
+          "@id": "https://instrumentalmaker.online/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://instrumentalmaker.online/#organization",
         "name": "Instrumental Maker",
         "url": "https://instrumentalmaker.online/"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://instrumentalmaker.online/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do I need an account to split a song?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The split runs in your browser with no sign-up, no payment and no daily count. You need an account only for a cloud split on a paid plan, and that account comes with the purchase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my song uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not for the free split: the audio stays on your device and is never sent to us. A cloud split is different, because the song has to reach our server for the stronger model to process it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does a split take?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free split runs on your own device, so a few minutes is normal and a phone takes longer than a laptop. Our server returns a cloud split in about half a minute, depending on how busy the queue is."
+            }
+          }
+        ]
       }
     ]
   }

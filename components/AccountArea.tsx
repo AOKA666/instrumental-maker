@@ -10,14 +10,17 @@
 //     /api/auth/google/start?returnTo=<this page>; not ready or no answer, a disabled "Sign-in coming soon" button.
 //   - Signed in: the avatar (the Google picture, else the initial) and the name or the email before the @
 //     (data-shipsite-account), opening a menu: the plan, Manage subscription (/api/pay/portal) for a subscriber or
-//     Upgrade (/pricing/) on the free plan, and Sign out (POST /api/auth/logout, data-shipsite-sign-out).
+//     Upgrade (/pricing/) on the free plan, and Sign out (POST /api/auth/logout with X-Requested-With: fetch,
+//     data-shipsite-sign-out — a button that fetches, never a bare link to the API).
 //   - The state is read from GET /api/auth/me on every page load and on pageshow (a page restored by Back), so the page
 //     the Google sign-in returns to shows the account at once, with no manual refresh. /api/auth/me is asked only
 //     while the readable shipsite_session_hint cookie says a session is stored: a signed-out visit logs no 401.
 //
 // The Worker's side (read_plan("owner-accounts.md"), sign-in): GET /api/auth/me answers
 // {"signedIn": true, "user": {"email", "name", "picture"}, "plan": "<tier id>"|"free", "subscription": true|false}
-// for a session, 401 without one; POST /api/auth/logout ends it and clears both cookies.
+// for a session, 401 without one; POST /api/auth/logout ends it and clears both cookies — and answers 303 to the
+// home page when the request is a browser navigation (a form post or link, an Accept for text/html, no fetch
+// marker), so signing out never leaves a raw {"ok":true} page on screen; a fetch keeps the JSON answer.
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
@@ -83,9 +86,9 @@ export function refreshAccount(): Promise<void> {
   return pending;
 }
 
-/** Ends the session: the Worker clears its cookies, the header shows Sign in again at once. */
+/** Ends the session: the Worker clears its cookies, the header shows Sign in again at once. The fetch marker keeps the JSON answer — this is a button that fetches, never a bare link to the API. */
 export async function signOut(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).then((response) => response.body?.cancel()).catch(() => undefined);
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } }).then((response) => response.body?.cancel()).catch(() => undefined);
   clearSessionHint();
   publish({ status: "signed-out", signInReady: true });
 }
@@ -190,19 +193,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
-        {/* Sign-in is always a working link. The sign-in route itself decides
-            what happens: it runs Google's flow when the client is connected
-            and lands on a page of this site in plain English when it is not,
-            so the control is never a dead "coming soon" button that leaves a
-            visitor stuck. */}
-        <a
-          href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`}
-          data-shipsite-google-login="true"
-          data-shipsite-signin-ready={ready ? "true" : "false"}
-          style={look.signIn}
-        >
-          {words.signIn}
-        </a>
+        {ready
+          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
       </div>
     );
   }

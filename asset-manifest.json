@@ -8,11 +8,22 @@
     "/images/privacy-laptop.jpg",
     "/images/uses-drummer.jpg",
     "/images/vision-manifest.json",
-    "/images/entities/cmp-yearly.svg",
-    "/images/entities/cmp-quota.svg",
-    "/images/entities/cmp-speed.svg",
-    "/images/entities/cmp-files.svg",
-    "/images/entities/cmp-output.svg"
+    "/images/entities/plan-free.svg",
+    "/images/entities/plan-maker.svg",
+    "/images/entities/plan-maker-yearly.svg",
+    "/images/entities/plan-studio.svg",
+    "/images/entities/plan-studio-yearly.svg",
+    "/images/entities/privacy-access.svg",
+    "/images/entities/privacy-deletion.svg",
+    "/images/entities/privacy-correction.svg",
+    "/images/entities/refund-intro.svg",
+    "/images/entities/refund-yearly-intro.svg",
+    "/images/entities/refund-yearly-unused.svg",
+    "/images/entities/refund-accidental-renewal.svg",
+    "/images/entities/refund-used-allowance.svg",
+    "/images/entities/cookie-session.svg",
+    "/images/entities/cookie-settings.svg",
+    "/images/entities/cookie-payment.svg"
   ],
   "missing": []
 }

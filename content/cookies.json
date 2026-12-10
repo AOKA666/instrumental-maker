@@ -1,0 +1,62 @@
+{
+  "title": "Instrumental Maker – Cookie Policy",
+  "description": "Which cookies Instrumental Maker sets, why the sign-in cookie and the payment provider's cookies are there, and how to block them.",
+  "h1": "Cookie Policy",
+  "heroText": "This page lists every cookie Instrumental Maker sets, what each one does, and how you can block them. Your audio is never stored in a cookie; the free split runs on your device and nothing of it leaves the browser.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-cookies-we-set",
+      "title": "What Instrumental Maker sets",
+      "body": "The site sets only the cookies that keep it working: your sign-in, your purchase and a check that a checkout request really came from you. No cookie touches your audio: the free removal of vocals from a song runs on your device, and the split never becomes a file on the site.",
+      "items": [
+        {
+          "title": "Sign-in session",
+          "body": "Kept by Instrumental Maker to hold your account session and to match a purchase to your plan. Without it you cannot use the paid plan."
+        },
+        {
+          "title": "Security cookie",
+          "body": "A short-lived cookie that stops another site from posting a forged checkout or sign-in request in your name."
+        },
+        {
+          "title": "No advertising or profiling cookies",
+          "body": "Instrumental Maker sets no advertising or cross-site profiling cookies and sells nothing from a cookie profile."
+        }
+      ]
+    },
+    {
+      "id": "cookies-from-others",
+      "title": "Cookies set by others",
+      "body": "Two other parties set cookies when you use the paid path or sign in, and each of them reads its own policy.",
+      "items": [
+        {
+          "title": "The payment provider",
+          "body": "The checkout page that takes your card is served by the payment provider; its cookies run on that page and stop when the checkout closes. Instrumental Maker never sees your card number."
+        },
+        {
+          "title": "Google sign-in",
+          "body": "Signing in with Google uses Google's own cookies on the Google screen. Without it you can still split songs on your device, and the [plans page](/pricing/) says what the paid plan adds."
+        }
+      ]
+    },
+    {
+      "id": "controlling-cookies",
+      "title": "Blocking and removing cookies",
+      "body": "Every browser lets you see and remove cookies, and most let you refuse third-party ones.",
+      "items": [
+        {
+          "title": "If you block the sign-in cookie",
+          "body": "You stay signed out: the tool and every split on your device keep working, but you cannot open your account, a receipt or a paid plan."
+        },
+        {
+          "title": "If you clear your cookies",
+          "body": "You are signed out on that device and sign in again the next time you buy. Your purchase is not lost, because the plan on record is the one the provider charged."
+        },
+        {
+          "title": "Questions",
+          "body": "Ask through the [contact page](/contact/) if you want a more detailed explanation of one cookie. The [privacy policy](/privacy/) covers personal data beyond cookies."
+        }
+      ]
+    }
+  ]
+}

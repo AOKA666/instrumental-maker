@@ -1,0 +1,51 @@
+{
+  "title": "Instrumental Maker – Refund Policy",
+  "description": "How to cancel your Instrumental Maker plan, when a refund is paid, and how the first-month price and unused cloud splits are handled.",
+  "h1": "Refund Policy",
+  "heroText": "Cancel a plan through the contact page and it renews no more. A refund is given for a period you did not use, for a duplicate charge or for a plan that did not work — the rules below say exactly when the money comes back and when it does not.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling a plan",
+      "body": "Cancelling stops the next charge and keeps the rest of the paid period open, so the cloud splits it includes stay available until the period ends. A cancellation is confirmed through the [contact page](/contact/) with the address you signed in with.",
+      "items": [
+        {
+          "title": "What you keep",
+          "body": "Until the period ends the plan keeps running: the monthly allowance still applies, and every split made on your device keeps working without any account."
+        },
+        {
+          "title": "Yearly plans",
+          "body": "A yearly plan runs its twelve months and then renews; cancelling stops the renewal, and the plan stays active to the end of the year you paid for. The 60 or 180 cloud splits a month are unaffected by which period you picked. If you paid for a year and cancel after one month, the unused months follow the refund rule below."
+        }
+      ]
+    },
+    {
+      "id": "when-a-refund-is-paid",
+      "title": "When a refund is paid",
+      "body": "A refund goes back to the card that paid and is issued on the payment provider's timeline, never as a site credit you have to spend here.",
+      "items": [
+        {
+          "title": "A refunded period",
+          "body": "Unused months and days of a cancelled period are refunded in proportion to what was left, when you ask for the refund before that period ends. A plan you cancel within that period can then be run again later without paying twice for the same days."
+        },
+        {
+          "title": "Charges taken twice or after cancelling",
+          "body": "A duplicate charge, or any charge after cancelling, is refunded in full."
+        },
+        {
+          "title": "The first-month price",
+          "body": "Cancel before the first month ends and the intro charge is refunded, while the full monthly charge for the next period never starts. No period is billed at both prices."
+        },
+        {
+          "title": "What is not refunded",
+          "body": "A period you already used, a monthly plan you kept past its renewal, and a cloud split whose stems were delivered are not refunded. Each cloud split is a job done on the site's server, so it is charged with the period it belongs to; the free device split stays free either way."
+        },
+        {
+          "title": "How long a refund takes",
+          "body": "After the provider accepts it, the money returns to the original card within five to ten business days, depending on your bank. Ask through the [contact page](/contact/) with the order date and the last four digits of the card. A file's quality is never attached to a refund: every download is the same audio at the same quality, so nothing you paid for turns on keeping a charge."
+        }
+      ]
+    }
+  ]
+}

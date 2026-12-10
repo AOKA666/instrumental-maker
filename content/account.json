@@ -1,51 +1,63 @@
 {
-  "title": "Your Account – Instrumental Maker",
-  "description": "Your Instrumental Maker account. Sign in with Google to see your plan, the cloud generations left this month and your billing history — paid plans are live, and the free splitter needs no account at all.",
-  "h1": "Your Instrumental Maker account",
-  "heroText": "Sign in with Google to see your plan, the cloud generations left this month and your billing history. You do not need an account to use the free splitter in your browser.",
+  "title": "Instrumental Maker – Your Account and Billing",
+  "description": "Your Instrumental Maker account: sign in, see this month's cloud splits, and open receipts for your Maker or Studio plan.",
+  "h1": "Your Account",
+  "heroText": "Sign in to see your plan, the cloud splits this month's billing period includes, and the receipts for what you paid. Card details never pass through Instrumental Maker, so the receipt you see here points to the payment provider for anything about a charge.",
   "ctas": [
     {
-      "label": "Sign in with Google",
+      "label": "Sign in to view your account",
       "href": "/account/",
       "primary": true,
       "action": "google_login"
     },
     {
-      "label": "Browse the plans",
+      "label": "See the plans",
       "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "signed-in",
-      "title": "Inside your account",
-      "body": "Once signed in you can see and manage:",
+      "id": "what-you-see",
+      "title": "What this page shows",
+      "body": "Once you are signed in, this page answers three questions: which plan you are on, how much of this period's cloud split allowance is left, and what you have paid.",
       "items": [
         {
-          "title": "Your plan",
-          "body": "Which plan you are on, when it renews, and the cloud generations remaining this month."
+          "title": "Plan and period",
+          "body": "The plan name, monthly or yearly, and the date the current period renews — or does not renew, if you cancelled."
         },
         {
-          "title": "Billing history",
-          "body": "Every charge to date, with its date and amount, and the button to cancel the plan."
+          "title": "Cloud split allowance",
+          "body": "How many cloud splits the current period included and how many are left, so you can tell a used-up allowance from a failed split."
         },
         {
-          "title": "Your email",
-          "body": "The Google account email the subscription is tied to, shown here so you know which one to write from."
+          "title": "Receipts",
+          "body": "What you paid and when, for each period and for the intro price if you bought in the first month."
         }
       ]
     },
     {
-      "id": "no-account-needed",
-      "title": "No account, no problem",
-      "body": "The free stem separation in your browser never asks for a sign-in. An account exists only to carry a paid plan."
+      "id": "splits-and-receipts",
+      "title": "Splits, sign-in and getting a receipt",
+      "body": "A sign-in is created when you buy, so the first time you sign in is after your first checkout. Nothing on this page is needed to run the tool: the split is yours before you sign in, with no account, no queue and no watermark on the files.",
+      "items": [
+        {
+          "title": "Splits made on your device",
+          "body": "Splits you run on your own device in the browser are not cloud splits and are not counted here; they need no account at all."
+        },
+        {
+          "title": "A cloud split that looks stuck",
+          "body": "If a cloud split fails, the recount follows the job, not the click. If the number looks wrong, send the song title, when you started it and what you saw through the [contact page](/contact/)."
+        },
+        {
+          "title": "A receipt you need to keep",
+          "body": "The receipt for a charge is issued by the payment provider that took it; open it from your receipts list and save the file. For a refund, read the [refund and cancellation policy](/refund-policy/) first so your message has the order date on it."
+        },
+        {
+          "title": "Deleting your account",
+          "body": "Ask for deletion through the [contact page](/contact/), from the address you signed in with. The [privacy policy](/privacy/) says what is erased, what a purchase record keeps and for how long, and how cookies are set."
+        }
+      ]
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Your Instrumental Maker account",
-    "url": "https://instrumentalmaker.online/account/"
-  }
+  ]
 }
