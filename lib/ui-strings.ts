@@ -10,26 +10,96 @@
 // `uiStringsFor(language)` to its "use client" tool as a prop; the tool
 // renders `t.someKey`. This module imports nothing, so a client component
 // that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  skipToContent: "Skip to content",
+  brandName: "Instrumental Maker",
+  primaryNav: "Primary",
+  openMenu: "Menu",
+  closeMenu: "Close menu",
+  headerContact: "Contact",
+  footerHome: "Home",
+
+  // ---- document pages -----------------------------------------------------
+  docOnThisPage: "On this page",
+  docLastChecked: "Checked",
+  docTableLabel: "Table",
+  docQuestions: "Questions",
+  docBackToTool: "Split a song into stems",
+
+  // ---- the split tool -----------------------------------------------------
+  toolDropTitle: "Drop a song here",
+  toolDropOr: "or",
+  toolChooseFile: "Choose file",
+  toolDropHint: "MP3, WAV, M4A or OGG, up to 8 minutes. The file stays on this device.",
+  toolFileRemove: "Remove",
+  toolFileOnDevice: "on this device",
+  toolStemsLabel: "Stems",
+  toolStems2: "Vocals and instrumental",
+  toolStems4: "Four stems: vocals, drums, bass, other",
+  toolStartIdle: "Add a song to split",
+  toolStartReady: "Split this song",
+  toolStartWorking: "Splitting this song",
+  toolStopped: "Split stopped. Your song is still here.",
+  toolCancel: "Cancel this split",
+  toolEta: "About {seconds} seconds left on this device.",
+  toolWorkingStage: "Separating vocals and instrumental",
+  toolStepRead: "Read the file",
+  toolStepAnalyse: "Analysed the repeated background",
+  toolStepMasks: "Building masks",
+  toolStepSeparate: "Separating vocals and instrumental",
+  toolStepWrite: "Writing WAV and MP3",
+  toolProgressLabel: "Split progress",
+  toolStemVocals: "Vocals",
+  toolStemInstrumental: "Instrumental",
+  toolStemDrums: "Drums",
+  toolStemBass: "Bass",
+  toolStemOther: "Other",
+  toolPlay: "Play {stem}",
+  toolPause: "Pause {stem}",
+  toolSeek: "Seek through {stem}",
+  toolDownloadWav: "Download {stem} WAV",
+  toolDownloadMp3: "Download {stem} MP3",
+  toolMp3Working: "Encoding {stem} MP3",
+  toolMeasureSplit: "Split time on this device",
+  toolMeasureShare: "Vocal share of the song's energy",
+  toolMeasureRange: "Reference-song range",
+  toolSeconds: "{value} s",
+  toolPercent: "{value} %",
+  toolShareOfEnergy: "{pct}% of the song's energy",
+  toolAgain: "Split another song",
+  toolMoreOptions: "More options",
+  toolMoreHint: "Stem count is the only setting that changes what you get back.",
+  toolErrorDecode: "That file could not be read as audio. Try an MP3, WAV, M4A or OGG file.",
+  toolErrorTooLong: "That song is {minutes} minutes long. The free split stops at 8 minutes; trim it, or use a cloud split on a paid plan.",
+  toolErrorGeneric: "The split stopped before it finished. Try again, or pick a shorter file.",
+  toolErrorNotReady: "Add a song first, then press Split this song.",
+  toolResultTitle: "Your stems",
+
+  // ---- pricing ------------------------------------------------------------
+  pricingMonthly: "Monthly",
+  pricingYearly: "Yearly",
+  pricingYearlyNote: "Billed once a year",
+  pricingPerMonth: "{price} a month",
+  pricingPerYear: "{price} a year",
+
+  // ---- contact form -------------------------------------------------------
+  contactFormTitle: "Send a message",
+  contactEmailLabel: "Your email",
+  contactMessageLabel: "Your message",
+  contactMessagePlaceholder: "What happened, and what you expected instead.",
+  contactSend: "Send message",
+  contactSending: "Sending…",
+  contactSent: "Stored. Your message is in, and a reply comes to the address you gave.",
+  contactFailed: "The message was not stored. Try again in a moment.",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
+/** Each secondary language, keyed by its locale code ("es", "pt"). */
+const translations: Record<string, Partial<UiStrings>> = {};
 
 /** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {
@@ -38,7 +108,7 @@ export function uiStringsFor(language: string): UiStrings {
   return { ...primary, ...own } as UiStrings;
 }
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+/** Fill "{name}" slots: formatMessage(t.toolErrorTooLong, { minutes: 12 }). */
 export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
 }

@@ -1,0 +1,38 @@
+// The home page: the approved first-screen comp, then the sections the copy
+// approves, in the content file's order.
+
+import content from "@/content/home.json";
+import { uiStringsFor } from "@/lib/ui-strings";
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import StemTool from "./StemTool";
+import { Closing, Faq, Rich, Sections } from "./PageParts";
+
+const t = uiStringsFor("en");
+
+export default function HomePage() {
+  return (
+    <>
+      <SiteHeader />
+      <main id="main">
+        <section className="hero">
+          <div className="hero-inner">
+            <div className="hero-head">
+              <h1>{content.h1}</h1>
+            </div>
+            <div className="hero-tool" id="split">
+              <StemTool t={t} />
+            </div>
+            <p className="hero-note">
+              <Rich text={content.heroText} />
+            </p>
+          </div>
+        </section>
+
+        <Sections sections={content.sections} />
+        <Faq entries={content.faq} />
+        <Closing text="One song in, two stems out — with the vocal gone." label="Split another song" />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

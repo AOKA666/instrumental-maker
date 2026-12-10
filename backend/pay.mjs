@@ -67,7 +67,7 @@ export const PLANS = {
     id: "studio_annual",
     tier: "studio",
     billing_period: "annual",
-    amount_usd: 180,
+    amount_usd: 190,
     intro_amount_usd: null,
     product_id: "PROD_6rETkCNYL6tzRqImAr4QnZ",
     label: "Instrumental Maker Studio, yearly",
