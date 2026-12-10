@@ -65,7 +65,7 @@
     {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
-      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team.",
+      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean.",
       "items": [
         {
           "title": "Expects a clean result",

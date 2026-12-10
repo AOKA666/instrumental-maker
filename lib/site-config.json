@@ -355,6 +355,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/how-vocal-separation-works/",
+      "contentKey": "how-vocal-separation-works",
+      "role": "guide",
+      "title": "How Vocal Separation Works and Which Songs Split Cleanly",
+      "description": "What vocal separation actually does to a mixed song, how the model pulls the vocal out, and which songs come out clean or leave artifacts behind.",
+      "index": true,
+      "navLabel": "How separation works",
+      "lastModified": "2026-12-10",
+      "canonical": "/how-vocal-separation-works/"
     }
   ],
   "nav": [
@@ -369,6 +380,10 @@
     {
       "label": "Vocal Remover",
       "href": "/vocal-remover/"
+    },
+    {
+      "label": "How separation works",
+      "href": "/how-vocal-separation-works/"
     }
   ],
   "navGroups": [],
@@ -1975,6 +1990,10 @@
         {
           "label": "About",
           "href": "/about/"
+        },
+        {
+          "label": "How separation works",
+          "href": "/how-vocal-separation-works/"
         },
         {
           "label": "Contact",

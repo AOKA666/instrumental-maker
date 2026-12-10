@@ -1,0 +1,139 @@
+{
+  "title": "How Vocal Separation Works and Which Songs Split Cleanly",
+  "description": "What vocal separation actually does to a mixed song, how the model pulls the vocal out, and which songs come out clean or leave artifacts behind.",
+  "h1": "How vocal separation works — and which songs come out clean",
+  "heroText": "Can a vocal really be removed from a finished song? Not perfectly — the model estimates the voice and the backing from the mix. This page shows how that estimate works, which songs survive it cleanly, and how to test the result yourself before you download it.",
+  "ctas": [
+    {
+      "label": "Try the vocal remover",
+      "href": "/vocal-remover/",
+      "primary": true
+    },
+    {
+      "label": "See plan limits",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-separation-is-doing",
+      "title": "What separation is doing",
+      "body": "A released song is one mixed file. The vocal is not stored on a separate track you can mute, so separation cannot lift it out; it estimates. The model sees only the mix, never the original multitracks, and predicts what the vocal and the backing probably were."
+    },
+    {
+      "id": "how-the-model-runs",
+      "title": "How the model runs",
+      "body": "The tool uses a Demucs-family model. It reads the waveform in chunks and predicts four stems: vocals, drums, bass and other. The free path runs that model in the browser, on the machine you are using. The cloud fast lane runs the same model on faster hardware for longer files."
+    },
+    {
+      "id": "clean-splits",
+      "title": "Songs that separate cleanly",
+      "body": "These are the recordings the model can follow.",
+      "items": [
+        {
+          "title": "A centered lead vocal",
+          "body": "The voice sits in the middle of the mix, the place the model is built to follow."
+        },
+        {
+          "title": "Little reverb on the voice",
+          "body": "A dry vocal gives the model a sharp edge between voice and backing."
+        },
+        {
+          "title": "A steady backing",
+          "body": "Drums, bass and chords keep a consistent pattern instead of shifting under every line."
+        },
+        {
+          "title": "An uncluttered studio mix",
+          "body": "Fewer overlapping parts mean fewer sounds the model can mistake for the voice."
+        }
+      ]
+    },
+    {
+      "id": "artifacts",
+      "title": "Songs that leave artifacts",
+      "body": "No separation is perfect. These are the mixes where the seams show.",
+      "items": [
+        {
+          "title": "Heavy reverb or delay",
+          "body": "The voice tails into the backing, so the model cannot tell where the vocal ends; the instrumental can keep a faint vocal ghost."
+        },
+        {
+          "title": "Stacked harmonies and doubles",
+          "body": "Several close voices look like one wide voice, and some harmony can stay with the backing."
+        },
+        {
+          "title": "Wide-panned vocals",
+          "body": "A voice spread across the stereo field falls outside the centered pattern the model expects."
+        },
+        {
+          "title": "Live bleed and very dense mixes",
+          "body": "Room sound, crowd and overlapping parts blur the edges, and cymbals can come back dulled."
+        }
+      ]
+    },
+    {
+      "id": "after-separating",
+      "title": "What to do after separating",
+      "body": "The stems are made to be used, not just checked.",
+      "items": [
+        {
+          "title": "Practise against the instrumental",
+          "body": "Play the backing and work on your part without the singer covering the line."
+        },
+        {
+          "title": "Sing karaoke or a cover",
+          "body": "Use the instrumental at home, at rehearsal or on stage, with the rights holder's permission."
+        },
+        {
+          "title": "Sample drums or bass",
+          "body": "Take the drum or bass stem into a sampler or DAW when the groove is what you need."
+        },
+        {
+          "title": "Keep the vocal for a remix",
+          "body": "Use the vocal stem in a remix, a mashup or an a cappella edit."
+        }
+      ]
+    },
+    {
+      "id": "try-one-song",
+      "title": "Try one song",
+      "body": "The quickest way to judge a split is to hear it on a song you know.",
+      "items": [
+        {
+          "title": "Load the song",
+          "body": "Open [the vocal remover](/vocal-remover/) and choose the track. The free plan takes a song up to 8 minutes."
+        },
+        {
+          "title": "Solo the stems",
+          "body": "Listen to the vocal alone, then the instrumental, at the first chorus and the busiest section."
+        },
+        {
+          "title": "Download the file",
+          "body": "Save the instrumental, the vocal, or every stem as WAV or MP3."
+        },
+        {
+          "title": "Use the cloud lane when you need it",
+          "body": "A faster turnaround comes from [the cloud fast lane on a paid plan](/pricing/); the plan comparison lists the caps."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does separation lose quality?",
+      "answer": "It can. The stems are estimates rebuilt from the mix, not the master, so some detail changes. Judge the stem you need rather than the whole song."
+    },
+    {
+      "question": "Why does a vocal still bleed through?",
+      "answer": "Because the input has no isolated vocal to subtract. The model separates by learned pattern, so a voice that sits close to the backing can stay near it."
+    },
+    {
+      "question": "Does my file leave my device on the free tier?",
+      "answer": "No. On the free path the audio is processed on your device. A cloud split does upload the song; [the privacy policy](/privacy/) sets out what that covers."
+    },
+    {
+      "question": "Can I use the result?",
+      "answer": "That depends on the song and on what you publish. [The terms](/terms/) state what this site allows; for a cover, a video or a release, clear the rights with the rights holder."
+    }
+  ]
+}
