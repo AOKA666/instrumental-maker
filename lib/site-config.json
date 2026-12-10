@@ -6,634 +6,468 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Instrumental Maker – Split Any Song into Stems Online",
-    "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Home",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:63e5085493ffbda335c0b40d1701f115435249da38612e86ed86e0770023672c",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/vocal-remover/",
-    "contentKey": "vocal-remover",
-    "title": "Vocal Remover – Remove the Vocals from a Song Online",
-    "description": "Remove the vocals from a song in your browser and download the instrumental as WAV or MP3. Works on your own device, no sign-up, no watermark.",
-    "index": true,
-    "canonical": "/vocal-remover/",
-    "navLabel": "Vocal Remover",
-    "role": "tool",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/vocal-remover/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "da174ac0b8e2c5c575504dc3cdc258b479f75c755501b6f7821d20909ca33bbc",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:1055dcbaa9f6031d72f55b0334043a9996ece6a891c3bc2869216d916934ff7d",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Instrumental Maker pricing – cloud stem separation plans",
-    "description": "Maker and Studio plans for Instrumental Maker: cloud splits made on a stronger model than the on-device split, billed monthly or yearly, cancel any time.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "a9ca8af2bb26684ace4eb57380ff6a3ab0259f42bf65fc4b57e6eb6487db3987",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:e6acc09123797a5ebc1b7136cdce2b08bef2b9b38b80ac1c15d2f6679cd843aa",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/about/",
-    "contentKey": "about",
-    "title": "About Instrumental Maker – song splitting on device and in the cloud",
-    "description": "What Instrumental Maker is, how a split is made on your own device or on our server, what the tool leaves out by choice, and who runs the site.",
-    "index": true,
-    "canonical": "/about/",
-    "navLabel": "About",
-    "role": "about",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/about/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "68aed2687d5adad2c6e13cbdb47e139a42bcd9075bbb306ee311919c7f46a912",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:00e57ac4b5f4fd957f155139919d1c1b5570c6b74743fa5a00210c6d3f18e4f3",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact Instrumental Maker – support, bugs and billing",
-    "description": "Write to Instrumental Maker about a split that looks wrong, a missing feature, a plan or a bill, or your data. Use the form and send the details we need.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "8505207cb1a31d9c8723c6f02efcdd135d06c9d586ac94ab080dcc5ea3165700",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:6eab52f56cb0c17698b8c1c789f1951048ee12de8a9b62b054b5e81b54523b27",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy Policy – Instrumental Maker",
-    "description": "What Instrumental Maker keeps, what your browser never sends, what a cloud split sends to our server, and how to ask for your data back or deleted.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "34c4df330199267d607436b3b9f63fba1405e159b2d7951efba7804fbdacfe5f",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:db8fa40378083af98eae64d7105910837ceefb581fc5238c09ba15b4977c5937",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Service – Instrumental Maker",
-    "description": "The rules for using Instrumental Maker: what you may split, what you may not do, what follows a rule broken, and how a paid plan ends.",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "af91b45d593f24080e3756509f0076b55141d889a37044ef9893134b4d0fc574",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:2add10d009d7b22adfc913da7925f9a3cabe8e40a4dce21429bcc9ee2e66f8b4",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/refund-policy/",
-    "contentKey": "refund-policy",
-    "title": "Refund and Cancellation Policy – Instrumental Maker",
-    "description": "How to cancel a Maker or Studio plan at Instrumental Maker, when a refund is given, and how cloud splits already used are treated.",
-    "index": true,
-    "canonical": "/refund-policy/",
-    "navLabel": "Refunds",
-    "role": "legal",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund-policy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "ffb2ccad03195c074bce1da75ad4cc3a7114f5f72202eb7753cd7d4834000416",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:80cbade25a550056c30cde63cabe7e756d0aaacbc05bdde2f0579a9734526df3",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/cookie-policy/",
-    "contentKey": "cookie-policy",
-    "title": "Cookie Policy – Instrumental Maker",
-    "description": "The small amount of storage Instrumental Maker keeps in your browser, why it is there, and how to clear it or refuse it.",
-    "index": false,
-    "canonical": "/cookie-policy/",
-    "navLabel": "Cookies",
-    "role": "legal",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookie-policy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "3b1ed7309cf25a0eac073671e5105d1ca7ade3eade76506d876ca5b6b8f01783",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:8e839b9ae9863dd143540162191b0ee770ec124b2125a85e05a36ed61d5ef1cb",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/account/",
-    "contentKey": "account",
-    "title": "Instrumental Maker – Your Account and Billing",
-    "description": "Your Instrumental Maker account: sign in, see this month's cloud splits, and open receipts for your Maker or Studio plan.",
-    "index": false,
-    "canonical": "/account/",
-    "navLabel": "Account",
-    "role": "detail",
-    "routeArchetype": "account",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/account/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "3223ecd02019be71bc5f2362aec3c4da2105de70ea4c44077b637cd2cbc659bb",
-    "requiredStates": [
-      "unauthenticated_redirect",
-      "loading",
-      "ready",
-      "error",
-      "session_expired"
-    ],
-    "requiredActions": [
-      "load_session_identity",
-      "navigate_account_sections",
-      "logout"
-    ],
-    "copyContractRef": "copy:be65be06feac82cb3ec8f45a636e2e9a8e89cda7b0c339ee3fa91dde84b2ec21",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Instrumental Maker – Cookie Policy",
-    "description": "Which cookies Instrumental Maker sets, why the sign-in cookie and the payment provider's cookies are there, and how to block them.",
-    "index": false,
-    "canonical": "/cookies/",
-    "navLabel": "Instrumental Maker – Cookie Policy",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "0e6c53d8c5e0be4a1c2bc0ce7121d510db269dfcf94e2775d876e3ffdfef9e73",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:3475f3833249a53fcbccfe6d8d62a4dc6cae628f411d602f6e63ff871b13b06b",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Instrumental Maker – Refund Policy",
-    "description": "How to cancel your Instrumental Maker plan, when a refund is paid, and how the first-month price and unused cloud splits are handled.",
-    "index": false,
-    "canonical": "/refund/",
-    "navLabel": "Instrumental Maker – Refund Policy",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "f4bed1960edf019538f42339788f47c8ea145d3e6e2191818a8f9d51e334c89c",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:161dad808bd5e1afc297558c80f4aa1f2b06e5d087b355d69a0bcc3535783659",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-10"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Instrumental Maker – Split Any Song into Stems Online",
+      "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Home",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:63e5085493ffbda335c0b40d1701f115435249da38612e86ed86e0770023672c",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/vocal-remover/",
+      "contentKey": "vocal-remover",
+      "title": "Vocal Remover – Remove the Vocals from a Song Online",
+      "description": "Remove the vocals from a song in your browser and download the instrumental as WAV or MP3. Works on your own device, no sign-up, no watermark.",
+      "index": true,
+      "canonical": "/vocal-remover/",
+      "navLabel": "Vocal Remover",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/vocal-remover/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "da174ac0b8e2c5c575504dc3cdc258b479f75c755501b6f7821d20909ca33bbc",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:1055dcbaa9f6031d72f55b0334043a9996ece6a891c3bc2869216d916934ff7d",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Instrumental Maker pricing – cloud stem separation plans",
+      "description": "Maker and Studio plans for Instrumental Maker: cloud splits made on a stronger model than the on-device split, billed monthly or yearly, cancel any time.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "a9ca8af2bb26684ace4eb57380ff6a3ab0259f42bf65fc4b57e6eb6487db3987",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:e6acc09123797a5ebc1b7136cdce2b08bef2b9b38b80ac1c15d2f6679cd843aa",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About Instrumental Maker – song splitting on device and in the cloud",
+      "description": "What Instrumental Maker is, how a split is made on your own device or on our server, what the tool leaves out by choice, and who runs the site.",
+      "index": true,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "68aed2687d5adad2c6e13cbdb47e139a42bcd9075bbb306ee311919c7f46a912",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:00e57ac4b5f4fd957f155139919d1c1b5570c6b74743fa5a00210c6d3f18e4f3",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact Instrumental Maker – support, bugs and billing",
+      "description": "Write to Instrumental Maker about a split that looks wrong, a missing feature, a plan or a bill, or your data. Use the form and send the details we need.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "8505207cb1a31d9c8723c6f02efcdd135d06c9d586ac94ab080dcc5ea3165700",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:6eab52f56cb0c17698b8c1c789f1951048ee12de8a9b62b054b5e81b54523b27",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy – Instrumental Maker",
+      "description": "What Instrumental Maker keeps, what your browser never sends, what a cloud split sends to our server, and how to ask for your data back or deleted.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "34c4df330199267d607436b3b9f63fba1405e159b2d7951efba7804fbdacfe5f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:db8fa40378083af98eae64d7105910837ceefb581fc5238c09ba15b4977c5937",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service – Instrumental Maker",
+      "description": "The rules for using Instrumental Maker: what you may split, what you may not do, what follows a rule broken, and how a paid plan ends.",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "af91b45d593f24080e3756509f0076b55141d889a37044ef9893134b4d0fc574",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:2add10d009d7b22adfc913da7925f9a3cabe8e40a4dce21429bcc9ee2e66f8b4",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/refund-policy/",
+      "contentKey": "refund-policy",
+      "title": "Refund and Cancellation Policy – Instrumental Maker",
+      "description": "How to cancel a Maker or Studio plan at Instrumental Maker, when a refund is given, and how cloud splits already used are treated.",
+      "index": true,
+      "canonical": "/refund-policy/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund-policy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ffb2ccad03195c074bce1da75ad4cc3a7114f5f72202eb7753cd7d4834000416",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:80cbade25a550056c30cde63cabe7e756d0aaacbc05bdde2f0579a9734526df3",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/cookie-policy/",
+      "contentKey": "cookie-policy",
+      "title": "Cookie Policy – Instrumental Maker",
+      "description": "The small amount of storage Instrumental Maker keeps in your browser, why it is there, and how to clear it or refuse it.",
+      "index": false,
+      "canonical": "/cookie-policy/",
+      "navLabel": "Cookies",
+      "role": "legal",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookie-policy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "3b1ed7309cf25a0eac073671e5105d1ca7ade3eade76506d876ca5b6b8f01783",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:8e839b9ae9863dd143540162191b0ee770ec124b2125a85e05a36ed61d5ef1cb",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/account/",
+      "contentKey": "account",
+      "title": "Instrumental Maker – Your Account and Billing",
+      "description": "Your Instrumental Maker account: sign in, see this month's cloud splits, and open receipts for your Maker or Studio plan.",
+      "index": false,
+      "canonical": "/account/",
+      "navLabel": "Account",
+      "role": "detail",
+      "routeArchetype": "account",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/account/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "3223ecd02019be71bc5f2362aec3c4da2105de70ea4c44077b637cd2cbc659bb",
+      "requiredStates": [
+        "unauthenticated_redirect",
+        "loading",
+        "ready",
+        "error",
+        "session_expired"
+      ],
+      "requiredActions": [
+        "load_session_identity",
+        "navigate_account_sections",
+        "logout"
+      ],
+      "copyContractRef": "copy:be65be06feac82cb3ec8f45a636e2e9a8e89cda7b0c339ee3fa91dde84b2ec21",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Instrumental Maker – Cookie Policy",
+      "description": "Which cookies Instrumental Maker sets, why the sign-in cookie and the payment provider's cookies are there, and how to block them.",
+      "index": false,
+      "canonical": "/cookies/",
+      "navLabel": "Instrumental Maker – Cookie Policy",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "0e6c53d8c5e0be4a1c2bc0ce7121d510db269dfcf94e2775d876e3ffdfef9e73",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:3475f3833249a53fcbccfe6d8d62a4dc6cae628f411d602f6e63ff871b13b06b",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Instrumental Maker – Refund Policy",
+      "description": "How to cancel your Instrumental Maker plan, when a refund is paid, and how the first-month price and unused cloud splits are handled.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Instrumental Maker – Refund Policy",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f4bed1960edf019538f42339788f47c8ea145d3e6e2191818a8f9d51e334c89c",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:161dad808bd5e1afc297558c80f4aa1f2b06e5d087b355d69a0bcc3535783659",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-10"
+    }
+  ],
   "nav": [
-  {
-    "label": "Home",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  },
-  {
-    "label": "Vocal Remover",
-    "href": "/vocal-remover/"
-  }
-],
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Vocal Remover",
+      "href": "/vocal-remover/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#d6d9dc",
-  "surface": "#fafaf8",
-  "text": "#1a1417",
-  "accent": "#7b1b2e",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "A full-bleed oxblood field from the header to just under a p",
-  "navigationModel": "One header row on the wine field: mark and wordmark at the l",
-  "heroComposition": "The field fills the first screen; the h1 and one short sente",
-  "radiusFamily": "Cards 20px, controls 12px, stem lanes 14px, format tags 5px;",
-  "buttonGeometry": "Primary 52px tall, full width inside the card, 12px corners,",
-  "surfaceTreatment": "Surfaces are fills one tone step from the ground: a stone-wh",
-  "backgroundTexture": "None: the field's weight comes from the flat oxblood itself,",
-  "dataDisplay": "Each stem is a lane: name, WAV and MP3 tags, a level bar who",
-  "iconLanguage": "Almost none: one up arrow in the drop zone, a triangle that",
-  "sectionSequence": [
-    "the-tool",
-    "what-comes-out",
-    "how-the-split-works",
-    "where-it-runs",
-    "who-splits-songs-here",
-    "before-you-split-a-song-you-did-not-write",
-    "one-closing-action-back-to-the-tool"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "Stem lanes rise 10px and fade in one after another when the",
-    "The progress bar fills while the running step chip swaps to",
-    "The primary button darkens 1px down on press and nothing els"
-  ],
-  "typeScale": 1.38,
-  "headingWeight": 600,
-  "headingCase": "none",
-  "contentMeasure": 66,
-  "maxWidth": 1200,
-  "colors": {
     "background": "#d6d9dc",
     "surface": "#fafaf8",
     "text": "#1a1417",
     "accent": "#7b1b2e",
-    "secondary": "#5a1122",
-    "gradient": {
-      "angle": 165,
-      "from": "#cbc2c7",
-      "to": "#bba0a8"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "A full-bleed oxblood field from the header to just under a p",
+    "navigationModel": "One header row on the wine field: mark and wordmark at the l",
+    "heroComposition": "The field fills the first screen; the h1 and one short sente",
+    "radiusFamily": "Cards 20px, controls 12px, stem lanes 14px, format tags 5px;",
+    "buttonGeometry": "Primary 52px tall, full width inside the card, 12px corners,",
+    "surfaceTreatment": "Surfaces are fills one tone step from the ground: a stone-wh",
+    "backgroundTexture": "None: the field's weight comes from the flat oxblood itself,",
+    "dataDisplay": "Each stem is a lane: name, WAV and MP3 tags, a level bar who",
+    "iconLanguage": "Almost none: one up arrow in the drop zone, a triangle that",
+    "sectionSequence": [
+      "the-tool",
+      "what-comes-out",
+      "how-the-split-works",
+      "where-it-runs",
+      "who-splits-songs-here",
+      "before-you-split-a-song-you-did-not-write",
+      "one-closing-action-back-to-the-tool"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "Stem lanes rise 10px and fade in one after another when the",
+      "The progress bar fills while the running step chip swaps to",
+      "The primary button darkens 1px down on press and nothing els"
+    ],
+    "typeScale": 1.38,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 66,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#d6d9dc",
+      "surface": "#fafaf8",
+      "text": "#1a1417",
+      "accent": "#7b1b2e",
+      "secondary": "#5a1122",
+      "gradient": {
+        "angle": 165,
+        "from": "#cbc2c7",
+        "to": "#bba0a8"
+      },
+      "font": "'Public Sans', ui-sans-serif, system-ui, sans-serif",
+      "headingFont": "'Unbounded', ui-sans-serif, system-ui, sans-serif"
     },
-    "font": "'Public Sans', ui-sans-serif, system-ui, sans-serif",
-    "headingFont": "'Unbounded', ui-sans-serif, system-ui, sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "The approved h1 in Unbounded at display size on the oxblood",
-    "tool": "One stone-white card across the field: drop zone, one option",
-    "cards": "Items are unboxed lines on the ground, each set off by a 3px",
-    "media": "Photographs are cut to a fixed 4:5 and aligned to their colu",
-    "faq": "Questions at body-plus size, answers at the reading measure,",
-    "select": "Same size and edge as the text input with appearance:none an",
-    "slider": "Appears only when one stem's level is adjusted: a 4px #DCDCD",
-    "prose": "Reading text at body size, 66ch, with the section's detail b",
-    "actions": "One underlined text action saying the tool's own verb, scrol",
-    "error": "Inside the card, directly under the drop zone: a stone fill"
-  },
-  "aestheticDirection": "wine control room - a low-lit oxblood field, one pale stone",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1.15,
-      "section": 1.3
+    "variantDefaults": {
+      "hero": "The approved h1 in Unbounded at display size on the oxblood",
+      "tool": "One stone-white card across the field: drop zone, one option",
+      "cards": "Items are unboxed lines on the ground, each set off by a 3px",
+      "media": "Photographs are cut to a fixed 4:5 and aligned to their colu",
+      "faq": "Questions at body-plus size, answers at the reading measure,",
+      "select": "Same size and edge as the text input with appearance:none an",
+      "slider": "Appears only when one stem's level is adjusted: a 4px #DCDCD",
+      "prose": "Reading text at body size, 66ch, with the section's detail b",
+      "actions": "One underlined text action saying the tool's own verb, scrol",
+      "error": "Inside the card, directly under the drop zone: a stone fill"
     },
-    "headingTracking": "-0.02em",
-    "displayFloorBoost": 1.05,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 1,
-      "ease": "cubic-bezier(0.22,0.61,0.36,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Instrumental Maker: hear the song without the voice.",
-    "lede": "Split a song in your browser, play the vocal and the instrumental apart, and download both as WAV or MP3."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav",
-        "variant": "one row on the wine field: mark and wordmark left, four link"
+    "aestheticDirection": "wine control room - a low-lit oxblood field, one pale stone",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1.15,
+        "section": 1.3
       },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "hero",
-                "variant": "Unbounded H1 at display size on the oxblood field, one pale",
-                "emphasis": "lead"
-              },
-              {
-                "type": "tool",
-                "variant": "pale stone card: a drop zone with a Choose file button, one",
-                "capability": "stem-separation",
-                "motion": "the card settles 8px upward and its field edge fades in over"
-              },
-              {
-                "type": "tool",
-                "variant": "the lower panel of the same card: three tabular readings und",
-                "capability": "split-measurement"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "what-you-get"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "four unboxed lines, each opened by a 3px wine bar, no boxes",
-                "source": "what-you-get"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "three moves side by side, each numbered plainly at body size",
-                "source": "how-it-works"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "where-it-runs"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "two blocks told apart by a tone step from the ground, no out",
-                "source": "where-it-runs"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "who-it-is-for"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "the drummer photograph cut 4:5, right edge on the page line,",
-                "source": "who-it-is-for"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "prose",
-                "source": "before-you-upload"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "actions",
-                "variant": "one underlined text action that scrolls to the tool at #spli",
-                "label": "Split a song now"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "footer"
+      "headingTracking": "-0.02em",
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 1,
+        "ease": "cubic-bezier(0.22,0.61,0.36,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/vocal-remover/": {
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Instrumental Maker: hear the song without the voice.",
+      "lede": "Split a song in your browser, play the vocal and the instrumental apart, and download both as WAV or MP3."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
         {
-          "type": "nav"
+          "type": "nav",
+          "variant": "one row on the wine field: mark and wordmark left, four link"
         },
         {
           "type": "row",
@@ -643,16 +477,19 @@
               "span": 12,
               "children": [
                 {
-                  "type": "hero"
+                  "type": "hero",
+                  "variant": "Unbounded H1 at display size on the oxblood field, one pale",
+                  "emphasis": "lead"
                 },
                 {
                   "type": "tool",
-                  "variant": "the same card preset to two stems, with the instrumental dow",
-                  "capability": "stem-separation"
+                  "variant": "pale stone card: a drop zone with a Choose file button, one",
+                  "capability": "stem-separation",
+                  "motion": "the card settles 8px upward and its field edge fades in over"
                 },
                 {
                   "type": "tool",
-                  "variant": "the three readings under the strips, same card",
+                  "variant": "the lower panel of the same card: three tabular readings und",
                   "capability": "split-measurement"
                 }
               ]
@@ -668,7 +505,7 @@
               "children": [
                 {
                   "type": "prose",
-                  "source": "what-it-returns"
+                  "source": "what-you-get"
                 }
               ]
             },
@@ -678,8 +515,8 @@
               "children": [
                 {
                   "type": "cards",
-                  "variant": "unboxed lines opened by a wine bar",
-                  "source": "what-it-returns"
+                  "variant": "four unboxed lines, each opened by a 3px wine bar, no boxes",
+                  "source": "what-you-get"
                 }
               ]
             }
@@ -694,6 +531,7 @@
               "children": [
                 {
                   "type": "steps",
+                  "variant": "three moves side by side, each numbered plainly at body size",
                   "source": "how-it-works"
                 }
               ]
@@ -709,7 +547,7 @@
               "children": [
                 {
                   "type": "prose",
-                  "source": "clean-and-rough-songs"
+                  "source": "where-it-runs"
                 }
               ]
             },
@@ -718,8 +556,9 @@
               "span": 5,
               "children": [
                 {
-                  "type": "prose",
-                  "source": "limits"
+                  "type": "cards",
+                  "variant": "two blocks told apart by a tone step from the ground, no out",
+                  "source": "where-it-runs"
                 }
               ]
             }
@@ -734,7 +573,7 @@
               "children": [
                 {
                   "type": "prose",
-                  "source": "after-the-split"
+                  "source": "who-it-is-for"
                 }
               ]
             },
@@ -744,8 +583,23 @@
               "children": [
                 {
                   "type": "media",
-                  "variant": "the guitarist photograph cut 4:5 on the right column",
-                  "source": "after-the-split"
+                  "variant": "the drummer photograph cut 4:5, right edge on the page line,",
+                  "source": "who-it-is-for"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "before-you-upload"
                 }
               ]
             }
@@ -760,163 +614,7 @@
               "children": [
                 {
                   "type": "actions",
-                  "variant": "underlined text action to #split",
-                  "label": "Remove the vocals now"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "four plan columns on one desktop screen behind a monthly/yea",
-                  "source": "plans"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "table",
-                  "variant": "grouped rows, tabular figures, no outer frame, the Maker col",
-                  "source": "comparison"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "faq",
-                  "variant": "collapsed questions, one answer open at a time",
-                  "source": "faq"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/about/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "hero"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "how-a-result-is-made"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "two blocks: on your device, on our server, told apart by a t",
-                  "source": "how-a-result-is-made"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "three unboxed items, each a heading and one sentence",
-                  "source": "what-it-does-not-do"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "who-runs-it"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "actions",
-                  "variant": "one underlined action to the home tool",
+                  "variant": "one underlined text action that scrolls to the tool at #spli",
                   "label": "Split a song now"
                 }
               ]
@@ -929,1078 +627,1404 @@
       ]
     }
   },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "hero"
-                },
-                {
-                  "type": "actions",
-                  "variant": "the page's primary action, opening the message form the page",
-                  "label": "Write your message"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-to-write-about"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "topic list, one line each",
-                  "source": "what-to-write-about"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-we-cannot-help-with"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/account/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "hero"
-                },
-                {
-                  "type": "actions",
-                  "variant": "the page's one primary action",
-                  "label": "Sign in to view your account"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-you-see"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "three labelled facts as data: plan and period, cloud split a",
-                  "source": "splits-and-receipts"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "splits-and-receipts"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "on-device-splits"
-                },
-                {
-                  "type": "prose",
-                  "source": "cloud-splits"
-                },
-                {
-                  "type": "prose",
-                  "source": "your-controls"
-                },
-                {
-                  "type": "prose",
-                  "source": "changes"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-you-may-do"
-                },
-                {
-                  "type": "prose",
-                  "source": "what-you-may-not-do"
-                },
-                {
-                  "type": "prose",
-                  "source": "consequences"
-                },
-                {
-                  "type": "prose",
-                  "source": "plans-and-changes"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund-policy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "cancelling"
-                },
-                {
-                  "type": "prose",
-                  "source": "refunds"
-                },
-                {
-                  "type": "prose",
-                  "source": "how-to-ask"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookie-policy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-is-stored"
-                },
-                {
-                  "type": "prose",
-                  "source": "your-choices"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-cookies-we-set"
-                },
-                {
-                  "type": "prose",
-                  "source": "cookies-from-others"
-                },
-                {
-                  "type": "prose",
-                  "source": "controlling-cookies"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "cancelling"
-                },
-                {
-                  "type": "prose",
-                  "source": "when-a-refund-is-paid"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  }
-},
-  "capabilities": [],
-  "toolSpecs": [
-  {
-    "id": "stem-separation",
-    "title": "Split a song into stems on this device",
-    "jtbd": "Split a song the visitor chooses, on their own device, into a vocal stem and an instrumental stem, or into four stems (vocals, drums, bass, other), with per-stem preview and WAV and MP3 downloads; the audio never leaves the device.",
-    "inputs": [
-      {
-        "id": "song",
-        "kind": "file",
-        "label": "Song file",
-        "required": true,
-        "typical": {
-          "kind": "song",
-          "profile": "a complete 3-5 minute MP3 or WAV with vocals, 4-10 MB"
-        }
-      },
-      {
-        "id": "stems",
-        "kind": "select",
-        "label": "Stems",
-        "required": true,
-        "options": [
+  "routeCompositions": {
+    "/vocal-remover/": {
+      "root": {
+        "type": "shell",
+        "children": [
           {
-            "value": "2",
-            "label": "Vocals and instrumental"
+            "type": "nav"
           },
           {
-            "value": "4",
-            "label": "Four stems: vocals, drums, bass, other"
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "the same card preset to two stems, with the instrumental dow",
+                    "capability": "stem-separation"
+                  },
+                  {
+                    "type": "tool",
+                    "variant": "the three readings under the strips, same card",
+                    "capability": "split-measurement"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-it-returns"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "unboxed lines opened by a wine bar",
+                    "source": "what-it-returns"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "steps",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "clean-and-rough-songs"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "limits"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "after-the-split"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "the guitarist photograph cut 4:5 on the right column",
+                    "source": "after-the-split"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "underlined text action to #split",
+                    "label": "Remove the vocals now"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
           }
         ]
       }
-    ],
-    "output": {
-      "label": "Stem channel strips",
-      "description": "One channel strip per stem ([data-stem]) carrying a Play/Pause control ([data-play]), that stem's share of the song's energy, and ready WAV and MP3 downloads ([data-download=wav], [data-download=mp3])"
     },
-    "acceptance": [
-      {
-        "id": "two-stems",
-        "given": {},
-        "expect": [],
-        "actions": [
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
           {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
+            "type": "nav"
           },
           {
-            "do": "click",
-            "target": "@primary"
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "four plan columns on one desktop screen behind a monthly/yea",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "do": "wait",
-            "ms": 10000
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "table",
+                    "variant": "grouped rows, tabular figures, no outer frame, the Maker col",
+                    "source": "comparison"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "do": "assert-count",
-            "target": "[data-stem]",
-            "min": 2,
-            "max": 2
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "faq",
+                    "variant": "collapsed questions, one answer open at a time",
+                    "source": "faq"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "do": "assert-count",
-            "target": "[data-stem] [data-download=wav]",
-            "min": 2
-          },
-          {
-            "do": "assert-count",
-            "target": "[data-stem] [data-download=mp3]",
-            "min": 2
+            "type": "footer"
           }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "four-stems",
-        "given": {
-          "stems": "4"
-        },
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
-          },
-          {
-            "do": "select",
-            "target": "stems",
-            "value": "4"
-          },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "wait",
-            "ms": 10000
-          },
-          {
-            "do": "assert-count",
-            "target": "[data-stem]",
-            "min": 4
-          }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "play-a-stem",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
-          },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "wait",
-            "ms": 10000
-          },
-          {
-            "do": "click",
-            "target": "[data-stem] [data-play]"
-          },
-          {
-            "do": "expect-audio"
-          }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "download-instrumental-wav",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
-          },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "wait",
-            "ms": 10000
-          },
-          {
-            "do": "download",
-            "target": "Download instrumental WAV",
-            "type": "wav",
-            "minSeconds": 1
-          }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
+        ]
       }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The file is decoded with the Web Audio API and split in a Web Worker on the visitor's own machine; no audio, waveform or stem is sent anywhere. Nothing is downloaded before the visitor presses Split."
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-a-result-is-made"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "two blocks: on your device, on our server, told apart by a t",
+                    "source": "how-a-result-is-made"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "three unboxed items, each a heading and one sentence",
+                    "source": "what-it-does-not-do"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "who-runs-it"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "one underlined action to the home tool",
+                    "label": "Split a song now"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero"
+                  },
+                  {
+                    "type": "actions",
+                    "variant": "the page's primary action, opening the message form the page",
+                    "label": "Write your message"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-to-write-about"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "topic list, one line each",
+                    "source": "what-to-write-about"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-we-cannot-help-with"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/account/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "hero"
+                  },
+                  {
+                    "type": "actions",
+                    "variant": "the page's one primary action",
+                    "label": "Sign in to view your account"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-you-see"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "three labelled facts as data: plan and period, cloud split a",
+                    "source": "splits-and-receipts"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "splits-and-receipts"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "on-device-splits"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "cloud-splits"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "your-controls"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "changes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-you-may-do"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "what-you-may-not-do"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "consequences"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "plans-and-changes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund-policy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "cancelling"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "refunds"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "how-to-ask"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookie-policy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-is-stored"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "your-choices"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-cookies-we-set"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "cookies-from-others"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "controlling-cookies"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "cancelling"
+                  },
+                  {
+                    "type": "prose",
+                    "source": "when-a-refund-is-paid"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
   },
-  {
-    "id": "split-measurement",
-    "title": "Measure the split you just ran",
-    "jtbd": "After each split, measure on the visitor's device the split time, the share of the song's energy in the vocal stem, and that share's range across the site's reference songs, and show all three for the song.",
-    "inputs": [
-      {
-        "id": "song",
-        "kind": "file",
-        "label": "Song just split",
-        "required": true,
-        "typical": {
-          "kind": "song",
-          "profile": "the same 3-5 minute MP3 or WAV that was just split, 4-10 MB"
-        }
-      }
-    ],
-    "output": {
-      "label": "Three readings",
-      "description": "Split time in seconds ([data-measurement=split-time]), the vocal stem's share of the song's energy as a percentage ([data-measurement=vocal-share]), and the reference-song range that share sits inside"
-    },
-    "acceptance": [
-      {
-        "id": "three-readings",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
-          },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "wait",
-            "ms": 10000
-          },
-          {
-            "do": "assert-count",
-            "target": "[data-measurement]",
-            "min": 3
-          },
-          {
-            "do": "assert-text",
-            "target": "[data-measurement=vocal-share]",
-            "contains": "%"
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "stem-separation",
+      "title": "Split a song into stems on this device",
+      "jtbd": "Split a song the visitor chooses, on their own device, into a vocal stem and an instrumental stem, or into four stems (vocals, drums, bass, other), with per-stem preview and WAV and MP3 downloads; the audio never leaves the device.",
+      "inputs": [
+        {
+          "id": "song",
+          "kind": "file",
+          "label": "Song file",
+          "required": true,
+          "typical": {
+            "kind": "song",
+            "profile": "a complete 3-5 minute MP3 or WAV with vocals, 4-10 MB"
           }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
+        },
+        {
+          "id": "stems",
+          "kind": "select",
+          "label": "Stems",
+          "required": true,
+          "options": [
+            {
+              "value": "2",
+              "label": "Vocals and instrumental"
+            },
+            {
+              "value": "4",
+              "label": "Four stems: vocals, drums, bass, other"
+            }
+          ]
         }
+      ],
+      "output": {
+        "label": "Stem channel strips",
+        "description": "One channel strip per stem ([data-stem]) carrying a Play/Pause control ([data-play]), that stem's share of the song's energy, and ready WAV and MP3 downloads ([data-download=wav], [data-download=mp3])"
       },
-      {
-        "id": "range-shown",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "upload",
-            "target": "song",
-            "fixture": "music-wav"
-          },
-          {
-            "do": "click",
-            "target": "@primary"
-          },
-          {
-            "do": "wait",
-            "ms": 10000
-          },
-          {
-            "do": "assert-text",
-            "target": "[data-measurement=vocal-range]",
-            "contains": "%"
-          },
-          {
-            "do": "assert-text",
-            "target": "[data-measurement=split-time]",
-            "contains": "s"
+      "acceptance": [
+        {
+          "id": "two-stems",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem]",
+              "min": 2,
+              "max": 2
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem] [data-download=wav]",
+              "min": 2
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem] [data-download=mp3]",
+              "min": 2
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
           }
-        ],
-        "files": {
-          "song": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+        },
+        {
+          "id": "four-stems",
+          "given": {
+            "stems": "4"
+          },
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "select",
+              "target": "stems",
+              "value": "4"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-stem]",
+              "min": 4
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "play-a-stem",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "click",
+              "target": "[data-stem] [data-play]"
+            },
+            {
+              "do": "expect-audio"
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "download-instrumental-wav",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "download",
+              "target": "Download instrumental WAV",
+              "type": "wav",
+              "minSeconds": 1
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
           }
         }
-      }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The file is decoded with the Web Audio API and split in a Web Worker on the visitor's own machine; no audio, waveform or stem is sent anywhere. Nothing is downloaded before the visitor presses Split."
+    },
+    {
+      "id": "split-measurement",
+      "title": "Measure the split you just ran",
+      "jtbd": "After each split, measure on the visitor's device the split time, the share of the song's energy in the vocal stem, and that share's range across the site's reference songs, and show all three for the song.",
+      "inputs": [
+        {
+          "id": "song",
+          "kind": "file",
+          "label": "Song just split",
+          "required": true,
+          "typical": {
+            "kind": "song",
+            "profile": "the same 3-5 minute MP3 or WAV that was just split, 4-10 MB"
+          }
+        }
+      ],
+      "output": {
+        "label": "Three readings",
+        "description": "Split time in seconds ([data-measurement=split-time]), the vocal stem's share of the song's energy as a percentage ([data-measurement=vocal-share]), and the reference-song range that share sits inside"
+      },
+      "acceptance": [
+        {
+          "id": "three-readings",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "assert-count",
+              "target": "[data-measurement]",
+              "min": 3
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-measurement=vocal-share]",
+              "contains": "%"
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "range-shown",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "upload",
+              "target": "song",
+              "fixture": "music-wav"
+            },
+            {
+              "do": "click",
+              "target": "@primary"
+            },
+            {
+              "do": "wait",
+              "ms": 10000
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-measurement=vocal-range]",
+              "contains": "%"
+            },
+            {
+              "do": "assert-text",
+              "target": "[data-measurement=split-time]",
+              "contains": "s"
+            }
+          ],
+          "files": {
+            "song": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The three readings come from energy already computed during the on-device split and from the site's own reference-song table shipped with the page; nothing is measured on a server."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Split a song the visitor chooses, on their own device, into a vocal stem and an instrumental stem, or into four stems (vocals, drums, bass, other), with per-stem preview and WAV and MP3 downloads; the audio never leaves the device.",
+      "After each split, measure on the visitor's device the split time, the share of the song's energy in the vocal stem, and that share's range across the site's reference songs, and show all three for the song."
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The three readings come from energy already computed during the on-device split and from the site's own reference-song table shipped with the page; nothing is measured on a server."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Split a song the visitor chooses, on their own device, into a vocal stem and an instrumental stem, or into four stems (vocals, drums, bass, other), with per-stem preview and WAV and MP3 downloads; the audio never leaves the device.","After each split, measure on the visitor's device the split time, the share of the song's energy in the vocal stem, and that share's range across the site's reference songs, and show all three for the song."],"requiresAuth":true,"requiresBilling":true},
+    "requiresAuth": true,
+    "requiresBilling": true
+  },
   "publicSalesAllowed": true,
-  "freeFirstLaunch": null,
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "3176580a52d3222b53ee9446e5397c1f26d238a385a691055746258e5935b32c",
   "assetPlan": [
-  {
-    "path": "/images/uses-drummer.jpg",
-    "subject": "A drummer in headphones sitting behind a kit in a dark rehearsal room, sticks in hand",
-    "purpose": "",
-    "alt": "A drummer wearing headphones sits behind a drum kit in a dark rehearsal room, sticks raised",
-    "source": "https://images.pexels.com/photos/5650902/pexels-photo-5650902.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/",
-    "license": "pexels-license",
-    "attribution": "cottonbro studio via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "who-it-is-for",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Cut 4:5 and set on the right column against the stone ground, its top edge level with the paragraph beside it and one 13px caption under it, so the photograph r",
-    "shape": "a 4:5 portrait plate with 20px corners",
-    "caption": "A rehearsal room at night, where most splits are made: the drums out of the way so one part can be learned."
-  },
-  {
-    "path": "/images/hero-practice-room.jpg",
-    "subject": "A guitarist wearing headphones playing an electric guitar cross-legged on a bed in daylight",
-    "purpose": "",
-    "alt": "A bearded man in headphones sits cross-legged on a bed playing an electric guitar in daylight",
-    "source": "https://images.pexels.com/photos/36812549/pexels-photo-36812549.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/bearded-man-playing-electric-guitar-indoors-36812549/",
-    "license": "pexels-license",
-    "attribution": "Vitaly Gariev via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/vocal-remover/",
-    "sectionId": "after-the-split",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "Set as a 4:5 plate on the right of the after-the-split row, in daylight against the stone ground, with the caption under it - deliberately the opposite light of",
-    "shape": "a 4:5 portrait plate with 20px corners",
-    "caption": "Playing over the instrumental in the same room the song was first heard in."
-  },
-  {
-    "path": "/images/entities/plan-free.svg",
-    "subject": "Free",
-    "purpose": "",
-    "alt": "Free",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-free",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-maker.svg",
-    "subject": "Maker",
-    "purpose": "",
-    "alt": "Maker",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-maker",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-maker-yearly.svg",
-    "subject": "Maker (yearly)",
-    "purpose": "",
-    "alt": "Maker (yearly)",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-maker-yearly",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-studio.svg",
-    "subject": "Studio",
-    "purpose": "",
-    "alt": "Studio",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-studio",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-studio-yearly.svg",
-    "subject": "Studio (yearly)",
-    "purpose": "",
-    "alt": "Studio (yearly)",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-studio-yearly",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/privacy-access.svg",
-    "subject": "Access",
-    "purpose": "",
-    "alt": "Access",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "privacy-access",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/privacy-deletion.svg",
-    "subject": "Deletion",
-    "purpose": "",
-    "alt": "Deletion",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "privacy-deletion",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/privacy-correction.svg",
-    "subject": "Correction",
-    "purpose": "",
-    "alt": "Correction",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "privacy-correction",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/refund-intro.svg",
-    "subject": "New subscription cancelled within 14 days, fewer than 10 cloud splits used",
-    "purpose": "",
-    "alt": "New subscription cancelled within 14 days, fewer than 10 cloud splits used",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "refund-intro",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/refund-yearly-intro.svg",
-    "subject": "Yearly plan cancelled within 14 days, fewer than 10 cloud splits used",
-    "purpose": "",
-    "alt": "Yearly plan cancelled within 14 days, fewer than 10 cloud splits used",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "refund-yearly-intro",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/refund-yearly-unused.svg",
-    "subject": "Yearly plan cancelled after 14 days with whole months left on it",
-    "purpose": "",
-    "alt": "Yearly plan cancelled after 14 days with whole months left on it",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "refund-yearly-unused",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/refund-accidental-renewal.svg",
-    "subject": "A renewal you did not mean to keep, reported within 7 days and with fewer than 3 cloud splits used on it",
-    "purpose": "",
-    "alt": "A renewal you did not mean to keep, reported within 7 days and with fewer than 3 cloud splits used on it",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "refund-accidental-renewal",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/refund-used-allowance.svg",
-    "subject": "A plan in any period with 10 or more cloud splits used on it",
-    "purpose": "",
-    "alt": "A plan in any period with 10 or more cloud splits used on it",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "refund-used-allowance",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/cookie-session.svg",
-    "subject": "Session cookie",
-    "purpose": "",
-    "alt": "Session cookie",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "cookie-session",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/cookie-settings.svg",
-    "subject": "Settings",
-    "purpose": "",
-    "alt": "Settings",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "cookie-settings",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/cookie-payment.svg",
-    "subject": "Payment provider cookie",
-    "purpose": "",
-    "alt": "Payment provider cookie",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "cookie-payment",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/uses-drummer.jpg",
+      "subject": "A drummer in headphones sitting behind a kit in a dark rehearsal room, sticks in hand",
+      "purpose": "",
+      "alt": "A drummer wearing headphones sits behind a drum kit in a dark rehearsal room, sticks raised",
+      "source": "https://images.pexels.com/photos/5650902/pexels-photo-5650902.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/",
+      "license": "pexels-license",
+      "attribution": "cottonbro studio via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "who-it-is-for",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Cut 4:5 and set on the right column against the stone ground, its top edge level with the paragraph beside it and one 13px caption under it, so the photograph r",
+      "shape": "a 4:5 portrait plate with 20px corners",
+      "caption": "A rehearsal room at night, where most splits are made: the drums out of the way so one part can be learned."
+    },
+    {
+      "path": "/images/hero-practice-room.jpg",
+      "subject": "A guitarist wearing headphones playing an electric guitar cross-legged on a bed in daylight",
+      "purpose": "",
+      "alt": "A bearded man in headphones sits cross-legged on a bed playing an electric guitar in daylight",
+      "source": "https://images.pexels.com/photos/36812549/pexels-photo-36812549.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/bearded-man-playing-electric-guitar-indoors-36812549/",
+      "license": "pexels-license",
+      "attribution": "Vitaly Gariev via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/vocal-remover/",
+      "sectionId": "after-the-split",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Set as a 4:5 plate on the right of the after-the-split row, in daylight against the stone ground, with the caption under it - deliberately the opposite light of",
+      "shape": "a 4:5 portrait plate with 20px corners",
+      "caption": "Playing over the instrumental in the same room the song was first heard in."
+    },
+    {
+      "path": "/images/entities/plan-free.svg",
+      "subject": "Free",
+      "purpose": "",
+      "alt": "Free",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-free",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-maker.svg",
+      "subject": "Maker",
+      "purpose": "",
+      "alt": "Maker",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-maker",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-maker-yearly.svg",
+      "subject": "Maker (yearly)",
+      "purpose": "",
+      "alt": "Maker (yearly)",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-maker-yearly",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-studio.svg",
+      "subject": "Studio",
+      "purpose": "",
+      "alt": "Studio",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-studio",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-studio-yearly.svg",
+      "subject": "Studio (yearly)",
+      "purpose": "",
+      "alt": "Studio (yearly)",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-studio-yearly",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/privacy-access.svg",
+      "subject": "Access",
+      "purpose": "",
+      "alt": "Access",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "privacy-access",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/privacy-deletion.svg",
+      "subject": "Deletion",
+      "purpose": "",
+      "alt": "Deletion",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "privacy-deletion",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/privacy-correction.svg",
+      "subject": "Correction",
+      "purpose": "",
+      "alt": "Correction",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "privacy-correction",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/refund-intro.svg",
+      "subject": "New subscription cancelled within 14 days, fewer than 10 cloud splits used",
+      "purpose": "",
+      "alt": "New subscription cancelled within 14 days, fewer than 10 cloud splits used",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "refund-intro",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/refund-yearly-intro.svg",
+      "subject": "Yearly plan cancelled within 14 days, fewer than 10 cloud splits used",
+      "purpose": "",
+      "alt": "Yearly plan cancelled within 14 days, fewer than 10 cloud splits used",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "refund-yearly-intro",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/refund-yearly-unused.svg",
+      "subject": "Yearly plan cancelled after 14 days with whole months left on it",
+      "purpose": "",
+      "alt": "Yearly plan cancelled after 14 days with whole months left on it",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "refund-yearly-unused",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/refund-accidental-renewal.svg",
+      "subject": "A renewal you did not mean to keep, reported within 7 days and with fewer than 3 cloud splits used on it",
+      "purpose": "",
+      "alt": "A renewal you did not mean to keep, reported within 7 days and with fewer than 3 cloud splits used on it",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "refund-accidental-renewal",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/refund-used-allowance.svg",
+      "subject": "A plan in any period with 10 or more cloud splits used on it",
+      "purpose": "",
+      "alt": "A plan in any period with 10 or more cloud splits used on it",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "refund-used-allowance",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/cookie-session.svg",
+      "subject": "Session cookie",
+      "purpose": "",
+      "alt": "Session cookie",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "cookie-session",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/cookie-settings.svg",
+      "subject": "Settings",
+      "purpose": "",
+      "alt": "Settings",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "cookie-settings",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/cookie-payment.svg",
+      "subject": "Payment provider cookie",
+      "purpose": "",
+      "alt": "Payment provider cookie",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "cookie-payment",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#D6D9DC;--surface:#FAFAF8;--text:#1A1417;--accent:#7B1B2E;--secondary:#5A1122;--on-accent:#FAFAF8;--field:#5A1122;--field-ink:#F3EFE9;--line:#7E858C;--meter:#DCDCD6;--well:#EFEEE9;--radius:20px;--radius-control:12px;--radius-stem:14px;--t-small:.8125rem;--t-body:1.0625rem;--t-title:1.25rem;--t-heading:1.75rem;--t-display:clamp(2rem,3.6vw,3.05rem);--ease:cubic-bezier(.22,.61,.36,1);--font-display:'Unbounded',ui-sans-serif,system-ui,sans-serif;--font-body:'Public Sans',ui-sans-serif,system-ui,sans-serif}\nhtml{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:var(--t-body);line-height:1.62;-webkit-font-smoothing:antialiased}\nbody{text-wrap:pretty}\nh1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}\nh2{font-size:var(--t-heading)}\na{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}\n.ss-header{background:var(--field);color:var(--field-ink);border-bottom:0}\n.ss-header a{color:var(--field-ink);text-decoration:none;font-size:var(--t-small)}\n.ss-header a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}\n.ss-nav{display:flex;gap:22px;flex-wrap:wrap}\n.ss-hero{background:var(--field);color:var(--field-ink);padding-block:10px 56px}\n.ss-hero h1{color:var(--field-ink);font-size:var(--t-display);max-width:26ch}\n.ss-hero-lead{color:#E6DADD;font-size:var(--t-body);max-width:62ch}\n.ss-hero-note{color:#E6DADD;font-size:var(--t-small);max-width:62ch;margin-top:24px}\n.ss-hero-note a{color:var(--field-ink);text-decoration-color:rgba(243,239,233,.6)}\n.ss-tool{background:var(--surface);color:var(--text);border-radius:var(--radius);padding:24px;display:grid;gap:16px}\n.ss-drop{display:grid;justify-items:start;gap:10px;padding:22px;min-height:172px;align-content:center;background:var(--well);border:2px solid var(--line);border-radius:var(--radius-control);cursor:pointer;transition:border-color .2s var(--ease),background-color .2s var(--ease),transform .18s var(--ease)}\n.ss-drop:hover{border-color:var(--accent);background:#F3F1EC}\n.ss-drop:active{background:#E9E7E1;border-color:var(--secondary);transform:translateY(1px)}\n.ss-drop[data-dragover=true]{border-color:var(--accent);background:#F1E7E8;border-style:solid}\n.ss-drop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.drop-arrow{font-size:var(--t-body);color:var(--accent);line-height:1}\n.drop-title{font-family:var(--font-display);font-weight:500;font-size:var(--t-title)}\n.drop-hint,.file-meta{color:#4A4340;font-size:var(--t-small)}\n.file-row{background:var(--well);border:2px solid var(--line);border-radius:var(--radius-control)}\n.quiet{background:none;border:0;padding:6px 2px;min-height:24px;color:var(--accent);font:inherit;font-size:var(--t-small);text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.quiet:hover{color:var(--secondary)}\n.quiet:active{color:var(--secondary);transform:translateY(1px)}\n.quiet:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}\n.ss-field-control{position:relative}\n.ss-field-control select{width:100%;min-height:46px;appearance:none;-webkit-appearance:none;border:2px solid var(--line);border-radius:var(--radius-control);background:#fff;color:var(--text);font:inherit;font-size:var(--t-body);padding:0 42px 0 14px;cursor:pointer}\n.ss-field-control::after{content:'';position:absolute;right:16px;top:20px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--accent);pointer-events:none}\n.ss-field-control select:hover{border-color:var(--secondary)}\n.ss-field-control select:active{border-color:var(--secondary);background:#F5F3EE}\n.ss-field-control select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.ss-field-label{font-size:var(--t-small);font-weight:600}\n.ss-primary{background:var(--accent);color:var(--on-accent);font-weight:600;font-size:var(--t-body);border:0;border-radius:var(--radius-control);min-height:52px;padding:0 26px;transition:background-color .18s var(--ease),transform .18s var(--ease)}\n.ss-primary:hover{background:#611426}\n.ss-primary:active{background:#4C0F1E;transform:translateY(1px)}\n.ss-primary:focus-visible{outline:3px solid var(--text);outline-offset:3px}\n.ss-primary[aria-disabled=true]{background:#9A8187;color:#fff}\n.ss-primary[aria-disabled=true]:hover{background:#8E767C}\n.ss-secondary{background:transparent;color:var(--accent);font-weight:600;font-size:var(--t-small);border:2px solid var(--accent);border-radius:var(--radius-control);min-height:44px;padding:0 18px;transition:background-color .18s var(--ease),transform .18s var(--ease)}\n.ss-secondary:hover{background:#F1E7E8}\n.ss-secondary:active{background:#E9D9DB;transform:translateY(1px)}\n.ss-secondary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.ss-secondary:disabled{border-color:#B9A9AD;color:#B9A9AD;cursor:not-allowed}\n.bar{height:8px;border-radius:6px;background:var(--meter);overflow:hidden}\n.bar span{display:block;height:100%;background:var(--accent);border-radius:6px}\n.chips li{font-size:var(--t-small);background:var(--well);border-radius:999px;padding:6px 12px}\n.chips li.now{background:var(--accent);color:var(--on-accent);font-weight:600}\n[data-stem]{background:var(--well);border-radius:var(--radius-stem);padding:14px 16px;display:grid;gap:10px}\n.stem-name{font-family:var(--font-display);font-weight:500;font-size:var(--t-title)}\n.tag{font-size:var(--t-small);color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:1px 6px}\n.meter{height:8px;border-radius:4px;background:var(--meter);overflow:hidden}\n.meter span{display:block;height:100%;background:var(--accent);border-radius:4px}\n.share{font-size:var(--t-small);color:#3A3336;font-variant-numeric:tabular-nums}\n[data-play]{width:44px;height:44px;border-radius:999px;border:2px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}\n[data-play]:hover{background:#F1E7E8}\n[data-play]:active{background:var(--secondary);color:#fff;transform:translateY(1px)}\n[data-play][aria-pressed=true]{background:var(--accent);color:var(--on-accent)}\n[data-play]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n[data-download]{font-size:var(--t-small);color:var(--accent);text-decoration:underline;text-underline-offset:3px}\n[data-download]:hover{color:var(--secondary)}\n[data-download]:active{color:var(--secondary);transform:translateY(1px)}\n.measure{border-top:2px solid #E7E5DF;padding-top:14px;display:grid;gap:10px}\n[data-measurement] .value{font-family:var(--font-display);font-weight:600;font-size:var(--t-title);font-variant-numeric:tabular-nums}\n[data-measurement] .label{font-size:var(--t-small);color:#4A4340}\n.tool-error{background:#F6EDEE;border:2px solid var(--accent);border-radius:var(--radius-control);padding:16px;display:grid;gap:10px;justify-items:start}\n.tool-error p{font-size:var(--t-body)}\n@keyframes lane-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n@keyframes figure-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\n[data-state=done] [data-stem]{animation:lane-in .38s var(--ease) both}\n[data-state=done] [data-stem]:nth-child(2){animation-delay:.06s}\n[data-state=done] [data-stem]:nth-child(3){animation-delay:.12s}\n[data-state=done] [data-stem]:nth-child(4){animation-delay:.18s}\n[data-state=done] [data-measurement]{animation:figure-in .34s .1s var(--ease) both}\n@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "stem-separation",
-    "split-measurement"
+    "executableCapabilityIds": [
+      "stem-separation",
+      "split-measurement"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"
   ],
-  "authE2E": true,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap"],
   "ogImage": "/images/uses-drummer.jpg",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Split a song",
-    "links": [
-      {
-        "label": "Home",
-        "href": "/"
-      },
-      {
-        "label": "Vocal Remover",
-        "href": "/vocal-remover/"
-      }
-    ]
-  },
-  {
-    "title": "The site",
-    "links": [
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      },
-      {
-        "label": "About",
-        "href": "/about/"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Your account",
-        "href": "/account/"
-      }
-    ]
-  },
-  {
-    "title": "Policies",
-    "links": [
-      {
-        "label": "Privacy policy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms of service",
-        "href": "/terms/"
-      },
-      {
-        "label": "Refund and cancellation",
-        "href": "/refund-policy/"
-      },
-      {
-        "label": "Cookies",
-        "href": "/cookie-policy/"
-      },
-      {
-        "label": "Cookie details",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Refunds",
-        "href": "/refund/"
-      }
-    ]
+    {
+      "title": "Split a song",
+      "links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Vocal Remover",
+          "href": "/vocal-remover/"
+        }
+      ]
+    },
+    {
+      "title": "The site",
+      "links": [
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Your account",
+          "href": "/account/"
+        }
+      ]
+    },
+    {
+      "title": "Policies",
+      "links": [
+        {
+          "label": "Privacy policy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms of service",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refund and cancellation",
+          "href": "/refund-policy/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookie-policy/"
+        },
+        {
+          "label": "Cookie details",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Instrumental Maker is an independent site and is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker. A split on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are made",
+  "analyticsTags": {
+    "ga4": "G-HE2MNQ25ZL",
+    "clarity": "znb7151j4d",
+    "cloudflare": "5a903f4c00b74de985ccbe219f35e406",
+    "gtm": "GTM-PGZ6FQH9",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "instrumentalmaker.online"
+    }
   }
-],
-  "footerNote": "Instrumental Maker is an independent site and is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker. A split on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are made"
 }

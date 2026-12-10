@@ -192,7 +192,6 @@ img{max-width:100%}
   .ss-menu{display:block}
   .ss-header-row{gap:14px;padding:10px 18px}
   .ss-brand-name{font-size:1rem}
-  .ss-header-account{display:none}
   .ss-header-cta{display:none}
 }
 @media (max-width:420px){.ss-brand-name{font-size:.9375rem;white-space:normal}}
@@ -447,6 +446,10 @@ img{max-width:100%}
 .plan-cta-free:hover{background:#F1E7E8;color:var(--accent)}
 .plan-cta-free:active{background:#E9D9DB;color:var(--accent)}
 .pricing-footnote{margin:20px auto 0;font-size:.9375rem;color:#3A3336;max-width:70ch;line-height:1.6}
+.pricing-manage{margin:18px auto 0;font-size:.9375rem;color:#3A3336;max-width:70ch;line-height:1.6;text-align:center}
+.pricing-manage a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.pricing-manage a:hover{color:#611426}
+.pricing-manage a:focus-visible{outline:3px solid #1A1417;outline-offset:3px;border-radius:4px}
 .pricing-list{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:72ch;line-height:1.6}
 
 /* ---------- about ---------- */

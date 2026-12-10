@@ -56,7 +56,7 @@ const PLANS: Plan[] = [
       "WAV and MP3 downloads",
     ],
     cta: "Start with Maker — $4.50",
-    checkout: "fast_monthly",
+    checkout: "maker",
     featured: true,
   },
   {
@@ -74,7 +74,7 @@ const PLANS: Plan[] = [
       "WAV and MP3 downloads",
     ],
     cta: "Get Studio — $19/mo",
-    checkout: "studio_monthly",
+    checkout: "studio",
   },
   {
     id: "fast_annual",
@@ -91,7 +91,7 @@ const PLANS: Plan[] = [
       "WAV and MP3 downloads",
     ],
     cta: "Get Maker yearly — $90",
-    checkout: "fast_annual",
+    checkout: "maker-annual",
     featured: true,
   },
   {
@@ -109,7 +109,7 @@ const PLANS: Plan[] = [
       "WAV and MP3 downloads",
     ],
     cta: "Get Studio yearly — $190",
-    checkout: "studio_annual",
+    checkout: "studio-annual",
   },
 ];
 
@@ -249,6 +249,12 @@ export default function PricingPage() {
                 <Rich text={plansSection.body} />
               </p>
             ) : null}
+            <p className="pricing-manage">
+              Already on a plan?{" "}
+              <a href="/api/pay/portal" data-shipsite-billing-portal>
+                Manage or cancel your plan
+              </a>
+            </p>
           </div>
         </section>
 

@@ -67,7 +67,7 @@
     {
       "id": "plans-and-changes",
       "title": "Plans and changes",
-      "body": "A paid plan starts at checkout and renews each month or year until you cancel, as the [pricing page](/pricing/) sets out. Splitting on your own device needs no signup and is never sold.",
+      "body": "A paid plan starts at checkout and renews each month or year until you cancel, as the [pricing page](/pricing/) sets out. Cancelling uses the “Manage or cancel your plan” control on that page, which opens the billing portal, and it takes effect at the end of the period you have already paid for. Splitting on your own device needs no signup and is never sold.",
       "items": [
         {
           "title": "Changes to the terms",

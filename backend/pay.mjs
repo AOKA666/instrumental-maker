@@ -77,6 +77,22 @@ export const PLANS = {
 const NOT_CONNECTED = "Paid plans aren't open yet — the free tool needs no account.";
 
 /**
+ * The pricing contract's tier ids (pricing.md: free, maker, maker-annual,
+ * studio, studio-annual) alias onto the catalog keys above. The catalog keys
+ * stay as they are because the Waffo products and every stored subscription
+ * are keyed by them; a checkout link or a card carries the contract id.
+ */
+const CONTRACT_IDS = {
+  maker: "fast_monthly",
+  maker_monthly: "fast_monthly",
+  maker_annual: "fast_annual",
+  maker_yearly: "fast_annual",
+  studio_monthly: "studio_monthly",
+  studio_yearly: "studio_annual",
+};
+
+
+/**
  * The price catalog this Worker charges with: the approved catalog above, with
  * the Waffo product ids of THIS environment on top (PAYMENT_CATALOG, a var in
  * wrangler.toml per environment: the preview lists the test products, the
@@ -125,6 +141,8 @@ export function resolvePlan(name, billingPeriod, catalog = PLANS) {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   if (!clean) return null;
+  const contractId = CONTRACT_IDS[clean];
+  if (contractId && catalog[contractId]) return catalog[contractId];
   if (catalog[clean]) return catalog[clean];
   const period = String(billingPeriod ?? "")
     .trim()
@@ -320,7 +338,11 @@ export async function handlePayCheckoutLink(request, env) {
     // second press of the buy button.
     const start = new URL("/api/auth/google/start", back);
     const resume = new URL("/api/pay/checkout", back);
-    resume.searchParams.set("plan", plan.id);
+    // Return to the same plan the visitor pressed, spelled the way the page
+    // spelled it (maker, maker-annual, …), so the second hop charges that tier.
+    resume.searchParams.set("plan", url.searchParams.get("plan") || plan.id);
+    const periodParam = url.searchParams.get("period");
+    if (periodParam) resume.searchParams.set("period", periodParam);
     start.searchParams.set("next", `${resume.pathname}${resume.search}`);
     return Response.redirect(start.toString(), 302);
   }

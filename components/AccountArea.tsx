@@ -190,12 +190,17 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    const ready = account.status === "signed-out" && account.signInReady;
+    // Until the account answers, the sign-in link is what the page ships: the
+    // control a visitor (and a crawler reading the served HTML) sees is a real
+    // link, and only a site that turns out not to be configured falls back to
+    // the disabled "coming soon" button.
+    const ready = account.status === "loading" || (account.status === "signed-out" && account.signInReady);
+    const label = account.status === "loading" ? words.signIn : words.comingSoon;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{label}</button>}
       </div>
     );
   }
