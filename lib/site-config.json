@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Instrumental Maker – Free Instrumental & Vocal Remover Online",
-      "description": "Instrumental Maker splits any song into an instrumental and vocal stems right in your browser. Free, no signup, and the file never leaves your device.",
+      "title": "Instrumental Maker – Instrumental & Vocal Remover Online",
+      "description": "Split any song into an instrumental and vocal stems in your browser. No signup, and the file never leaves your device.",
       "index": true,
       "canonical": "/",
       "navLabel": "Instrumental Maker",
@@ -42,7 +42,7 @@
       "copyContractRef": "copy:57f7709811b376cf841c86368ccc7cf89c996e10f031c36a4e6927122c4d9ec2",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-07"
+      "lastModified": "2026-12-10"
     },
     {
       "path": "/vocal-remover/",
