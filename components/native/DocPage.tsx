@@ -4,6 +4,7 @@
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { Rich } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 export type DocItem = { title: string; body?: string };
 export type DocTable = {
@@ -75,7 +76,7 @@ function DataTable({ table }: { table: DocTable }) {
 export function DocumentPage({ content }: { content: DocPageContent }) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <header className="doc-head">
           <div className="pd-wrap">
@@ -171,7 +172,7 @@ export function DocumentPage({ content }: { content: DocPageContent }) {
           </article>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

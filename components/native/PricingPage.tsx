@@ -8,6 +8,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import BillingToggle from "./BillingToggle";
 import { Closing, Faq, Rich } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 const t = uiStringsFor("en");
 
@@ -205,7 +206,7 @@ export default function PricingPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <section className="pricing-head">
           <div className="pd-wrap">
@@ -288,7 +289,7 @@ export default function PricingPage() {
         <Faq entries={content.faq} />
         <Closing text="Plans buy cloud time; the free split runs on your own device." label="Split a song now" />
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

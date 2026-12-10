@@ -6,6 +6,7 @@ import content from "@/content/account.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { AccountArea } from "@/components/AccountArea";
 import { Closing, Rich } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 type Item = { title: string; body?: string };
 type Section = { id: string; title: string; body?: string; items?: Item[] };
@@ -17,7 +18,7 @@ export default function AccountPage() {
   const sections = copy.sections ?? [];
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <section className="account-head">
           <div className="pd-wrap">
@@ -67,7 +68,7 @@ export default function AccountPage() {
 
         <Closing text="Your splits live in the tool — sign in here to see the cloud ones." label="Split a song now" />
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

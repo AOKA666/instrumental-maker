@@ -5,12 +5,13 @@
 import content from "@/content/about.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { Closing, Faq, Rich } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 export default function AboutPage() {
   const [first, ...rest] = content.sections;
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <header className="about-head">
           <div className="pd-wrap about-head-inner">
@@ -78,7 +79,7 @@ export default function AboutPage() {
           label="Split a song now"
         />
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

@@ -6,13 +6,14 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import StemTool from "./StemTool";
 import { Closing, Faq, Rich, Sections } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 const t = uiStringsFor("en");
 
 export default function HomePage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <section className="hero">
           <div className="hero-inner">
@@ -32,7 +33,7 @@ export default function HomePage() {
         <Faq entries={content.faq} />
         <Closing text="One song in, two stems out — with the vocal gone." label="Split another song" />
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

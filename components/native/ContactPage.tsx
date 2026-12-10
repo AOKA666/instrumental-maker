@@ -8,6 +8,7 @@ import content from "@/content/contact.json";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { Rich } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 const t = uiStringsFor("en");
 
@@ -54,7 +55,7 @@ type ContactSection = { id: string; title: string; body?: string; items?: { titl
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <section className="contact-head">
           <div className="pd-wrap">
@@ -151,7 +152,7 @@ type ContactSection = { id: string; title: string; body?: string; items?: { titl
         ))}
 
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

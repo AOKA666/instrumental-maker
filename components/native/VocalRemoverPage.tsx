@@ -6,13 +6,14 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import StemTool from "./StemTool";
 import { Closing, Faq, Rich, Sections } from "./PageParts";
+import { siteConfig } from "@/lib/site-config";
 
 const t = uiStringsFor("en");
 
 export default function VocalRemoverPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <section className="hero hero-tight">
           <div className="hero-inner">
@@ -32,7 +33,7 @@ export default function VocalRemoverPage() {
         <Faq entries={content.faq} />
         <Closing text="Your song is on your device, not ours. Take the vocal out now." label="Remove vocals from a song" />
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }
