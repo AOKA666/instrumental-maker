@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } from "@/lib/split/engine";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { reportExport, reportTaskComplete, reportTaskStart } from "./native-events";
 
 const FREE_LIMIT_SECONDS = 8 * 60;
 const MAX_MP3_STEMS = 2; // the two primary lanes get an MP3 with the result
@@ -248,6 +249,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
     }
     resetResult();
     stopRef.current = false;
+    reportTaskStart({ stems, source: "device" });
     setPhase("reading");
     setProgress({ stage: "separating", frac: 0.02 });
     toolRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -360,6 +362,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setOutcome({ lanes: built, seconds, sampleRate: result.sampleRate, share });
     setProgress({ stage: "finishing", frac: 1 });
     setPhase("done");
+    reportTaskComplete({ stems, seconds: Math.round(seconds), source: "device" });
     setPositions({});
 
     // MP3s for the two primary lanes travel with the result; the rest encode
@@ -391,6 +394,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       const anchor = document.createElement("a");
       anchor.href = lane.mp3Url;
       anchor.download = `${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.mp3`;
+                      reportExport({ format: "mp3", stem: lane.key });
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -711,6 +715,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
                         href={lane.wavUrl}
                         download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.wav`}
                         data-download="wav"
+                        onClick={() => reportExport({ format: "wav", stem: lane.key })}
                       >
                         {formatMessage(t.toolDownloadWav, { stem: stemLabel(lane.key) })}
                         <span className="st-size">{Math.max(1, Math.round(lane.wav.size / 1048576))} MB</span>
@@ -721,6 +726,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
                           href={lane.mp3Url}
                           download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.mp3`}
                           data-download="mp3"
+                          onClick={() => reportExport({ format: "mp3", stem: lane.key })}
                         >
                           {formatMessage(t.toolDownloadMp3, { stem: stemLabel(lane.key) })}
                           <span className="st-size">{Math.max(1, Math.round((lane.mp3?.size ?? 0) / 1048576))} MB</span>

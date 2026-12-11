@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-11 · 本站保留现有付费档（不做成完全免费的工具），并把每档价格和上限写清楚 — owner's words: "增长计划问我「本站保留付费档，还是做成完全免费的工具？」，我同意它的建议「保留现有付费档，并把每档价格和上限写清楚」，请照这个去办，办完告诉我。" — why: 增长计划 12月11日 的升级问题 e1 已有站长决定：保留 Free / Maker / Studio 现有付费档，后续规划、页面与价格改动都以此为准，不再往全免费方向改。 (from dijiang:turn_1313dcb0f1aa4857b2a2)
 - 2026-12-03 · 上线清单和增长计划持续进行：每步做完自动接下一步，即使中途停下也自己接着推进，不等 owner 再说继续 — owner's words: "上线清单和增长计划要持续进行，不要停" — examples, not rules: 每日增长步骤照常执行; 上线清单剩余项自动排队推进; 收款平台接入前不阻塞其它工作 — why: Owner 曾停下其中一步，随后明确要求清单与增长工作不要中断，要每天持续推进 (from dijiang:turn_52e7da6a33d04d129cda)
 
 ## Never do
@@ -39,7 +40,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-03 · 网站收款平台定为 Waffo，不用 Stripe：等 owner 在安全卡里填入 Waffo 商户号和测试私钥后，走收款开通步骤绑定并开通；之前要 Stripe Secret key 的填写卡作废，以后不再向 owner 要 Stripe。 — why: owner 2026-12-03 明确说「网站收费用 waffo，不用 stripe」。 (from dijiang:turn_fe60ca823f744fd78f3d)
 
 ## Open issues
-- 2026-12-11 · site-config 的 toolPromises[0]（拆歌那句）有 247 字符，而 tool_specs 的 jtbd 上限 240 且必须逐字一致——两处只能一起改 lib/site-config.json。 — why: check_design 的 tool-spec-promise-overlong / tool-spec-promise-uncovered 互相冲突：缩短被判 uncovered，原句被判 overlong。 (from run_bd4ec43b-b02)
+_(none yet)_
 
 ## Lessons
 - 2026-12-11 · design 的 components 关卡读的是文档正文：写一节「组件」并在正文里逐个点名 primary button / secondary button / not-ready / upload area / text input / select / slider 及其状态即可通过；只往 JSON 里加顶层 components 或 design_system.components 无效。 — why: run_f4d7e3b2 的两版 JSON 尝试都没被识别，加入正文章节后该 finding 消失。 (from run_bd4ec43b-b02)

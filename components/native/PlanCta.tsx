@@ -7,6 +7,7 @@
 // is counted on the Worker, at /api/pay/checkout.
 
 import { saveIntent, type CheckoutIntent } from "@/lib/checkout-intent";
+import { reportCheckout } from "./native-events";
 
 export default function PlanCta({ intent }: { intent: Omit<CheckoutIntent, "at" | "shownAt"> }) {
   return (
@@ -15,7 +16,15 @@ export default function PlanCta({ intent }: { intent: Omit<CheckoutIntent, "at" 
       href={intent.href}
       data-shipsite-checkout
       data-product={intent.plan}
-      onClick={() => saveIntent(intent)}
+      onClick={() => {
+        saveIntent(intent);
+        reportCheckout({
+          plan_id: intent.plan,
+          plan_name: intent.name,
+          moment: intent.period === "yearly" ? "yearly" : "monthly",
+          amount: intent.amount,
+        });
+      }}
     >
       {intent.cta}
     </a>

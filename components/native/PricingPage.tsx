@@ -250,27 +250,27 @@ export default function PricingPage() {
               note={t.pricingYearlyNote}
               monthly={
                 <div className="plan-grid">
-                  {free.map((plan) => (
-                    <PlanCard key={plan.id} plan={plan} />
-                  ))}
                   {monthly.map((plan) => (
                     <PlanCard key={plan.id} plan={plan} />
                   ))}
                 </div>
               }
               yearly={
-                <>
-                  <div className="plan-grid">
-                    {free.map((plan) => (
-                      <PlanCard key={plan.id} plan={plan} />
-                    ))}
-                    {yearly.map((plan) => (
-                      <PlanCard key={plan.id} plan={plan} />
-                    ))}
-                  </div>
-                </>
+                <div className="plan-grid">
+                  {yearly.map((plan) => (
+                    <PlanCard key={plan.id} plan={plan} />
+                  ))}
+                </div>
               }
             />
+            {/* The Free plan is the same on both periods ("$0 always"), so it is
+                shown once, above the switch, instead of once in each panel: the
+                page said the same sentences twice. */}
+            <div className="plan-grid plan-grid-free">
+              {free.map((plan) => (
+                <PlanCard key={plan.id} plan={plan} />
+              ))}
+            </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel
               any time. A new subscription cancelled within 14 days with fewer than 10 cloud splits used

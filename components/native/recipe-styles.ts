@@ -252,11 +252,12 @@ img{max-width:100%}
 .st-field select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .st-field select:disabled{opacity:.6;cursor:not-allowed}
 .st-quiet{align-self:center;min-height:44px;padding:0 6px;background:none;border:0;color:var(--accent);font:inherit;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.st-primary{min-height:58px;width:100%;border:0;border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:background .16s var(--ease),transform .12s var(--ease)}
-.st-primary.is-ready:hover{background:#611325}
+.st-primary{min-height:58px;width:auto;align-self:start;padding:0 26px;border:2px solid var(--accent);border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:background .16s var(--ease),transform .12s var(--ease)}
+.st-primary.is-ready:hover{background:#611325;border-color:#611325}
 .st-primary:active{transform:translateY(1px)}
 .st-primary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.st-primary.is-idle{background:#C79AA3;color:#3F0C18;cursor:not-allowed}
+.st-primary.is-idle{background:var(--accent);border-color:var(--accent);color:var(--on-accent);opacity:1;cursor:not-allowed}
+.st-primary.is-idle:hover{background:var(--accent);border-color:var(--accent)}
 .st-primary[aria-busy="true"]{cursor:progress}
 .st-notice,.st-error{margin:0;font-size:.9063rem;padding:10px 12px;border-radius:var(--radius-control)}
 .st-notice{background:var(--well);color:var(--muted)}
@@ -366,8 +367,12 @@ img{max-width:100%}
 .pd-closing{background:var(--secondary);color:var(--field-ink);padding-block:clamp(44px,6vw,64px)}
 .pd-closing-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .pd-closing p{margin:0;font-family:var(--font-display);font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.01em;max-width:30ch;line-height:1.25;color:#fff}
-.pd-closing-link{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:var(--radius-control);background:var(--surface);color:var(--field);font-weight:700;text-decoration:none;font-size:1rem}
-.pd-closing-link:hover{background:#F0E7E4}
+.pd-closing-link{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:2px solid var(--field-ink);border-radius:var(--radius-control);background:transparent;color:var(--field-ink);font-weight:700;text-decoration:none;font-size:1rem}
+.pd-closing-link:hover{background:rgba(243,239,233,.14)}
+.pd-closing-link:focus-visible{outline:3px solid var(--field-ink);outline-offset:3px}
+/* The closing link is the site's secondary treatment on a dark band: the same
+   outlined shape as the other secondary controls, only on the band's own ink. */
+.pd-closing-link{border-radius:var(--radius-control)}
 
 @media (max-width:900px){
   .pd-cards,.pd-cards-3,.pd-cards-4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -447,9 +452,14 @@ img{max-width:100%}
 .plan-cta:hover{background:#611426;border-color:#611426}
 .plan-cta:active{background:#4C0F1E;border-color:#4C0F1E}
 .plan-cta:focus-visible{outline:3px solid #1A1417;outline-offset:3px}
-.plan-cta-free{background:#fff;color:var(--accent)}
+/* The Free plan's button is the site's secondary treatment (outlined), so the
+   paid plan's button is the only solid accent one in the pricing cards. */
+.plan-cta-free{background:transparent;border-color:var(--accent);color:var(--accent)}
 .plan-cta-free:hover{background:#F1E7E8;color:var(--accent)}
 .plan-cta-free:active{background:#E9D9DB;color:var(--accent)}
+/* The free plan's call to action is the site's one secondary treatment: the same
+   outlined shape as the other secondary controls, never a fourth look. */
+.plan-cta-free{border-color:var(--accent);background:transparent;color:var(--accent)}
 .pricing-footnote{margin:20px auto 0;font-size:.9375rem;color:#3A3336;max-width:70ch;line-height:1.6}
 .pricing-manage{margin:18px auto 0;font-size:.9375rem;color:#3A3336;max-width:70ch;line-height:1.6;text-align:center}
 .pricing-manage a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
