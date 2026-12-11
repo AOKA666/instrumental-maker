@@ -72,7 +72,7 @@ const primary = {
   toolMoreOptions: "More options",
   toolMoreHint: "Stem count is the only setting that changes what you get back.",
   toolErrorDecode: "That file could not be read as audio. Try an MP3, WAV, M4A or OGG file.",
-  toolErrorTooLong: "That song is {minutes} minutes long. The free split stops at 8 minutes; trim it, or use a cloud split on a paid plan.",
+  toolErrorTooLong: "That song is {minutes} minutes long. The free split stops at 8 minutes; trim it, or use a cloud split on a paid plan — Maker takes songs up to 20 minutes, Studio up to 30.",
   toolErrorGeneric: "The split stopped before it finished. Try again, or pick a shorter file.",
   toolErrorNotReady: "Add a song first, then press Split this song.",
   toolResultTitle: "Your stems",
@@ -83,6 +83,7 @@ const primary = {
   pricingYearlyNote: "Billed once a year · two months free",
   pricingPerMonth: "{price} a month",
   pricingPerYear: "{price} a year",
+  planRegularPrice: "Regular price",
 
   // ---- contact form -------------------------------------------------------
   contactFormTitle: "Send a message",

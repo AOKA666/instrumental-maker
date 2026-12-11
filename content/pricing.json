@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Free · $0",
-          "body": "One song in, a vocal part and an instrumental part, or four separate stems out. For a song or two, with WAV and MP3 downloads."
+          "body": "One song in, a vocal part and an instrumental part, or four separate stems out. No count limit and no account: as many songs as you like, one at a time, each up to 8 minutes, with WAV and MP3 downloads."
         },
         {
           "title": "Maker · $9 a month",
@@ -26,7 +26,7 @@
         },
         {
           "title": "Maker (yearly) · $7.50 a month",
-          "body": "Billed $90 yearly: the same 60 cloud splits a month, at a lower per-month price with one renewal a year. Save 17% against monthly."
+          "body": "Billed $90 yearly: the same 60 cloud splits a month, at a lower per-month price with one renewal a year. Save 17% against monthly. The $4.50 first month is on the monthly plan; a yearly plan starts at its $7.50 monthly price."
         },
         {
           "title": "Studio · $19 a month",
@@ -53,6 +53,8 @@
         "columns": [
           "Plan",
           "Cloud splits a month",
+          "Longest song",
+          "Songs in one batch",
           "Billing",
           "Effective monthly price"
         ],
@@ -61,6 +63,8 @@
             "cells": [
               "Free",
               "0, device split only",
+              "8 minutes",
+              "1",
               "No account",
               "$0"
             ],
@@ -72,6 +76,8 @@
             "cells": [
               "Maker",
               "60",
+              "20 minutes",
+              "5",
               "Monthly",
               "$9"
             ],
@@ -83,6 +89,8 @@
             "cells": [
               "Maker (yearly)",
               "60",
+              "20 minutes",
+              "5",
               "Yearly, $90",
               "$7.50"
             ],
@@ -94,6 +102,8 @@
             "cells": [
               "Studio",
               "180",
+              "30 minutes",
+              "10",
               "Monthly",
               "$19"
             ],
@@ -105,6 +115,8 @@
             "cells": [
               "Studio (yearly)",
               "180",
+              "30 minutes",
+              "10",
               "Yearly, $190",
               "$15.83"
             ],

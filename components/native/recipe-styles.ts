@@ -435,6 +435,7 @@ img{max-width:100%}
 .plan-price{display:flex;align-items:baseline;gap:8px;margin:0}
 .plan-amount{font-family:var(--font-display);font-weight:600;font-size:clamp(2.1rem,3vw,2.6rem);line-height:1;font-variant-numeric:tabular-nums}
 .plan-per{font-size:.9375rem;color:#4A4340}
+.plan-was{font-size:.9375rem;color:#6B625F}
 .plan-saving{justify-self:start;display:inline-flex;padding:5px 10px;border-radius:999px;background:#F1E1E4;color:var(--accent);font-size:.8125rem;line-height:1.3}
 .plan-terms{font-size:.875rem;color:#4A4340;margin:0;line-height:1.45}
 .plan-feats{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:.9375rem;line-height:1.45}

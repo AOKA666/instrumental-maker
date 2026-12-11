@@ -20,6 +20,8 @@ type Plan = {
   period: "monthly" | "yearly" | "free";
   amount: string;
   per: string;
+  was?: string;
+  saving?: string;
   terms: string;
   feats: string[];
   cta: string;
@@ -38,7 +40,8 @@ const PLANS: Plan[] = [
     feats: [
       "Split on your own device in the browser",
       "2 stems (vocals + instrumental) or 4 stems",
-      "One song at a time, up to 8 minutes",
+      "Any number of songs, up to 8 minutes each",
+      "0 cloud splits a month — every split runs on your own device",
       "WAV and MP3 downloads",
     ],
     cta: "Split a song free",
@@ -47,12 +50,14 @@ const PLANS: Plan[] = [
     id: "fast_monthly",
     name: "Maker",
     period: "monthly",
-    // The card's number is the monthly rate the plan renews at, so the yearly
-    // card's per-month number reads lower than it; the intro price keeps the
-    // call to action and the line under it (see content/pricing.json).
-    amount: "$9",
-    per: "a month",
-    terms: "First month $4.50 as a new customer · cancel anytime",
+    // The card leads with what a new customer pays today — $4.50 for the first
+    // month — with the regular $9 struck beside it; the line under the price
+    // and the button carry the same entry offer. The intro price is a
+    // first-purchase price, never a deadline (pricing.md).
+    amount: "$4.50",
+    per: "first month",
+    was: "$9",
+    terms: "$4.50 charged today, then $9 a month · 60 cloud splits a month · new customers · cancel anytime",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -60,7 +65,7 @@ const PLANS: Plan[] = [
       "5 songs in one batch",
       "WAV and MP3 downloads",
     ],
-    cta: "Start with Maker — $4.50",
+    cta: "Get Maker — $4.50 first month, then $9/month",
     checkout: "maker",
     featured: true,
   },
@@ -70,7 +75,7 @@ const PLANS: Plan[] = [
     period: "monthly",
     amount: "$19",
     per: "a month",
-    terms: "billed monthly · cancel anytime",
+    terms: "$19 charged today, then $19 a month · 180 cloud splits a month · cancel anytime",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
@@ -78,7 +83,9 @@ const PLANS: Plan[] = [
       "Priority queue over Maker",
       "WAV and MP3 downloads",
     ],
-    cta: "Get Studio — $19/mo",
+    // No intro month on Studio (pricing.md: the $4.50 first month is Maker's),
+    // so the button leads with the price actually charged today.
+    cta: "Get Studio — $19 a month",
     checkout: "studio",
   },
   {
@@ -87,7 +94,8 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$7.50",
     per: "a month, billed yearly",
-    terms: "Save $18 a year · billed $90 a year · $7.50 a month vs $9 monthly",
+    saving: "Save $18 a year · $7.50 a month vs $9 monthly",
+    terms: "$90 charged today, then $90 a year ($7.50 a month) · 60 cloud splits a month · cancel anytime",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -95,7 +103,7 @@ const PLANS: Plan[] = [
       "5 songs in one batch",
       "WAV and MP3 downloads",
     ],
-    cta: "Get Maker yearly — $90",
+    cta: "Get Maker yearly — $90 a year ($7.50 a month)",
     checkout: "maker-annual",
     featured: true,
   },
@@ -105,7 +113,8 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$15.83",
     per: "a month, billed yearly",
-    terms: "Save $38 a year · billed $190 a year · $15.83 a month vs $19 monthly",
+    saving: "Save $38 a year · $15.83 a month vs $19 monthly",
+    terms: "$190 charged today, then $190 a year ($15.83 a month) · 180 cloud splits a month · cancel anytime",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
@@ -113,7 +122,7 @@ const PLANS: Plan[] = [
       "Priority queue over Maker",
       "WAV and MP3 downloads",
     ],
-    cta: "Get Studio yearly — $190",
+    cta: "Get Studio yearly — $190 a year ($15.83 a month)",
     checkout: "studio-annual",
   },
 ];
@@ -125,9 +134,15 @@ function PlanCard({ plan }: { plan: Plan }) {
       <p className="plan-price">
         <span className="plan-amount">{plan.amount}</span>
         <span className="plan-per">{plan.per}</span>
+        {plan.was ? (
+          <s className="plan-was">
+            <span className="sr-only">{t.planRegularPrice} </span>
+            {plan.was}
+          </s>
+        ) : null}
       </p>
-      {plan.period === "yearly" ? <strong className="plan-saving">{plan.terms.split(" · ")[0]}</strong> : null}
-      <p className="plan-terms">{plan.period === "yearly" ? plan.terms.split(" · ").slice(1).join(" · ") : plan.terms}</p>
+      {plan.saving ? <strong className="plan-saving">{plan.saving}</strong> : null}
+      <p className="plan-terms">{plan.terms}</p>
       <ul className="plan-feats">
         {plan.feats.map((feat) => (
           <li key={feat}>{feat}</li>
@@ -225,6 +240,10 @@ export default function PricingPage() {
           <div className="pd-wrap">
             <CheckoutRecovery />
             <p className="checkout-signin-note">Paid checkout uses Google sign-in first, then opens Waffo’s secure payment page.</p>
+            <p className="pricing-footnote">
+              New customers pay $4.50 for Maker’s first month, then $9 a month — the intro price is on the
+              monthly plan. Studio has no intro month: $19 a month, or $15.83 a month billed $190 a year.
+            </p>
             <BillingToggle
               monthlyLabel={t.pricingMonthly}
               yearlyLabel={t.pricingYearly}
@@ -240,16 +259,23 @@ export default function PricingPage() {
                 </div>
               }
               yearly={
-                <div className="plan-grid">
-                  {free.map((plan) => (
-                    <PlanCard key={plan.id} plan={plan} />
-                  ))}
-                  {yearly.map((plan) => (
-                    <PlanCard key={plan.id} plan={plan} />
-                  ))}
-                </div>
+                <>
+                  <div className="plan-grid">
+                    {free.map((plan) => (
+                      <PlanCard key={plan.id} plan={plan} />
+                    ))}
+                    {yearly.map((plan) => (
+                      <PlanCard key={plan.id} plan={plan} />
+                    ))}
+                  </div>
+                </>
               }
             />
+            <p className="pricing-footnote">
+              Plans renew automatically at the amount and period printed on the card, and you can cancel
+              any time. A new subscription cancelled within 14 days with fewer than 10 cloud splits used
+              is refunded in full, under the <a href="/refund-policy/">refund policy</a>.
+            </p>
             {plansSection?.body ? (
               <p className="pricing-footnote">
                 <Rich text={plansSection.body} />

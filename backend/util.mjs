@@ -99,9 +99,9 @@ export function jobId() {
 
 /** What each tier is allowed (mirrors the pricing contract's entitlements). */
 export const TIERS = {
-  free: { cloud_runs_limit: 0, max_file_minutes: 10, stems_options: [2, 4], max_batch_files: 1 },
-  fast: { cloud_runs_limit: 60, max_file_minutes: 20, stems_options: [2, 4], max_batch_files: 1 },
-  studio: { cloud_runs_limit: 120, max_file_minutes: 60, stems_options: [2, 4, 6], max_batch_files: 10 },
+  free: { cloud_runs_limit: 0, max_file_minutes: 8, stems_options: [2, 4], max_batch_files: 1 },
+  fast: { cloud_runs_limit: 60, max_file_minutes: 20, stems_options: [2, 4], max_batch_files: 5 },
+  studio: { cloud_runs_limit: 180, max_file_minutes: 30, stems_options: [2, 4, 6], max_batch_files: 10 },
 };
 
 export async function tierFor(env, userSub) {
