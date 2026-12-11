@@ -86,8 +86,8 @@ const PLANS: Plan[] = [
     name: "Maker",
     period: "yearly",
     amount: "$7.50",
-    per: "a month",
-    terms: "billed $90 a year · $7.50 a month vs $9 monthly",
+    per: "a month, billed yearly",
+    terms: "Save $18 a year · billed $90 a year · $7.50 a month vs $9 monthly",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -104,8 +104,8 @@ const PLANS: Plan[] = [
     name: "Studio",
     period: "yearly",
     amount: "$15.83",
-    per: "a month",
-    terms: "billed $190 a year · $15.83 a month vs $19 monthly",
+    per: "a month, billed yearly",
+    terms: "Save $38 a year · billed $190 a year · $15.83 a month vs $19 monthly",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
@@ -126,7 +126,8 @@ function PlanCard({ plan }: { plan: Plan }) {
         <span className="plan-amount">{plan.amount}</span>
         <span className="plan-per">{plan.per}</span>
       </p>
-      <p className="plan-terms">{plan.terms}</p>
+      {plan.period === "yearly" ? <strong className="plan-saving">{plan.terms.split(" · ")[0]}</strong> : null}
+      <p className="plan-terms">{plan.period === "yearly" ? plan.terms.split(" · ").slice(1).join(" · ") : plan.terms}</p>
       <ul className="plan-feats">
         {plan.feats.map((feat) => (
           <li key={feat}>{feat}</li>
@@ -162,7 +163,6 @@ function DataTable({
     head?: string[];
     columns?: string[];
     rows?: (string[] | { cells?: string[] })[];
-    lastCheckedAt?: string;
   };
 }) {
   const head = table.head ?? table.columns ?? [];
@@ -197,11 +197,6 @@ function DataTable({
           ))}
         </tbody>
       </table>
-      {table.lastCheckedAt ? (
-        <p className="doc-checked">
-          {t.docLastChecked} <time dateTime={table.lastCheckedAt}>{table.lastCheckedAt}</time>
-        </p>
-      ) : null}
     </div>
   );
 }

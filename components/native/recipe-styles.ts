@@ -404,6 +404,7 @@ img{max-width:100%}
 .doc-table caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:8px}
 .doc-table th,.doc-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #E2DED7;vertical-align:top}
 .doc-table thead th{background:#EFEEE9;font-weight:600}
+@media(max-width:600px){.doc-table th:last-child,.doc-table td:last-child{min-width:170px}}
 .doc-table tbody th{font-weight:600}
 .doc-checked{font-size:.8125rem;color:#4A4340;margin:10px 0 0}
 .doc-faq{display:grid;gap:12px}
@@ -421,7 +422,7 @@ img{max-width:100%}
 .plan-switch-btn[data-on="true"]:hover{background:#611426;color:var(--on-accent)}
 .plan-switch-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .plan-switch-note{font-size:.875rem;color:#4A4340;margin:0}
-.plan-panels{display:grid}
+.plan-panels{display:grid;width:100%}
 .plan-panel[data-period]{display:none}
 .plan-panels[data-period="monthly"] > .plan-panel[data-period="monthly"],
 .plan-panels[data-period="yearly"] > .plan-panel[data-period="yearly"]{display:block}
@@ -434,6 +435,7 @@ img{max-width:100%}
 .plan-price{display:flex;align-items:baseline;gap:8px;margin:0}
 .plan-amount{font-family:var(--font-display);font-weight:600;font-size:clamp(2.1rem,3vw,2.6rem);line-height:1;font-variant-numeric:tabular-nums}
 .plan-per{font-size:.9375rem;color:#4A4340}
+.plan-saving{justify-self:start;display:inline-flex;padding:5px 10px;border-radius:999px;background:#F1E1E4;color:var(--accent);font-size:.8125rem;line-height:1.3}
 .plan-terms{font-size:.875rem;color:#4A4340;margin:0;line-height:1.45}
 .plan-feats{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:.9375rem;line-height:1.45}
 .plan-feats li{position:relative;padding-left:22px}

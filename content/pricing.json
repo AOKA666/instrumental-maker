@@ -14,11 +14,11 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "A card per plan, and under them one table where they differ. Every plan takes one song at a time through stem separation and ends with WAV and MP3 downloads; the split on your own device stays open to everyone, with no signup.",
+      "body": "A card per plan, and under them one table where they differ. Every plan takes one song at a time through stem separation and ends with WAV and MP3 downloads; paid plans add the stronger cloud model for longer songs and batches.",
       "items": [
         {
           "title": "Free · $0",
-          "body": "The split runs on your device, nothing is uploaded and there is no signup. One song in, a vocal part and an instrumental part, or four separate stems out. For a song or two."
+          "body": "One song in, a vocal part and an instrumental part, or four separate stems out. For a song or two, with WAV and MP3 downloads."
         },
         {
           "title": "Maker · $9 a month",
@@ -112,8 +112,7 @@
             "recordKey": "plan-studio-yearly",
             "observedAt": "2026-12-06"
           }
-        ],
-        "lastCheckedAt": "2026-12-06"
+        ]
       }
     },
     {

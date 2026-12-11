@@ -28,22 +28,22 @@ export default function BillingToggle({
         <button
           type="button"
           className="plan-switch-btn"
-          data-on={period === "monthly" ? "true" : "false"}
-          aria-pressed={period === "monthly"}
-          aria-controls={`${id}-panels`}
-          onClick={() => setPeriod("monthly")}
-        >
-          {monthlyLabel}
-        </button>
-        <button
-          type="button"
-          className="plan-switch-btn"
           data-on={period === "yearly" ? "true" : "false"}
           aria-pressed={period === "yearly"}
           aria-controls={`${id}-panels`}
           onClick={() => setPeriod("yearly")}
         >
           {yearlyLabel}
+        </button>
+        <button
+          type="button"
+          className="plan-switch-btn"
+          data-on={period === "monthly" ? "true" : "false"}
+          aria-pressed={period === "monthly"}
+          aria-controls={`${id}-panels`}
+          onClick={() => setPeriod("monthly")}
+        >
+          {monthlyLabel}
         </button>
       </div>
       {note ? <p className="plan-switch-note">{note}</p> : null}

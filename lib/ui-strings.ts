@@ -80,7 +80,7 @@ const primary = {
   // ---- pricing ------------------------------------------------------------
   pricingMonthly: "Monthly",
   pricingYearly: "Yearly",
-  pricingYearlyNote: "Billed once a year",
+  pricingYearlyNote: "Billed once a year · two months free",
   pricingPerMonth: "{price} a month",
   pricingPerYear: "{price} a year",
 
