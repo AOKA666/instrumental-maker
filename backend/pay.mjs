@@ -312,7 +312,34 @@ export async function handlePayCheckoutLink(request, env) {
   const plan = resolvePlan(url.searchParams.get("plan"), url.searchParams.get("period"));
   const base = siteBase(env, request);
   const back = `${base}/pricing/`;
-  if (!plan) return Response.redirect(`${back}?checkout=unknown_plan`, 302);
+  // The address the visitor came from holds the plan as the page spelled it
+  // (maker, maker-annual, …); it goes back on every redirect so the plans page
+  // can put the visitor in front of that same plan again.
+  const requestedPlan = (url.searchParams.get("plan") ?? "").toString().trim().slice(0, 60);
+  // A press that named no known plan still leaves a usable slug behind: the
+  // plans page is told what was asked for and the funnel keeps the step.
+  const planSlug = requestedPlan || (plan ? plan.id : "unknown");
+  const periodParam = url.searchParams.get("period");
+  /** The plans page with a notice the page shows, never a redirect with nothing on it. */
+  const backWith = (code) => {
+    const target = new URL(back);
+    target.searchParams.set("checkout", code);
+    target.searchParams.set("plan", planSlug);
+    if (periodParam) target.searchParams.set("period", periodParam);
+    return target.toString();
+  };
+  if (!plan) {
+    // A press that goes nowhere is a step of the funnel too: it is counted as
+    // a failed checkout rather than leaving the drop invisible.
+    await recordEvent(env, request, "checkout_error", {
+      reason: "unknown_plan",
+      plan: planSlug,
+      provider: "waffo",
+      where: "pricing_link",
+      signed_in: false,
+    });
+    return Response.redirect(backWith("unknown_plan"), 302);
+  }
 
   let session = null;
   try {
@@ -320,33 +347,79 @@ export async function handlePayCheckoutLink(request, env) {
   } catch {
     session = null;
   }
-  if (!session) {
-    // The press that opened checkout while signed out counts in the funnel
-    // like any other: the server records it here, so a press is never lost
-    // because the browser's own event did not arrive.
-    await recordEvent(env, request, "checkout_opened", {
+  // Every press of a plan's call to action that reaches this route is one
+  // "opened checkout" step — signed in or not — so the drop between the press
+  // and the payment page is counted on both sides of sign-in.
+  await recordEvent(
+    env,
+    request,
+    "checkout_opened",
+    {
       plan: plan.id,
       tier: plan.tier,
       billing_period: plan.billing_period,
       list_price_usd: plan.amount_usd,
       provider: "waffo",
-      where: "checkout_link",
-      signed_in: false,
+      where: "pricing_link",
+      signed_in: Boolean(session),
+    },
+    session?.user_sub ? `sub:${session.user_sub}` : undefined,
+  );
+  if (!session) {
+    // Sign-in itself is a step: a press that ends at Google is where the
+    // friction shows, and it is counted before the visitor leaves the site.
+    await recordEvent(env, request, "signin_required", {
+      plan: plan.id,
+      tier: plan.tier,
+      billing_period: plan.billing_period,
+      where: "pricing_link",
+      next: "checkout",
     });
+    const resume = new URL("/api/pay/checkout", back);
+    // Return to the same plan the visitor pressed, spelled the way the page
+    // spelled it, so the second hop charges that tier.
+    resume.searchParams.set("plan", url.searchParams.get("plan") || plan.id);
+    if (periodParam) resume.searchParams.set("period", periodParam);
+    // Sign-in is not connected on this copy: the visitor goes back to the
+    // plans with a prompt that says what to do, never into a page that
+    // silently explains nothing.
+    if (!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)) {
+      await recordEvent(env, request, "checkout_error", {
+        plan: plan.id,
+        tier: plan.tier,
+        billing_period: plan.billing_period,
+        reason: "signin_unavailable",
+        provider: "waffo",
+        where: "pricing_link",
+        signed_in: false,
+      });
+      return Response.redirect(backWith("signin_unavailable"), 302);
+    }
     // The sign-in's return address is the checkout itself: once Google signs
     // the visitor in they land straight back here and go on to Waffo — no
     // second press of the buy button.
     const start = new URL("/api/auth/google/start", back);
-    const resume = new URL("/api/pay/checkout", back);
-    // Return to the same plan the visitor pressed, spelled the way the page
-    // spelled it (maker, maker-annual, …), so the second hop charges that tier.
-    resume.searchParams.set("plan", url.searchParams.get("plan") || plan.id);
-    const periodParam = url.searchParams.get("period");
-    if (periodParam) resume.searchParams.set("period", periodParam);
     start.searchParams.set("next", `${resume.pathname}${resume.search}`);
     return Response.redirect(start.toString(), 302);
   }
-  if (!waffoReady(env)) return Response.redirect(`${back}?checkout=unavailable`, 302);
+  if (!waffoReady(env)) {
+    await recordEvent(
+      env,
+      request,
+      "checkout_error",
+      {
+        plan: plan.id,
+        tier: plan.tier,
+        billing_period: plan.billing_period,
+        reason: "payment_not_connected",
+        provider: "waffo",
+        where: "pricing_link",
+        signed_in: true,
+      },
+      session?.user_sub ? `sub:${session.user_sub}` : undefined,
+    );
+    return Response.redirect(backWith("unavailable"), 302);
+  }
 
   const prior = await priorPurchase(env, session, session.email ?? "");
   const useIntro = plan.intro_amount_usd !== null && prior !== true;
@@ -371,6 +444,26 @@ export async function handlePayCheckoutLink(request, env) {
     session?.user_sub ? `sub:${session.user_sub}` : undefined,
   );
 
+  const checkoutFailed = async (reason) => {
+    await recordEvent(
+      env,
+      request,
+      "checkout_error",
+      {
+        plan: plan.id,
+        tier: plan.tier,
+        billing_period: plan.billing_period,
+        reason,
+        provider: "waffo",
+        where: "pricing_link",
+        signed_in: true,
+        checkout_ref: ref,
+      },
+      session?.user_sub ? `sub:${session.user_sub}` : undefined,
+    );
+    return Response.redirect(backWith("unavailable"), 302);
+  };
+
   let checkout;
   try {
     checkout = await createWaffoCheckout(env, {
@@ -391,10 +484,42 @@ export async function handlePayCheckoutLink(request, env) {
     });
   } catch (error) {
     console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
-    return Response.redirect(`${back}?checkout=unavailable`, 302);
+    return checkoutFailed("checkout_failed");
   }
   const checkoutUrl = checkout?.checkoutUrl ?? checkout?.url ?? checkout?.redirectUrl;
-  if (!checkoutUrl) return Response.redirect(`${back}?checkout=unavailable`, 302);
+  if (!checkoutUrl) return checkoutFailed("no_checkout_url");
+  // From here the attempt is one open order: a checkout the buyer walks away
+  // from stays 'pending' in shipsite_orders — the record the recovery step
+  // works from — and the webhook settles this same row by its ref once the
+  // payment lands.
+  try {
+    if (env.DB) {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO shipsite_orders
+           (id, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(
+          `ord_${randomHex(10)}`,
+          `ref:${ref}`,
+          String(checkout?.checkoutId ?? checkout?.sessionId ?? ref),
+          plan.tier,
+          plan.id,
+          plan.billing_period,
+          amount,
+          session?.user_sub ? String(session.user_sub) : null,
+          session?.email ?? "",
+          waffoMode(env) === "test" ? 1 : 0,
+          JSON.stringify({ via: "pricing_link", plan: plan.id, period: plan.billing_period }).slice(0, 2000),
+          nowIso(),
+          nowIso(),
+        )
+        .run();
+    }
+  } catch (error) {
+    // The order row must never cost the visitor their checkout.
+    console.warn(`pay-order-pending-failed:${plan.id}: ${error?.message ?? error}`);
+  }
   return Response.redirect(checkoutUrl, 302);
 }
 
@@ -498,10 +623,11 @@ export async function handlePayCheckout(request, env) {
     try {
       await env.DB.prepare(
         `INSERT OR IGNORE INTO shipsite_orders
-           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
+           (id, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
+          `ord_${randomHex(10)}`,
           `ref:${ref}`,
           String(checkout.sessionId ?? ""),
           plan.tier,

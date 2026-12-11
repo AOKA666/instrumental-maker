@@ -7,6 +7,8 @@ import content from "@/content/pricing.json";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import BillingToggle from "./BillingToggle";
+import CheckoutRecovery from "./CheckoutRecovery";
+import PlanCta from "./PlanCta";
 import { Closing, Faq, Rich } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
 
@@ -45,9 +47,12 @@ const PLANS: Plan[] = [
     id: "fast_monthly",
     name: "Maker",
     period: "monthly",
-    amount: "$4.50",
-    per: "first month",
-    terms: "then $9 a month · cancel anytime",
+    // The card's number is the monthly rate the plan renews at, so the yearly
+    // card's per-month number reads lower than it; the intro price keeps the
+    // call to action and the line under it (see content/pricing.json).
+    amount: "$9",
+    per: "a month",
+    terms: "First month $4.50 as a new customer · cancel anytime",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -82,7 +87,7 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$7.50",
     per: "a month",
-    terms: "billed $90 a year · save $18 on 12 months",
+    terms: "billed $90 a year · $7.50 a month vs $9 monthly",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -100,7 +105,7 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$15.83",
     per: "a month",
-    terms: "billed $190 a year · save $38 on 12 months",
+    terms: "billed $190 a year · $15.83 a month vs $19 monthly",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
@@ -128,14 +133,18 @@ function PlanCard({ plan }: { plan: Plan }) {
         ))}
       </ul>
       {plan.checkout ? (
-        <a
-          className="plan-cta"
-          href={`/api/pay/checkout?plan=${plan.checkout}`}
-          data-shipsite-checkout
-          data-product={plan.checkout}
-        >
-          {plan.cta}
-        </a>
+        <PlanCta
+          intent={{
+            plan: plan.checkout,
+            name: plan.name,
+            period: plan.period === "yearly" ? "yearly" : "monthly",
+            amount: plan.amount,
+            per: plan.per,
+            terms: plan.terms,
+            cta: plan.cta,
+            href: `/api/pay/checkout?plan=${plan.checkout}`,
+          }}
+        />
       ) : (
         <a className="plan-cta plan-cta-free" href="/#split">
           {plan.cta}
@@ -219,6 +228,8 @@ export default function PricingPage() {
 
         <section className="pricing-plans" id="plans" aria-label={plansSection?.title ?? "Plans"}>
           <div className="pd-wrap">
+            <CheckoutRecovery />
+            <p className="checkout-signin-note">Paid checkout uses Google sign-in first, then opens Waffo’s secure payment page.</p>
             <BillingToggle
               monthlyLabel={t.pricingMonthly}
               yearlyLabel={t.pricingYearly}

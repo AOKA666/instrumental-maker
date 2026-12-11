@@ -18,7 +18,9 @@ export default function BillingToggle({
   yearlyLabel: string;
   note?: string;
 }) {
-  const [period, setPeriod] = useState<"monthly" | "yearly">("monthly");
+  // The page opens on the yearly set: the owner asked that a visitor sees the
+  // yearly price first, with its per-month number lower than the monthly one.
+  const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
   const id = useId();
   return (
     <div className="plan-switch-wrap">

@@ -515,4 +515,21 @@ img{max-width:100%}
 .plan-switch-btn{padding:0 16px;font-size:.875rem}
 .plan-card{padding:22px 18px}
 }
+
+/* The plans page's checkout notes: what a press came back with, and the plan a
+   returning visitor left. One card per note, in the page's own palette. */
+.checkout-notes{display:grid;gap:12px;margin:0 0 clamp(18px,2.4vw,26px)}
+.checkout-note{display:grid;gap:8px;padding:14px 16px;border:1px solid #D9D5CE;border-left:4px solid var(--accent);border-radius:var(--radius);background:#FAFAF8;color:#241F21}
+.checkout-note-title{margin:0;font-weight:700;font-size:1rem;line-height:1.35}
+.checkout-note-body{margin:0;font-size:0.9375rem;line-height:1.55;color:#3A3336;max-width:80ch}
+.checkout-note-body a{color:#7B1B2E;font-weight:600}
+.checkout-note-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.checkout-note-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--radius);background:var(--accent);color:#FAFAF8;font-weight:700;text-decoration:none}
+.checkout-note-cta:hover{background:#611426}
+.checkout-note-cta:focus-visible{outline:3px solid #7B1B2E;outline-offset:2px}
+.checkout-note-dismiss{min-height:44px;padding:0 16px;border:2px solid #D9D5CE;border-radius:var(--radius);background:transparent;color:#241F21;font:inherit;font-weight:600;cursor:pointer}
+.checkout-note-dismiss:hover{background:#E5E2DB}
+.checkout-note-dismiss:focus-visible{outline:3px solid #7B1B2E;outline-offset:2px}
+.checkout-note-fine{margin:0;font-size:0.8125rem;line-height:1.5;color:#4A4340}
+.checkout-signin-note{margin:0 0 14px;color:var(--muted);font-size:.875rem;line-height:1.5}
 `;
