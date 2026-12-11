@@ -42,7 +42,7 @@
       "copyContractRef": "copy:63e5085493ffbda335c0b40d1701f115435249da38612e86ed86e0770023672c",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-10"
+      "lastModified": "2026-12-11"
     },
     {
       "path": "/vocal-remover/",
@@ -2036,6 +2036,7 @@
     }
   ],
   "footerNote": "Instrumental Maker is an independent site and is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker. A split on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are made",
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",
     "clarity": "znb7151j4d",

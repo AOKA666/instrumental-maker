@@ -42,7 +42,7 @@
     {
       "id": "how-it-works",
       "title": "How the split works",
-      "body": "A separation model called Demucs reads the song's waveform and pulls apart what belongs to a voice and what belongs to instruments.",
+      "body": "A separation model called Demucs reads the song's waveform and pulls apart what belongs to a voice and what belongs to instruments. [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
       "steps": [
         {
           "title": "Choose a file",
