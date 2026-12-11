@@ -44,7 +44,18 @@ const primary = {
   toolStopped: "Split stopped. Your song is still here.",
   toolCancel: "Cancel this split",
   toolEta: "About {seconds} seconds left on this device.",
+  toolEtaOne: "About a second left on this device.",
+  toolEtaMinutes: "About {minutes} minutes left on this device.",
+  // Shown until the engine has measured enough of this split to estimate what is left.
+  toolEtaPending: "Usually a minute or two on this device.",
+  // The separating is over and the files are being written: no estimate is left to give.
+  toolEtaFinishing: "Finishing up.",
+  toolElapsed: "Elapsed {time}",
   toolWorkingStage: "Separating vocals and instrumental",
+  toolStageRead: "Reading the file",
+  toolStageAnalyse: "Analysing the repeated background",
+  toolStageMasks: "Building masks",
+  toolStageWrite: "Writing WAV and MP3",
   toolStepRead: "Read the file",
   toolStepAnalyse: "Analysed the repeated background",
   toolStepMasks: "Building masks",

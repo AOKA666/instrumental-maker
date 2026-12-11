@@ -140,6 +140,22 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const toolRef = useRef<HTMLDivElement | null>(null);
 
   const working = phase === "reading" || phase === "working" || phase === "encoding";
+  const [elapsedSec, setElapsedSec] = useState(0);
+
+  // Seconds since this split started, ticked about once a second. Leaving the
+  // working phases (stop, error, done, a new file, unmount) clears the timer.
+  useEffect(() => {
+    if (!working) return;
+    const started = performance.now();
+    setElapsedSec(0);
+    const id = window.setInterval(() => {
+      setElapsedSec(Math.floor((performance.now() - started) / 1000));
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      setElapsedSec(0);
+    };
+  }, [working]);
 
   useEffect(() => {
     return () => {
@@ -411,11 +427,34 @@ export default function StemTool({ t }: { t: UiStrings }) {
     return outcome.lanes[0].channels[0]?.length ? outcome.lanes[0].channels[0].length / 44100 : 0;
   }, [outcome]);
 
-  const etaSeconds = progress?.etaSec && progress.etaSec > 2 ? Math.round(progress.etaSec) : null;
+  // The engine measures what is left only while it separates. Until its first
+  // estimate the line says what is usual, and once the bar is full it says the
+  // files are being written: never a number the engine does not have.
+  const etaSeconds = progress?.etaSec && progress.etaSec > 0 ? Math.max(1, Math.round(progress.etaSec)) : null;
   const barFrac = Math.max(0, Math.min(1, progress?.frac ?? 0));
   const chips = [t.toolStepRead, t.toolStepAnalyse, t.toolStepMasks, t.toolStepSeparate, t.toolStepWrite];
   const chipNow =
     phase === "reading" ? 0 : phase === "encoding" ? 4 : barFrac < 0.13 ? 1 : barFrac < 0.55 ? 2 : 3;
+  // The headline says the stage that is running now, in the same order as the chips.
+  const stageText =
+    phase === "reading"
+      ? t.toolStageRead
+      : phase === "encoding"
+        ? t.toolStageWrite
+        : chipNow === 1
+          ? t.toolStageAnalyse
+          : chipNow === 2
+            ? t.toolStageMasks
+            : t.toolWorkingStage;
+  const etaText = etaSeconds
+    ? etaSeconds >= 90
+      ? formatMessage(t.toolEtaMinutes, { minutes: Math.round(etaSeconds / 60) })
+      : etaSeconds === 1
+        ? t.toolEtaOne
+        : formatMessage(t.toolEta, { seconds: etaSeconds })
+    : barFrac >= 1 || phase === "encoding"
+      ? t.toolEtaFinishing
+      : t.toolEtaPending;
 
   const stemLabel = (key: string) => {
     switch (key) {
@@ -548,7 +587,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       <div className="st-output" data-tool-output aria-live="polite">
         {working ? (
           <div className="st-working">
-            <p className="st-stage">{phase === "encoding" ? chips[4] : phase === "reading" ? chips[0] : t.toolWorkingStage}</p>
+            <p className="st-stage">{stageText}</p>
             <div
               className="st-bar"
               role="progressbar"
@@ -560,8 +599,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
               <span style={{ width: `${Math.max(4, barFrac * 100)}%` }} />
             </div>
             <div className="st-working-foot">
-              <span className="st-eta">
-                {etaSeconds ? formatMessage(t.toolEta, { seconds: etaSeconds }) : t.toolDropHint.replace(/^.*?\. /, "")}
+              {/* The numbers tick every second: kept out of the polite live region so a screen reader hears the stage, not a clock. */}
+              <span className="st-wait" aria-live="off">
+                <span className="st-eta">{etaText}</span>
+                <span className="st-elapsed">{formatMessage(t.toolElapsed, { time: formatClock(elapsedSec) })}</span>
               </span>
               <button type="button" className="st-secondary" onClick={stop}>
                 {t.toolCancel}
