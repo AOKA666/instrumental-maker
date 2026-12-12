@@ -33,7 +33,7 @@ export default function AccountPage() {
 
         <section className="account-body" aria-label={copy.h1}>
           <div className="pd-wrap account-grid">
-            <div className="account-panel">
+            <div className="ss-stack">
               <AccountArea layout="list" />
             </div>
             <div className="account-copy">

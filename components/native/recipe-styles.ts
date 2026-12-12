@@ -204,6 +204,7 @@ img{max-width:100%}
 .ss-footer-heading{font-family:var(--font-body);font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#D9C6CB;margin:0 0 10px}
 .ss-footer-group ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .ss-footer-group a{display:inline-block;padding:7px 0;color:#F2ECE9;text-decoration:none;font-size:.9375rem}
+.ss-footer-columns a{color:#F2ECE9}
 .ss-footer-group a:hover{text-decoration:underline;text-underline-offset:3px}
 .ss-footer-small{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:36px;padding-top:18px;border-top:1px solid rgba(250,250,248,.18);font-size:.8125rem;color:#DCCFD3}
 .ss-footer-small a{color:#E9DFE1;text-decoration:none;padding:6px 0}
