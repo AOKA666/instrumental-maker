@@ -68,7 +68,7 @@ type ContactSection = { id: string; title: string; body?: string; items?: { titl
 
         <section className="contact-body" id="message" aria-labelledby="contact-form-title">
           <div className="pd-wrap contact-grid">
-            <div className="contact-card">
+            <div className="ss-stack">
               <h2 id="contact-form-title">{t.contactFormTitle}</h2>
               <form data-shipsite-contact onSubmit={submit} className="contact-form">
                 <label className="contact-field">
