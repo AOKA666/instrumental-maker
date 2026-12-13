@@ -57,7 +57,7 @@ const PLANS: Plan[] = [
     amount: "$4.50",
     per: "first month",
     was: "$9",
-    terms: "$4.50 charged today, then $9 a month · 60 cloud splits a month · new customers · cancel anytime",
+    terms: "$4.50 charged today, then $9 a month",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -75,7 +75,7 @@ const PLANS: Plan[] = [
     period: "monthly",
     amount: "$19",
     per: "a month",
-    terms: "$19 charged today, then $19 a month · 180 cloud splits a month · cancel anytime",
+    terms: "$19 charged today, then $19 a month",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
@@ -95,7 +95,7 @@ const PLANS: Plan[] = [
     amount: "$7.50",
     per: "a month, billed yearly",
     saving: "Save $18 a year · $7.50 a month vs $9 monthly",
-    terms: "$90 charged today, then $90 a year ($7.50 a month) · 60 cloud splits a month · cancel anytime",
+    terms: "$90 charged today, then $90 a year ($7.50 a month)",
     feats: [
       "60 cloud splits a month",
       "Cleaner stems from the stronger cloud model",
@@ -114,7 +114,7 @@ const PLANS: Plan[] = [
     amount: "$15.83",
     per: "a month, billed yearly",
     saving: "Save $38 a year · $15.83 a month vs $19 monthly",
-    terms: "$190 charged today, then $190 a year ($15.83 a month) · 180 cloud splits a month · cancel anytime",
+    terms: "$190 charged today, then $190 a year ($15.83 a month)",
     feats: [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
