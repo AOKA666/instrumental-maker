@@ -116,6 +116,11 @@
           "body": "A faster turnaround comes from [the cloud fast lane on a paid plan](/pricing/); the plan comparison lists the caps."
         }
       ]
+    },
+    {
+      "id": "related-guide",
+      "title": "Choose your separation outputs",
+      "body": "Compare vocals, instrumentals and individual instrument outputs in the [Stem Splitter Guide](/stem-splitter/)."
     }
   ],
   "faq": [

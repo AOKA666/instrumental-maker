@@ -1,0 +1,110 @@
+{
+  "title": "Stem Splitter Guide: Two Stems vs. Multitrack",
+  "description": "Learn how two-stem and multitrack separation differ, choose outputs for practice, and use Instrumental Maker to separate vocals and accompaniment.",
+  "h1": "Stem Splitter Guide: Vocals, Instrumentals and Multitrack",
+  "heroText": "Stem separation estimates separate audio parts from a finished song. It does not recover the original recording-session tracks. This guide helps you choose the output your practice needs, then takes you to the existing Instrumental Maker tool.",
+  "ctas": [
+    {
+      "label": "Open the separation tool",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "two-stems-or-multitrack",
+      "title": "Two stems or multitrack: what changes?",
+      "body": "The important difference is what you can listen to separately—not just how many files you get.",
+      "items": [
+        {
+          "title": "Two-stem separation",
+          "body": "Splits the mix into vocals and combined instrumental accompaniment. Instrumental Maker’s existing tool provides these outputs, not independent drum or bass tracks."
+        },
+        {
+          "title": "Multitrack separation",
+          "body": "Estimates more individual parts, such as vocals, drums and bass. Choose this kind of separation when your task depends on hearing an instrument without the rest of the band."
+        }
+      ]
+    },
+    {
+      "id": "choose-your-output",
+      "title": "Match the output to your practice",
+      "body": "Start with what you want to hear. Instrumental and accompaniment refer to the same output here; the useful distinction is how you use it.",
+      "items": [
+        {
+          "title": "Study a singing part → vocal output",
+          "body": "Listen for phrasing, entrances and where a note ends. For example, audition a chorus in the vocal result and follow the singer’s timing without the full backing competing for your attention."
+        },
+        {
+          "title": "Sing or make a backing track → instrumental output",
+          "body": "Use the backing as your practice bed. Try singing a familiar line over the result and check whether the arrangement gives you the cues you need."
+        },
+        {
+          "title": "Hear the instruments together → accompaniment",
+          "body": "Follow how the rhythm and chords support a verse. This is useful for rehearsing with the band’s combined sound rather than studying a solo instrument."
+        },
+        {
+          "title": "Study a drum or bass part alone → individual instrument output",
+          "body": "Choose a multitrack splitter that explicitly offers the instrument you need. Removing the singer is not the same as isolating the groove."
+        }
+      ]
+    },
+    {
+      "id": "how-to-split-a-song",
+      "title": "How to separate a song",
+      "body": "The device workflow processes audio in your browser, keeps the song on your device and requires no account or app installation.",
+      "items": [
+        {
+          "title": "Open the homepage tool",
+          "body": "Go to [Instrumental Maker](/) and select the song you want to work with."
+        },
+        {
+          "title": "Run the separation",
+          "body": "Start vocal/instrumental separation and let the browser process the song."
+        },
+        {
+          "title": "Audition both results",
+          "body": "Switch between the vocal and accompaniment. Compare the same passage so you can hear what was retained, removed or changed."
+        },
+        {
+          "title": "Download what you need",
+          "body": "Save the output that fits your task. You can also start the processing workflow from [the vocal remover](/vocal-remover/)."
+        }
+      ]
+    },
+    {
+      "id": "check-the-result",
+      "title": "Check the passages you will actually use",
+      "body": "A split can sound convincing in a quiet verse and struggle when the arrangement fills out. Judge the result against your task, not just the cleanest moment.",
+      "items": [
+        {
+          "title": "Listen for vocal bleed",
+          "body": "Reverb spreads the voice into the surrounding mix. Some of that tail can remain in the accompaniment because the boundary between singer and backing is unclear."
+        },
+        {
+          "title": "Listen for missing detail",
+          "body": "Vocals and instruments share frequency content. When those sounds overlap, separation can pull away some instrumental detail along with the voice."
+        },
+        {
+          "title": "Listen for watery textures",
+          "body": "Low-bitrate input can already have lost detail and contain compression artifacts, making a separated result sound swirly or watery."
+        },
+        {
+          "title": "Give the split a better starting point",
+          "body": "Use the best-quality source available and avoid repeated lossy encoding. Before using the result, check dense passages, sustained notes and the section you plan to practise. A better source cannot guarantee a clean split."
+        }
+      ]
+    },
+    {
+      "id": "understand-the-method",
+      "title": "Want to understand the estimate?",
+      "body": "For the underlying method and a deeper look at song suitability, read [how vocal separation works](/how-vocal-separation-works/). Keep this guide as your output checklist: decide what you need to hear before choosing a separation workflow."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do two outputs count as stems?",
+      "answer": "Yes—in separation tools, “stems” commonly means the estimated parts produced from a mix. In recording and mixing, the word can also mean grouped session tracks. The label alone does not tell you how the files were made."
+    }
+  ]
+}
