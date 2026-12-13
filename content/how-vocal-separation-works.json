@@ -16,14 +16,14 @@
   ],
   "sections": [
     {
-      "id": "what-separation-is-doing",
-      "title": "What separation is doing",
-      "body": "A released song is one mixed file. The vocal is not stored on a separate track you can mute, so separation cannot lift it out; it estimates. The model sees only the mix, never the original multitracks, and predicts what the vocal and the backing probably were."
+      "id": "why-not-unmute",
+      "title": "Why a mixed song cannot simply be unmuted",
+      "body": "A released song is one mixed file. The vocal is not stored on its own track, so there is nothing to mute or lift out. Everything you hear is blended together in the same waveform, which is why separation has to estimate rather than extract. If a stage recording really had separate tracks, you would not need a separation tool at all."
     },
     {
-      "id": "how-the-model-runs",
-      "title": "How the model runs",
-      "body": "The tool uses a Demucs-family model. It reads the waveform in chunks and predicts four stems: vocals, drums, bass and other. The free path runs that model in the browser, on the machine you are using. The cloud fast lane runs the same model on faster hardware for longer files."
+      "id": "what-the-model-estimates",
+      "title": "What the model estimates",
+      "body": "The tool uses a Demucs-family model that reads the waveform in chunks and predicts four stems: vocals, drums, bass and other. It has learned what voices usually look like in a mix, so it paints the most likely vocal over the most likely backing. Both outputs are reconstructions, not the original recordings — which is why small artifacts are normal and not a sign the tool failed. The free path runs that model in the browser, on the machine you are using; the cloud fast lane runs the same model on faster hardware for longer files."
     },
     {
       "id": "clean-splits",
@@ -49,6 +49,11 @@
       ]
     },
     {
+      "id": "bleed-or-damage",
+      "title": "Vocal bleed or instrumental damage?",
+      "body": "Two different problems need two different fixes. Vocal bleed: the instrumental keeps a breathy word or a hum of the melody, but the drums, bass and chords still sound whole — the model under-removed. Instrumental damage: the backing has holes, dull cymbals or a wobbling bass, even where no voice was — the model over-removed and took real music with it. Bleed usually improves on songs with a dry, centered vocal; damage is harder to fix and matters most if you will publish the instrumental."
+    },
+    {
       "id": "artifacts",
       "title": "Songs that leave artifacts",
       "body": "No separation is perfect. These are the mixes where the seams show.",
@@ -70,6 +75,21 @@
           "body": "Room sound, crowd and overlapping parts blur the edges, and cymbals can come back dulled."
         }
       ]
+    },
+    {
+      "id": "reverb-harmonies-live",
+      "title": "What reverb, harmonies and live sound change",
+      "body": "Reverb and delay smear the voice into the backing, so tails of words often stay in the instrumental. Stacked harmonies and doubles read as one wide voice, and some harmony commonly stays behind. A wide-panned voice falls outside the centered pattern the model follows best. Live recordings add room sound and crowd, which blur the edges and can leave cymbals dulled — expect the cleanest results on dry, studio-style mixes and the rougher ones on live or heavily processed tracks."
+    },
+    {
+      "id": "compare-three-versions",
+      "title": "Compare the same passage in three versions",
+      "body": "Use the site's song separation tool to get the vocal and instrumental, then judge each output against the original — one passage at a time. Pick the first chorus and the busiest verse. Listen in this order: (1) the original mix, to refresh what the passage should sound like; (2) the vocal stem alone — does the voice sound natural, or is it thin, watery or clipped at the ends of lines; (3) the instrumental alone — is the groove full, or can you hear a faint ghost of the voice between the notes. Headphones beat phone speakers for this check, and note the timestamps of anything you are unsure about so you can relisten."
+    },
+    {
+      "id": "another-split-cannot-recover",
+      "title": "What another split cannot recover",
+      "body": "Running the song through a second model does not rebuild detail the first pass already lost — each estimate works from the mix, and a re-split starts from an already-altered file. Information removed from the instrumental cannot be conjured back, and neither pass returns the singer's true studio track. If the first split damaged the parts you need, change the input (a cleaner or drier mix) or repair the stem by hand rather than splitting the song twice."
     },
     {
       "id": "after-separating",
