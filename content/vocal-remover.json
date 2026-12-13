@@ -132,6 +132,11 @@
           "body": "Nothing, on the free path. A cloud split sends the song to our server; read [the privacy policy](/privacy/) for what that covers."
         }
       ]
+    },
+    {
+      "id": "related-guide",
+      "title": "Choose your separation outputs",
+      "body": "Compare vocals, instrumentals and individual instrument outputs in the [Stem Splitter Guide](/stem-splitter/)."
     }
   ],
   "faq": [

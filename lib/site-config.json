@@ -366,6 +366,17 @@
       "navLabel": "How separation works",
       "lastModified": "2026-12-10",
       "canonical": "/how-vocal-separation-works/"
+    },
+    {
+      "path": "/stem-splitter/",
+      "contentKey": "stem-splitter",
+      "role": "guide",
+      "title": "Stem Splitter Guide: Two Stems vs. Multitrack",
+      "description": "Learn how two-stem and multitrack separation differ, choose outputs for practice, and use Instrumental Maker to separate vocals and accompaniment.",
+      "index": true,
+      "navLabel": "Stem Splitter Guide",
+      "lastModified": "2026-12-13",
+      "canonical": "/stem-splitter/"
     }
   ],
   "nav": [
@@ -1977,6 +1988,10 @@
         {
           "label": "Vocal Remover",
           "href": "/vocal-remover/"
+        },
+        {
+          "label": "Stem Splitter Guide",
+          "href": "/stem-splitter/"
         }
       ]
     },
