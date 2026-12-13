@@ -1,5 +1,6 @@
-// Document pages (policies, terms, refunds): a title block, a contents index
-// beside one reading column, and each approved section in the copy's order.
+// Document pages (policies, terms, refunds): a title block, a compact
+// contents index leading above one reading column, and each approved section
+// in the copy's order.
 
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
