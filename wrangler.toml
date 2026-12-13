@@ -24,6 +24,9 @@ SHIPSITE_ENVIRONMENT = "production"
 # This site's own id: every Waffo product this site sells carries it as
 # metadata (shipsite_project_id), so QA and later runs find only our products.
 SHIPSITE_PROJECT_ID = "prj_0876a3c2-9cb"
+# The site's one Waffo store (found or made by the store command; shared by
+# preview and production, never another site's):
+WAFFO_STORE_ID = "STO_5idehhIJ4OFv9VHOqayhlA"
 
 [env.preview]
 name = "shipsite-site-prj-0876a3c2-9cb-instrumental-ma-preview"
@@ -45,6 +48,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-0876a3c2-9cb-instrumental-ma.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_0876a3c2-9cb"
+WAFFO_STORE_ID = "STO_5idehhIJ4OFv9VHOqayhlA"
 
 # The site's data: sessions, contact inbox, analytics events, cloud-split jobs
 # and metered usage. Preview has its own database and bucket so QA's rows and
@@ -78,6 +82,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://instrumentalmaker.online"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_0876a3c2-9cb"
+WAFFO_STORE_ID = "STO_5idehhIJ4OFv9VHOqayhlA"
 # SHA-256 of the owner's forwarding address, never the address itself:
 # SHIPSITE_MAIL_FORWARD_TO is a secret on the production Worker, set by Shipsite.
 SHIPSITE_MAIL_FORWARD_SHA256 = "9f6e58f7d563f8374c63a9440cb59e7f79acf711da55004d12061119e16b31d1"
