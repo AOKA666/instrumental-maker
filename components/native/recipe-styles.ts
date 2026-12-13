@@ -392,12 +392,15 @@ img{max-width:100%}
 .doc-head{padding:clamp(36px,5vw,64px) 0 var(--space-section)}
 .doc-head h1{font-size:clamp(1.95rem,3.6vw,2.7rem);line-height:1.12;margin:0 0 12px;max-width:26ch;text-wrap:balance}
 .doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:66ch;margin:0}
-.doc-grid{display:grid;gap:clamp(22px,3vw,36px);padding-block:var(--space-section) clamp(44px,6vw,72px);align-items:start}
-@media(min-width:980px){.doc-grid{grid-template-columns:220px minmax(0,1fr);gap:clamp(36px,5vw,64px)}}
-.doc-toc{display:grid;gap:2px;font-size:.9375rem;align-content:start}
-.doc-toc a{color:#3A3336;text-decoration:none;padding:6px 0 6px 12px;border-left:2px solid #DDD9D2;line-height:1.35;min-height:32px}
-.doc-toc a:hover{color:var(--accent);border-left-color:var(--accent)}
-.doc-toc a[aria-current="page"],.doc-toc a[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+/* The contents index leads above the reading column on every width: a short
+   index beside a long document left a mostly empty column beside it, which
+   read as a layout accident rather than breathing room. */
+.doc-grid{display:grid;gap:clamp(18px,2.4vw,24px);padding-block:var(--space-section) clamp(44px,6vw,72px)}
+.doc-toc{font-size:.9375rem}
+.doc-toc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.doc-toc a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;color:#3A3336;text-decoration:none;border:1px solid #DDD9D2;border-radius:999px;line-height:1.35}
+.doc-toc a:hover{color:var(--accent);border-color:var(--accent)}
+.doc-toc a[aria-current="page"],.doc-toc a[aria-current="true"]{color:var(--accent);border-color:var(--accent);font-weight:600}
 .doc-body{display:grid;gap:clamp(20px,2.6vw,28px);max-width:78ch}
 .doc-body h2{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.25;margin:0 0 10px;text-wrap:balance}
 .doc-body p{line-height:1.7;color:#2E2A2C;margin:0;max-width:70ch}
