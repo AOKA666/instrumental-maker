@@ -113,7 +113,6 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$15.83",
     per: "a month, billed yearly",
-    saving: "Save $38 a year · $15.83 a month vs $19 monthly",
     terms: "$190 charged today, then $190 a year ($15.83 a month) · 180 cloud splits a month · cancel anytime",
     feats: [
       "180 cloud splits a month",
@@ -273,8 +272,7 @@ export default function PricingPage() {
             </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel
-              any time. A new subscription cancelled within 14 days with fewer than 10 cloud splits used
-              is refunded in full, under the <a href="/refund-policy/">refund policy</a>.
+              any time; refunds follow the <a href="/refund-policy/">refund policy</a>.
             </p>
             {plansSection?.body ? (
               <p className="pricing-footnote">
