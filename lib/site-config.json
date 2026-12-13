@@ -364,7 +364,7 @@
       "description": "What vocal separation actually does to a mixed song, how the model pulls the vocal out, and which songs come out clean or leave artifacts behind.",
       "index": true,
       "navLabel": "How separation works",
-      "lastModified": "2026-12-10",
+      "lastModified": "2026-12-13",
       "canonical": "/how-vocal-separation-works/"
     },
     {
