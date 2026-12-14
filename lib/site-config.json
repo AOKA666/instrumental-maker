@@ -377,6 +377,17 @@
       "navLabel": "Stem Splitter Guide",
       "lastModified": "2026-12-13",
       "canonical": "/stem-splitter/"
+    },
+    {
+      "path": "/acapella-extractor/",
+      "contentKey": "acapella-extractor",
+      "role": "guide",
+      "title": "Acapella Extractor – Extract Vocals from Any Song",
+      "description": "Split a song into a clean vocal track and instrumental right in your browser. Learn how acapella extraction works, when to use it, then run it on your song.",
+      "index": true,
+      "navLabel": "Acapella extractor",
+      "lastModified": "2026-12-14",
+      "canonical": "/acapella-extractor/"
     }
   ],
   "nav": [
@@ -1992,6 +2003,10 @@
         {
           "label": "Stem Splitter Guide",
           "href": "/stem-splitter/"
+        },
+        {
+          "label": "Acapella extractor",
+          "href": "/acapella-extractor/"
         }
       ]
     },

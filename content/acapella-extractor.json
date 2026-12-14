@@ -1,0 +1,94 @@
+{
+  "title": "Acapella Extractor – Extract Vocals from Any Song",
+  "description": "Split a song into a clean vocal track and instrumental right in your browser. Learn how acapella extraction works, when to use it, then run it on your song.",
+  "h1": "Acapella Extractor: Pull the Vocals Out of Any Song",
+  "heroText": "An acapella extractor splits a finished song into two halves: the lead vocal on its own, and everything else. This page explains what the tool actually does, walks you through the steps on this site, shows when the vocal track is the half you need, and how to judge the result before you save it.",
+  "ctas": [
+    {
+      "label": "Extract an acapella now",
+      "href": "/vocal-remover/",
+      "primary": true
+    },
+    {
+      "label": "How separation works",
+      "href": "/how-vocal-separation-works/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-does",
+      "title": "What an acapella extractor actually does",
+      "body": "A released song is one mixed file — the voice and the instruments are blended into a single waveform, so there is no vocal track to simply lift out. An acapella extractor runs a stem separation model over the mix that predicts the vocal and the accompaniment as two separate parts: the vocal stem becomes your acapella, and the accompaniment stem is the instrumental. They are two halves of the same split, not two different jobs — you get both from one run. If you want the full mechanics of how the model makes that estimate, [the guide to vocal separation](/how-vocal-separation-works/) covers it step by step."
+    },
+    {
+      "id": "how-to-extract",
+      "title": "How you extract one on this site",
+      "body": "The whole flow runs in your browser, from load to download.",
+      "items": [
+        {
+          "title": "Open the tool and load your song",
+          "body": "Open [the vocal remover](/vocal-remover/) and choose your file. There is no signup and nothing to install — the tool is ready on the first screen."
+        },
+        {
+          "title": "Let the separation run on your device",
+          "body": "The free path processes the audio in your browser, so the file never leaves your machine. A song up to 8 minutes goes through on this path."
+        },
+        {
+          "title": "Preview both halves",
+          "body": "Solo the vocal, then the instrumental, and check the sections you care about before you commit to a download."
+        },
+        {
+          "title": "Download both tracks",
+          "body": "Save the vocal and the instrumental to your own device, as WAV or MP3. One run, both files."
+        }
+      ]
+    },
+    {
+      "id": "when-you-need-the-vocal",
+      "title": "When the acapella is the half you need",
+      "body": "Most people arrive wanting the instrumental, but there are four jobs where the vocal stem is the point.",
+      "items": [
+        {
+          "title": "Remixes and mashups",
+          "body": "A clean vocal is the raw material for a remix — put the singer over your own chords, tempo or genre."
+        },
+        {
+          "title": "Karaoke practice",
+          "body": "Sing along with the real voice first, then switch to the instrumental alone once the line sits."
+        },
+        {
+          "title": "Sampling",
+          "body": "Lift a phrase, a hook or a spoken line into a sampler without the drums and bass baked in behind it."
+        },
+        {
+          "title": "Learning vocal parts",
+          "body": "Loop a line in isolation to hear the phrasing, the harmony stack and the ends of words clearly."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-quality",
+      "title": "Formats, and the one setting that matters most",
+      "body": "MP3 and WAV files both work as input — feed it whichever version of the song you have. There is no dial to tune on the separation itself, because the setting that decides your result is the one you chose before the tool: the source mix. A dry, centered vocal over a steady backing gives the model a sharp edge to follow; heavy reverb, stacked harmonies and live recordings blur that edge. To judge the result, listen to each half alone. On the instrumental, a faint breathy ghost of the melody between the notes is vocal bleed — the model under-removed. On the vocal, thin, watery or clipped line-endings mean the estimate cost you detail. Small artifacts are normal on any split; [the guide to clean and artifact-prone songs](/how-vocal-separation-works/) shows which mixes produce which."
+    },
+    {
+      "id": "run-your-song",
+      "title": "Run it on your song",
+      "body": "You have the workflow and the listening check — the rest is hearing it on a track you know. Open [the vocal remover](/vocal-remover/), load a song, and solo the vocal at the first chorus. If your file is longer than the free path handles, or you want a faster turnaround, [the paid plan](/pricing/) runs the same separation in the cloud with its own length caps listed on the plan comparison."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the extracted vocal the singer's original studio recording?",
+      "answer": "No. The model estimates the vocal from the mix, so the result is a reconstruction — close on most songs, but never the untouched master take. Judge the vocal stem for the part you need rather than expecting the original."
+    },
+    {
+      "question": "Can I publish a remix built on the extracted acapella?",
+      "answer": "The tool makes the split; it does not grant rights to the song. Practice, private projects and study are your call — publishing, performing or monetising a track built on someone else's recording needs the rights holder's permission."
+    },
+    {
+      "question": "The vocal came out thin and watery — what went wrong?",
+      "answer": "Nothing you did. Dense mixes, heavy processing and wide harmonies make the estimate harder, and the edges of lines suffer first. Try the cleanest version of the track you can find; if it still falls short, [the separation guide](/how-vocal-separation-works/) lists the mixes that split roughest."
+    }
+  ]
+}
