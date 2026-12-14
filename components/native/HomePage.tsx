@@ -31,7 +31,10 @@ export default function HomePage() {
 
         <Sections sections={content.sections} />
         <Faq entries={content.faq} />
-        <Closing text="One song in, two stems out — with the vocal gone." label="Split another song" />
+        <Closing
+          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/) and [the karaoke version maker](/karaoke-version-maker/)."
+          label="Split another song"
+        />
       </main>
       <SiteFooter config={siteConfig} />
     </>

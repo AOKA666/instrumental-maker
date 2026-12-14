@@ -370,6 +370,10 @@ img{max-width:100%}
 .pd-closing{background:var(--secondary);color:var(--field-ink);padding-block:clamp(44px,6vw,64px)}
 .pd-closing-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .pd-closing p{margin:0;font-family:var(--font-display);font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.01em;max-width:30ch;line-height:1.25;color:#fff}
+/* Links inside the closing sentence sit on the dark band: the band's own
+   light ink with an underline, like the other dark-band links (.pd-band). */
+.pd-closing p a{color:#F6DCE1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.pd-closing p a:hover{color:#fff}
 .pd-closing-link{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:2px solid var(--field-ink);border-radius:var(--radius-control);background:transparent;color:var(--field-ink);font-weight:700;text-decoration:none;font-size:1rem}
 .pd-closing-link:hover{background:rgba(243,239,233,.14)}
 .pd-closing-link:focus-visible{outline:3px solid var(--field-ink);outline-offset:3px}
