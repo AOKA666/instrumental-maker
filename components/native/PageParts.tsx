@@ -117,7 +117,7 @@ function SectionTable({ table }: { table: ContentTable }) {
                     {cell}
                   </th>
                 ) : (
-                  <td key={`c-${c}`}>{cell}</td>
+                  <td key={`c-${c}`}><Rich text={cell} /></td>
                 ),
               )}
             </tr>

@@ -2,7 +2,7 @@
   "title": "Instrumental Maker – Split Any Song into Stems Online",
   "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
   "h1": "Instrumental Maker",
-  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. You also get the split time, the vocal stem's share of the song's energy, and where that share sits across our reference songs. Need it back in about half a minute, or have a song that outgrows the free split? That runs on [the cloud model sold with the paid plans](/pricing/).",
+  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. Need it back in about half a minute, or have a song that outgrows the free split? That runs on [the cloud model sold with the paid plans](/pricing/).",
   "ctas": [
     {
       "label": "Split my song",
@@ -67,20 +67,14 @@
       "id": "before-you-upload",
       "title": "Before you split a song you did not write",
       "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
-      "items": [
-        {
-          "title": "Personal practice",
-          "body": "Working out a part along to a track at home is the ordinary case for most visitors."
-        },
-        {
-          "title": "Publishing what you split",
-          "body": "Uploading a separated version needs permission for both the song and the recording."
-        },
-        {
-          "title": "Where to check",
-          "body": "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work."
-        }
-      ]
+      "table": {
+        "head": ["The use", "What applies"],
+        "rows": [
+          ["Personal practice — working out a part along to a track at home", "The ordinary case for most visitors"],
+          ["Publishing what you split — uploading a separated version of a studio release", "Needs permission for both the song and the recording"],
+          ["Where to check", "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work"]
+        ]
+      }
     }
   ],
   "faq": [
