@@ -16,12 +16,12 @@
   ],
   "sections": [
     {
-      "id": "why-not-unmute",
+      "id": "what-separation-is-doing",
       "title": "Why a mixed song cannot simply be unmuted",
       "body": "A released song is one mixed file. The vocal is not stored on its own track, so there is nothing to mute or lift out. Everything you hear is blended together in the same waveform, which is why separation has to estimate rather than extract. If a stage recording really had separate tracks, you would not need a separation tool at all."
     },
     {
-      "id": "what-the-model-estimates",
+      "id": "how-the-model-runs",
       "title": "What the model estimates",
       "body": "The tool uses a Demucs-family model that reads the waveform in chunks and predicts four stems: vocals, drums, bass and other. It has learned what voices usually look like in a mix, so it paints the most likely vocal over the most likely backing. Both outputs are reconstructions, not the original recordings — which is why small artifacts are normal and not a sign the tool failed. The free path runs that model in the browser, on the machine you are using; the cloud fast lane runs the same model on faster hardware for longer files."
     },
