@@ -401,13 +401,13 @@ img{max-width:100%}
 /* The contents index leads above the reading column on every width: a short
    index beside a long document left a mostly empty column beside it, which
    read as a layout accident rather than breathing room. */
-.doc-grid{display:grid;gap:clamp(18px,2.4vw,24px);padding-block:var(--space-section) clamp(44px,6vw,72px);max-width:calc(var(--pd-measure) + 48px);margin-inline:auto}
+.doc-grid{display:grid;gap:clamp(18px,2.4vw,24px);grid-template-columns:minmax(0,1fr);padding-block:var(--space-section) clamp(44px,6vw,72px);max-width:calc(var(--pd-measure) + 48px);margin-inline:auto}
 .doc-toc{font-size:.9375rem}
 .doc-toc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .doc-toc a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;color:#3A3336;text-decoration:none;border:1px solid #DDD9D2;border-radius:999px;line-height:1.35}
 .doc-toc a:hover{color:var(--accent);border-color:var(--accent)}
 .doc-toc a[aria-current="page"],.doc-toc a[aria-current="true"]{color:var(--accent);border-color:var(--accent);font-weight:600}
-.doc-body{display:grid;gap:clamp(20px,2.6vw,28px);max-width:var(--pd-measure)}
+.doc-body{display:grid;gap:clamp(20px,2.6vw,28px);grid-template-columns:minmax(0,1fr);min-width:0;max-width:var(--pd-measure)}
 .doc-body h2{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.25;margin:0 0 10px;text-wrap:balance}
 .doc-body p{line-height:1.7;color:#2E2A2C;margin:0;max-width:var(--pd-measure)}
 .doc-body p + p{margin-top:12px}
@@ -416,7 +416,7 @@ img{max-width:100%}
 .doc-list-numbered{list-style:decimal}
 /* A rule of titled items reads as one wall; each item gets its own panel with
    its heading on its own line, so a scanning visitor picks an item at a glance. */
-.doc-defs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));max-width:var(--pd-measure);margin:12px 0 0}
+.doc-defs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));max-width:var(--pd-measure);margin:12px 0 0}
 .doc-def{background:var(--surface);border-radius:var(--radius);padding:14px 18px}
 .doc-def h3{margin:0;font-family:var(--font-body);font-size:1rem;line-height:1.35}
 .doc-def p{margin:6px 0 0;color:#3A3336;font-size:.9375rem;line-height:1.6}
@@ -519,7 +519,10 @@ img{max-width:100%}
 .contact-status[data-state="sent"]{color:#1D5433}
 .contact-status[data-state="error"]{color:#8E1B2C}
 .contact-figure img{width:100%;max-width:640px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);display:block;background:#C9CCCE}
-.contact-what{display:grid;gap:8px;margin-top:18px}
+/* One explicit minmax(0,1fr) track: without it the implicit auto track sizes
+   to the intrinsic width of the .doc-defs grid item, which still computes the
+   desktop two-column fit and overflows the phone container (min-width:0). */
+.contact-what{display:grid;gap:8px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
 .contact-what h2{font-size:1.15rem;margin:0}
 .contact-what p{line-height:1.65;color:#2E2A2C;max-width:var(--pd-measure);margin:0}
 .contact-what ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;font-size:.9375rem;line-height:1.55;max-width:var(--pd-measure)}
@@ -532,7 +535,11 @@ img{max-width:100%}
    background, one head rhythm, one h1 scale. The per-page classes above keep
    only what is theirs: alignment and the h1 measure. */
 .hero,.hero-tight,.pricing-head,.doc-head,.about-head,.contact-head,.account-head{background:var(--background);padding:clamp(26px,4vw,44px) 0 var(--space-section)}
-.hero-head h1,.pricing-head h1,.doc-head h1,.about-head-text h1,.contact-head h1,.account-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.12;margin:0 0 12px;text-wrap:balance}
+.hero-head h1,.doc-head h1,.about-head-text h1,.contact-head h1,.account-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.12;margin:0 0 12px;text-wrap:balance}
+/* .pricing-head is text-align:center, so its h1 keeps the auto margins the
+   rule at .pricing-head h1 sets — a fixed margin here would pin the centred
+   block to the container's left edge. */
+.pricing-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.12;margin:0 auto 12px;text-wrap:balance}
 .account-body{padding-block:var(--space-section) clamp(40px,6vw,64px)}
 .account-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start}
 @media(min-width:960px){.account-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
