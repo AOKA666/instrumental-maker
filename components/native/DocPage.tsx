@@ -63,7 +63,7 @@ function DataTable({ table }: { table: DocTable }) {
                     {cell}
                   </th>
                 ) : (
-                  <td key={cellIndex}>{cell}</td>
+                  <td key={cellIndex}><Rich text={cell} /></td>
                 ),
               )}
             </tr>
@@ -111,19 +111,14 @@ export function DocumentPage({ content }: { content: DocPageContent }) {
                   </p>
                 ) : null}
                 {section.items?.length ? (
-                  <ul className="doc-list">
+                  <div className="doc-defs">
                     {section.items.map((item) => (
-                      <li key={item.title}>
-                        <strong>{item.title}</strong>
-                        {item.body ? (
-                          <>
-                            {" — "}
-                            <Rich text={item.body} />
-                          </>
-                        ) : null}
-                      </li>
+                      <div className="doc-def" key={item.title}>
+                        <h3>{item.title}</h3>
+                        {item.body ? <p><Rich text={item.body} /></p> : null}
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 ) : null}
                 {section.steps?.length ? (
                   <ol className="doc-list doc-list-numbered">

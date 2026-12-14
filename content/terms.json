@@ -52,7 +52,16 @@
     {
       "id": "consequences",
       "title": "What happens if you break the rules",
-      "body": "We may warn you, remove a cloud split request, freeze an account until it is explained, suspend or terminate an account after a serious or repeated breach, and cancel a subscription without refunding the part already used.",
+      "body": "What follows a rule broken depends on how serious it is:",
+      "table": {
+        "head": ["If it happens", "What we may do"],
+        "rows": [
+          ["A first, minor breach", "A warning, or a cloud split request removed"],
+          ["A breach that needs explaining", "The account frozen until it is explained"],
+          ["A serious or repeated breach", "The account suspended or terminated"],
+          ["A cancelled subscription", "The month already used is not refunded"]
+        ]
+      },
       "items": [
         {
           "title": "What a cancellation means",

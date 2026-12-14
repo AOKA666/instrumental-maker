@@ -20,6 +20,7 @@
       "id": "what-it-returns",
       "title": "What you get back",
       "body": "Two stems by default, and four when you want drums and bass as separate files.",
+      "diagram": true,
       "items": [
         {
           "title": "Instrumental stem",
@@ -42,44 +43,29 @@
     {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
-      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, [the karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download.",
-      "items": [
-        {
-          "title": "Expects a clean result",
-          "body": "A centered lead vocal over guitars, keys or drums — most studio pop and rock mixes — comes apart well."
-        },
-        {
-          "title": "Expect bleed",
-          "body": "Live recordings, heavy compression and vocals buried in a wall of guitars leave traces of voice in the instrumental."
-        },
-        {
-          "title": "Instrumentals and choirs",
-          "body": "On a track with no vocal, the vocal stem comes back near silent; on a choir, the split can divide voices from each other."
-        },
-        {
-          "title": "Where the method comes from",
-          "body": "[The Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find."
-        }
-      ]
+      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team, and [the Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, [the karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download.",
+      "table": {
+        "head": ["The recording", "What to expect"],
+        "rows": [
+          ["A centered lead vocal over guitars, keys or drums — most studio pop and rock mixes", "Comes apart well"],
+          ["Live recordings, heavy compression, vocals buried in a wall of guitars", "Traces of voice stay in the instrumental — check the first chorus"],
+          ["A track with no vocal", "The vocal stem comes back near silent"],
+          ["A choir", "The split can divide voices from each other"]
+        ]
+      }
     },
     {
       "id": "limits",
       "title": "Limits, stated plainly",
       "body": "Two limits shape what the free path can do, and both are visible before you start.",
-      "items": [
-        {
-          "title": "Song length",
-          "body": "Songs past the browser's limit need a cloud split on the server; the plan comparison lists what each cap is."
-        },
-        {
-          "title": "Your hardware",
-          "body": "A phone splits slower and can run out of memory on a four-stem split; a laptop copes with both."
-        },
-        {
-          "title": "What leaves the device",
-          "body": "Nothing, on the free path. A cloud split sends the song to our server; read [the privacy policy](/privacy/) for what that covers."
-        }
-      ]
+      "table": {
+        "head": ["Limit", "The free path", "A cloud split on a plan"],
+        "rows": [
+          ["Song length", "Up to the limit the upload box states", "Up to each plan's cap, in the plan comparison"],
+          ["Your hardware", "A phone splits slower and can run out of memory on a four-stem split; a laptop copes with both", "Runs on our server, so your hardware only plays the result"],
+          ["What leaves the device", "Nothing", "The song goes to our server and back; [the privacy policy](/privacy/) covers what that involves"]
+        ]
+      }
     },
     {
       "id": "related-guide",

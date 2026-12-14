@@ -118,19 +118,14 @@ type ContactSection = { id: string; title: string; body?: string; items?: { titl
                     </p>
                   ) : null}
                   {whatSection.items?.length ? (
-                    <ul>
+                    <div className="doc-defs">
                       {whatSection.items.map((item) => (
-                        <li key={item.title}>
-                          <strong>{item.title}</strong>
-                          {item.body ? (
-                            <>
-                              {" — "}
-                              <Rich text={item.body} />
-                            </>
-                          ) : null}
-                        </li>
+                        <div className="doc-def" key={item.title}>
+                          <h3>{item.title}</h3>
+                          {item.body ? <p><Rich text={item.body} /></p> : null}
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   ) : null}
                 </div>
               ) : null}
