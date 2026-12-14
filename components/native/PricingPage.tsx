@@ -94,7 +94,7 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$7.50",
     per: "a month, billed yearly",
-    saving: "Save $18 a year · $7.50 a month vs $9 monthly",
+    saving: "Save $18 a year — 17% off the $9 monthly price",
     terms: "$90 charged today, then $90 a year ($7.50 a month) · 60 cloud splits a month · cancel anytime",
     feats: [
       "60 cloud splits a month",
@@ -113,6 +113,7 @@ const PLANS: Plan[] = [
     period: "yearly",
     amount: "$15.83",
     per: "a month, billed yearly",
+    saving: "Save $38 a year — 17% off the $19 monthly price",
     terms: "$190 charged today, then $190 a year ($15.83 a month) · 180 cloud splits a month · cancel anytime",
     feats: [
       "180 cloud splits a month",

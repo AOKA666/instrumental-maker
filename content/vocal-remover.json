@@ -37,44 +37,12 @@
           "title": "Reference range",
           "body": "How the vocal share of your song compares with the same share on our reference songs."
         }
-      ],
-      "table": {
-        "head": ["", "Two-stem split", "Four-stem split"],
-        "rows": [
-          ["Stems you get", "Vocals, instrumental", "Vocals, drums, bass, other"],
-          ["Best for", "Karaoke, covers, practice tracks", "Remixes and samples that need one part alone"],
-          ["On a phone", "Comfortable to run", "Heavier on memory"]
-        ]
-      }
-    },
-    {
-      "id": "how-it-works",
-      "title": "How vocals get separated",
-      "body": "The on-device Demucs model predicts which part of the waveform is voice and subtracts it from the mix.",
-      "diagram": true,
-      "steps": [
-        {
-          "title": "Open the file",
-          "body": "Pick a song; the browser decodes it locally, with no upload."
-        },
-        {
-          "title": "Let the model run",
-          "body": "Demucs spends its time on the loudest detail near the vocal range, so expect a wait of minutes on everyday hardware."
-        },
-        {
-          "title": "Check the vocal stem",
-          "body": "Play the vocal on its own. Harmonies and reverb tails sit closest to the instrumental, so that is where bleed shows up."
-        },
-        {
-          "title": "Download the instrumental",
-          "body": "Save the instrumental, or both stems, as WAV or MP3."
-        }
       ]
     },
     {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
-      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean.",
+      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, [the karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download.",
       "items": [
         {
           "title": "Expects a clean result",
@@ -93,35 +61,6 @@
           "body": "[The Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find."
         }
       ]
-    },
-    {
-      "id": "after-the-split",
-      "title": "What to do with the instrumental",
-      "body": "Most visitors split a song, download the backing track and start playing the same hour.",
-      "items": [
-        {
-          "title": "Music practice",
-          "body": "Slow the instrumental in any player to learn a part without the singer covering the line you are working on."
-        },
-        {
-          "title": "Karaoke and covers",
-          "body": "Use it as a backing track at home, at a rehearsal or on stage, with the rights holder's permission. [The Karaoke Version Maker](/karaoke-version-maker/) page covers this use end to end, with a vocal-share check before you download."
-        },
-        {
-          "title": "From song to stems",
-          "body": "Split a song into stems the four-way way when drums or bass have to stand alone for a remix or a sample."
-        },
-        {
-          "title": "Splitting a whole set",
-          "body": "A long live take is the case the server path is for."
-        }
-      ],
-      "image": {
-        "src": "/images/uses-drummer.jpg",
-        "alt": "Drummer wearing headphones practising along to a backing track",
-        "credit": "cottonbro studio via Pexels",
-        "sourceUrl": "https://www.pexels.com/photo/a-man-wearing-headphones-playing-the-drums-5650902/"
-      }
     },
     {
       "id": "limits",

@@ -13,7 +13,7 @@ export const recipeStyles: string = `:root{
 --ease:cubic-bezier(.22,.61,.36,1);
 }
 html{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
-:root{--pd-measure:620px;--wave-mix:#C9C0B6;--wave-vocal:#7B1B2E;--wave-inst:#3E6B67;--wave-arrow:#8A7F76}
+:root{--pd-measure:620px;--ss-lead:67ch;--wave-mix:#C9C0B6;--wave-vocal:#7B1B2E;--wave-inst:#3E6B67;--wave-arrow:#8A7F76}
 body{margin:0;text-wrap:pretty;overflow-x:hidden}
 h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;margin:0}
 p{margin:0}
@@ -36,7 +36,7 @@ a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
 .ss-hero{background:var(--field);color:var(--field-ink);padding-block:10px 56px}
 .ss-hero-head{display:grid;gap:14px;padding-block:26px 26px}
 .ss-hero h1{color:var(--field-ink);font-size:clamp(2rem,3.6vw,3.05rem);max-width:26ch}
-.ss-hero-lead{color:#E6DADD;font-size:1.0625rem;max-width:var(--ss-lead,880px);text-wrap:balance}
+.ss-hero-lead{color:#E6DADD;font-size:1.0625rem;max-width:67ch;text-wrap:balance}
 .hero-note{color:#E6DADD;font-size:.9375rem;max-width:var(--pd-measure);margin-top:24px}
 .hero-note a{color:#F3EFE9;text-decoration-color:rgba(243,239,233,.6)}
 .ss-tool{background:var(--surface);color:var(--text);border-radius:var(--radius);padding:24px;display:grid;gap:16px}
@@ -146,7 +146,7 @@ figcaption{font-size:.8125rem;color:#4A4340;max-width:44ch}
 .foot-groups ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .foot-groups a{color:#2A2528;text-decoration:none;font-size:.9375rem}
 .foot-groups a:hover{text-decoration:underline;text-underline-offset:3px}
-.foot-note{margin-top:28px;font-size:.75rem;color:#3E393B;max-width:80ch}
+.foot-note{margin-top:28px;font-size:.75rem;color:#3E393B;max-width:67ch}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:520px){
 .ss-hero h1{font-size:clamp(1.7rem,7.4vw,2.1rem)}
@@ -218,15 +218,12 @@ img{max-width:100%}
 }
 
 /* ---------- the first screen ---------- */
-.hero{background:var(--background);padding:clamp(26px,4vw,44px) 0 clamp(20px,3vw,32px)}
 .hero-inner{max-width:1000px;margin:0 auto;padding:0 22px}
 .hero-head{text-align:center;margin:0 auto clamp(16px,2.4vw,24px);max-width:760px}
-.hero-head h1{font-size:clamp(2.1rem,4.4vw,3.3rem);margin:0}
 .hero-inner .h1{-webkit-text-wrap:balance;text-wrap:balance}
 .hero-tool{max-width:960px;margin:0 auto}
 .hero-note{max-width:var(--pd-measure);margin:18px auto 0;color:var(--muted);font-size:.9375rem;line-height:1.66}
 .hero-note a{color:var(--accent)}
-.hero-tight{padding-top:clamp(20px,3vw,32px)}
 
 /* ---------- the tool ---------- */
 .st-card{background:var(--surface);border-radius:calc(var(--radius) + 8px);padding:clamp(16px,2.6vw,26px);display:grid;gap:18px;box-shadow:0 1px 0 rgba(26,20,23,.04)}
@@ -332,7 +329,7 @@ img{max-width:100%}
 .pd-section{padding-block:var(--space-section)}
 .pd-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .pd-section h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;max-width:22ch}
-.pd-lede{margin:12px 0 0;max-width:var(--ss-lead,880px);color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
+.pd-lede{margin:12px 0 0;max-width:67ch;color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
 .pd-lede a{color:var(--accent)}
 .pd-cards{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pd-cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -353,6 +350,7 @@ img{max-width:100%}
 .pd-band{background:var(--field);color:var(--field-ink)}
 .pd-band h2{color:#FFFFFF}
 .pd-band .pd-lede{color:#E6DCE0}
+.pd-band .pd-lede a{color:#F6DCE1}
 .pd-band .pd-card{background:var(--field-raise)}
 .pd-band .pd-card h3{color:#FFFFFF}
 .pd-band .pd-card p{color:#EADFE2}
@@ -393,9 +391,8 @@ img{max-width:100%}
   .hero-inner{padding:0 16px}
 }
 /* ---------- document pages: privacy, terms, refunds, cookies ---------- */
-.doc-head{padding:clamp(36px,5vw,64px) 0 var(--space-section)}
-.doc-head h1{font-size:clamp(1.95rem,3.6vw,2.7rem);line-height:1.12;margin:0 0 12px;max-width:26ch;text-wrap:balance}
-.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:var(--ss-lead,880px);margin:0;text-wrap:balance}
+.doc-head h1{max-width:26ch}
+.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:67ch;margin:0;text-wrap:balance}
 /* The contents index leads above the reading column on every width: a short
    index beside a long document left a mostly empty column beside it, which
    read as a layout accident rather than breathing room. */
@@ -425,9 +422,9 @@ img{max-width:100%}
 .doc-faq{display:grid;gap:12px}
 
 /* ---------- pricing ---------- */
-.pricing-head{padding:clamp(34px,4.6vw,60px) 0 var(--space-section);text-align:center}
-.pricing-head h1{max-width:24ch;margin:0 auto 14px;font-size:clamp(2rem,3.8vw,2.8rem);line-height:1.1;text-wrap:balance}
-.pricing-lede{max-width:var(--ss-lead,880px);margin:0 auto;color:#3A3336;font-size:1.0625rem;line-height:1.62;text-wrap:balance}
+.pricing-head{text-align:center}
+.pricing-head h1{max-width:24ch;margin:0 auto}
+.pricing-lede{max-width:67ch;margin:0 auto;color:#3A3336;font-size:1.0625rem;line-height:1.62;text-wrap:balance}
 .pricing-plans{padding-block:var(--space-section)}
 .plan-switch-wrap{display:grid;gap:8px;justify-items:center;margin-bottom:clamp(20px,3vw,30px)}
 .plan-switch{display:inline-flex;gap:4px;padding:4px;background:#EFEEE9;border:2px solid #D9D5CE;border-radius:999px}
@@ -476,12 +473,10 @@ img{max-width:100%}
 .pricing-list{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:var(--pd-measure);line-height:1.6}
 
 /* ---------- about ---------- */
-.about-head{padding:clamp(36px,5vw,64px) 0 var(--space-section)}
-.about-head-inner{display:grid;gap:clamp(20px,3vw,32px);align-items:end}
-@media(min-width:900px){.about-head-inner{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
-.about-head-text h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.1;margin:0 0 14px;max-width:24ch;text-wrap:balance}
-.about-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--ss-lead,880px);margin:0;text-wrap:balance}
-.about-figure img{width:100%;height:100%;max-height:300px;object-fit:cover;border-radius:var(--radius);display:block;background:#C9CCCE}
+.about-head-text h1{max-width:24ch}
+.about-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:67ch;margin:0;text-wrap:balance}
+.about-figure{max-width:640px;margin:0}
+.about-figure img{width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;border-radius:var(--radius);display:block;background:#C9CCCE}
 .about-body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3.4vw,38px);padding-block:var(--space-section) clamp(44px,6vw,72px)}
 @media(min-width:980px){.about-body{grid-template-columns:minmax(0,var(--pd-measure)) minmax(0,1fr);column-gap:clamp(40px,6vw,72px)}}
 .about-section h2{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.25;margin:0 0 10px;text-wrap:balance}
@@ -491,9 +486,7 @@ img{max-width:100%}
 .about-list li::before{content:"\u2014";position:absolute;left:0;color:var(--accent)}
 
 /* ---------- contact ---------- */
-.contact-head{padding:clamp(36px,5vw,60px) 0 var(--space-section)}
-.contact-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.1;margin:0 0 12px;text-wrap:balance}
-.contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--ss-lead,880px);margin:0;text-wrap:balance}
+.contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:67ch;margin:0;text-wrap:balance}
 .contact-body{padding-block:var(--space-section) clamp(40px,6vw,64px)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start}
 .contact-card{background:var(--surface);border:2px solid #E2DED7;border-radius:var(--radius);padding:clamp(20px,3vw,30px)}
@@ -519,9 +512,14 @@ img{max-width:100%}
 .contact-what ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;font-size:.9375rem;line-height:1.55;max-width:var(--pd-measure)}
 
 /* ---------- account ---------- */
-.account-head{padding:clamp(36px,5vw,64px) 0 var(--space-section)}
-.account-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.1;margin:0 0 12px;text-wrap:balance}
-.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--ss-lead,880px);margin:0;text-wrap:balance}
+.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:67ch;margin:0;text-wrap:balance}
+
+/* One head for the inner pages: the tool pages (.hero), pricing, the
+   documents, about, contact and account open on the same band — one
+   background, one head rhythm, one h1 scale. The per-page classes above keep
+   only what is theirs: alignment and the h1 measure. */
+.hero,.hero-tight,.pricing-head,.doc-head,.about-head,.contact-head,.account-head{background:var(--background);padding:clamp(26px,4vw,44px) 0 var(--space-section)}
+.hero-head h1,.pricing-head h1,.doc-head h1,.about-head-text h1,.contact-head h1,.account-head h1{font-size:clamp(1.95rem,3.7vw,2.8rem);line-height:1.12;margin:0 0 12px;text-wrap:balance}
 .account-body{padding-block:var(--space-section) clamp(40px,6vw,64px)}
 .account-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start}
 @media(min-width:960px){.account-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
