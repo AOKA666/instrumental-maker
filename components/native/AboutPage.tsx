@@ -14,26 +14,29 @@ export default function AboutPage() {
       <SiteHeader config={siteConfig} />
       <main id="main">
         <header className="about-head">
-          <div className="pd-wrap about-head-inner">
+          <div className="pd-wrap">
             <div className="about-head-text">
               <h1>{content.h1}</h1>
               <p className="about-lede">
                 <Rich text={content.heroText} />
               </p>
             </div>
-            <figure className="about-figure">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero-practice-room.jpg"
-                alt="A practice room in a house: a laptop open on a desk beside a keyboard and a pair of headphones."
-                width={960}
-                height={640}
-                loading="eager"
-                decoding="async"
-              />
-            </figure>
           </div>
         </header>
+
+        <div className="pd-wrap">
+          <figure className="about-figure">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero-practice-room.jpg"
+              alt="A practice room in a house: a laptop open on a desk beside a keyboard and a pair of headphones."
+              width={960}
+              height={640}
+              loading="eager"
+              decoding="async"
+            />
+          </figure>
+        </div>
 
         <article className="pd-wrap about-body">
           {first ? (

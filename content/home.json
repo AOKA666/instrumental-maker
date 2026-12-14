@@ -37,40 +37,12 @@
           "title": "A range to compare against",
           "body": "That vocal share placed against the same figure measured on our reference songs."
         }
-      ],
-      "table": {
-        "head": ["Stem", "What it holds", "Download"],
-        "rows": [
-          ["Vocals", "The voice on its own — an a cappella line for covers and samples", "WAV or MP3"],
-          ["Instrumental", "Everything but the voice — the backing track you play or sing along to", "WAV or MP3"],
-          ["Drums and bass", "Added on a four-stem split, so a part can stand alone", "WAV or MP3"]
-        ]
-      }
-    },
-    {
-      "id": "how-it-works",
-      "title": "How the split works",
-      "body": "A separation model called Demucs reads the song's waveform and pulls apart what belongs to a voice and what belongs to instruments. [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
-      "diagram": true,
-      "steps": [
-        {
-          "title": "Choose a file",
-          "body": "Pick a song from your device or drop it in."
-        },
-        {
-          "title": "Wait for the split",
-          "body": "The model runs on your own processor, so expect minutes rather than seconds on a phone."
-        },
-        {
-          "title": "Compare, then download",
-          "body": "Play each stem, read the split time and vocal share, then save WAV or MP3 files."
-        }
       ]
     },
     {
       "id": "where-it-runs",
       "title": "Where the split happens",
-      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster.",
+      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
       "items": [
         {
           "title": "On your device",
@@ -90,25 +62,6 @@
           ["Long songs", "Up to the limit the upload box states", "Up to each plan's cap"]
         ]
       }
-    },
-    {
-      "id": "who-it-is-for",
-      "title": "Who splits songs here",
-      "body": "People who play, sing or edit music and want the version without vocals today.",
-      "items": [
-        {
-          "title": "Players",
-          "body": "Guitarists and drummers practising to a backing track with the original vocal mix gone."
-        },
-        {
-          "title": "Singers and hosts",
-          "body": "Cover singers and karaoke nights that need an instrumental version in the right key."
-        },
-        {
-          "title": "Editors and remixers",
-          "body": "Video editors and producers who want vocals or drums as separate files."
-        }
-      ]
     },
     {
       "id": "before-you-upload",
