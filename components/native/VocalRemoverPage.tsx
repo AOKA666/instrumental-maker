@@ -31,6 +31,14 @@ export default function VocalRemoverPage() {
 
         <Sections sections={content.sections} />
         <Faq entries={content.faq} />
+        <section className="pd-section" aria-labelledby="karaoke-related-title">
+          <div className="pd-wrap">
+            <h2 id="karaoke-related-title">Planning to sing over it?</h2>
+            <p className="pd-lede">
+              If the backing track is the half you keep — rehearsal, duets, karaoke night — the <a href="/karaoke-version-maker/">karaoke version maker</a> page reads the same split from the accompaniment side, with the vocal-share check to run before you download it.
+            </p>
+          </div>
+        </section>
         <Closing text="Your song is on your device, not ours. Take the vocal out now." label="Remove vocals from a song" />
       </main>
       <SiteFooter config={siteConfig} />

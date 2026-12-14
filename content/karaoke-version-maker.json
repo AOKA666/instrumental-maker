@@ -1,0 +1,99 @@
+{
+  "title": "Karaoke Version Maker – Turn Any Song into a Backing Track",
+  "description": "Make a karaoke version of any song in your browser: split vocals and backing track, check the vocal share before downloading, and get a clean WAV or MP3 accompaniment.",
+  "h1": "Karaoke Version Maker: Turn Any Song into a Backing Track",
+  "heroText": "A karaoke version is one split away: pick your song, let the page separate vocals from backing, check the vocal-share readout, and download the accompaniment. No sign-up, no install — the split runs in your browser.",
+  "ctas": [
+    {
+      "label": "See plan limits",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "Four steps, start to backing track",
+      "body": "There is no account step anywhere in this. You choose a song from your device, the page runs a two-stem split with the vocals on one side and the backing track on the other, you read the vocal-share number and listen to both stems, and you download the accompaniment. Everything happens in your browser — the audio never leaves your machine on the free path.",
+      "items": [
+        {
+          "title": "Pick a song",
+          "body": "Load an audio file or a track from your device into the tool on this page."
+        },
+        {
+          "title": "Run the split",
+          "body": "The karaoke preset separates the mix into vocals and backing track."
+        },
+        {
+          "title": "Check the vocal share",
+          "body": "Read the percentage and preview both stems to confirm the accompaniment is clean."
+        },
+        {
+          "title": "Download the backing track",
+          "body": "Save the instrumental and use it wherever you sing."
+        }
+      ]
+    },
+    {
+      "id": "song-choice",
+      "title": "Which songs make the best karaoke backing tracks",
+      "body": "The split is an estimate, so the input decides how clean the accompaniment comes out. The best karaoke candidates are studio recordings with a dry, centered lead vocal over a steady backing — the model can follow that pattern sharply. Songs with heavy reverb, stacked harmonies or a live crowd tend to leave a faint vocal ghost in the instrumental, or take a little of the music with the voice. If you want to understand why, and how to spot a clean splitter before you commit, read [how vocal separation works](/how-vocal-separation-works/)."
+    },
+    {
+      "id": "make-it-here",
+      "title": "Make your karaoke version right here",
+      "body": "The tool on this page is the site's separation engine with the karaoke preset already chosen: a two-stem split, vocals against backing track, nothing else to configure. The free path runs entirely on your device and takes a song up to 8 minutes; if you regularly work with longer files, the paid plan moves the same split to a cloud fast lane. Load your song below and sing. If you would rather start from the general tool, [the vocal remover](/vocal-remover/) runs the same split with no preset chosen."
+    },
+    {
+      "id": "vocal-share-check",
+      "title": "Listen before you download",
+      "body": "After the split, the page shows a vocal-share percentage — how much vocal energy is left in the backing track. Compare it against the range typical for songs of this kind: near the low end, the accompaniment is usually clean; a high readout means the split under-removed and you may hear the voice between the lines. Then preview both stems before you commit — solo the backing track at the first chorus and the busiest verse, and listen to the vocal stem too, so you know which half to trust. Headphones beat phone speakers for this check."
+    },
+    {
+      "id": "practice-and-performance",
+      "title": "Rehearsal, duets and guide tracks",
+      "body": "The two stems each have a job in the room as well as on the page.",
+      "items": [
+        {
+          "title": "Hook the backing track to a speaker",
+          "body": "Play the instrumental out loud for rehearsal or duets, with no original singer competing with your voice."
+        },
+        {
+          "title": "Sing along with the vocal stem",
+          "body": "Use the separated vocal as a guide track when you are learning the melody, phrasing or harmonies."
+        },
+        {
+          "title": "Loop tricky passages",
+          "body": "Repeat the bar or chorus that keeps catching you out until it sits under your voice."
+        }
+      ]
+    },
+    {
+      "id": "copyright-check",
+      "title": "Before you publish a cover",
+      "body": "Singing over a separated backing track at home needs nothing from anyone. Publishing it is different: a separated instrumental is still built from someone else's recording, so before you release a cover — on video platforms, streaming or anywhere public — check that you have the rights holder's permission for the use you plan, follow the licensing rules of each platform you upload to, and never present the instrumental as your own production. Private practice and small private performances are the safe default; the moment money or an audience enters, so does the permission question."
+    },
+    {
+      "id": "pick-your-song",
+      "title": "Pick your song and sing",
+      "body": "You have everything you need: a preset two-stem split waiting on this page, a vocal-share readout to check the result, and a backing track to download the moment it sounds clean. Load a song into [the karaoke maker above](#make-it-here) and hear the accompaniment for yourself."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What actually runs in my browser?",
+      "answer": "The whole free split: the separation model loads into the page and processes the audio on your device, so the file is never uploaded anywhere."
+    },
+    {
+      "question": "Do I need an account?",
+      "answer": "No. You can load a song, split it, check the vocal share and download the backing track as an anonymous visitor."
+    },
+    {
+      "question": "What formats can I download?",
+      "answer": "The backing track and the vocal stem each save as WAV or MP3."
+    },
+    {
+      "question": "How does the vocal-share readout work?",
+      "answer": "After the split, the page estimates how much vocal energy remains in the backing track and shows it as a percentage. A low figure means the accompaniment is likely clean; a high figure warns you that the split left voice behind — always confirm with your ears before downloading."
+    }
+  ]
+}
