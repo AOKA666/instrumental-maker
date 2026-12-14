@@ -388,6 +388,17 @@
       "navLabel": "Acapella extractor",
       "lastModified": "2026-12-14",
       "canonical": "/acapella-extractor/"
+    },
+    {
+      "path": "/karaoke-version-maker/",
+      "contentKey": "karaoke-version-maker",
+      "role": "landing_variant",
+      "title": "Karaoke Version Maker – Turn Any Song into a Backing Track",
+      "description": "Make a karaoke version of any song in your browser: split vocals and backing track, check the vocal share before downloading, and get a clean WAV or MP3 accompaniment.",
+      "index": true,
+      "navLabel": "Karaoke Version Maker",
+      "lastModified": "2026-12-14",
+      "canonical": "/karaoke-version-maker/"
     }
   ],
   "nav": [
@@ -2007,6 +2018,10 @@
         {
           "label": "Acapella extractor",
           "href": "/acapella-extractor/"
+        },
+        {
+          "label": "Karaoke version maker",
+          "href": "/karaoke-version-maker/"
         }
       ]
     },

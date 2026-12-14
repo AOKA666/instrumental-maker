@@ -18,6 +18,14 @@ export default function AcapellaExtractorPage() {
         </section>
         <Sections sections={acapellaContent.sections} />
         <Faq entries={acapellaContent.faq} />
+        <section className="pd-section" aria-labelledby="karaoke-related-title">
+          <div className="pd-wrap">
+            <h2 id="karaoke-related-title">Working toward a song you can sing over?</h2>
+            <p className="pd-lede">
+              Turn the same split around on the <a href="/karaoke-version-maker/">karaoke version maker</a> page: keep the accompaniment instead of the vocal, run the vocal-share check, and download the backing track.
+            </p>
+          </div>
+        </section>
         <section className="pd-closing">
           <div className="pd-wrap pd-closing-inner">
             {acapellaContent.ctas.map((cta) => (
