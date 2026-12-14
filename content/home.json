@@ -2,7 +2,7 @@
   "title": "Instrumental Maker – Split Any Song into Stems Online",
   "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
   "h1": "Instrumental Maker",
-  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. Need it back in about half a minute, or have a song that outgrows the free split? That runs on [the cloud model sold with the paid plans](/pricing/).",
+  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That browser split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. Need it back in about half a minute, or have a song that outgrows the browser split? That runs on [the cloud model sold with the paid plans](/pricing/).",
   "ctas": [
     {
       "label": "Split my song",
@@ -75,12 +75,94 @@
           ["Where to check", "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work"]
         ]
       }
+    },
+    {
+      "id": "song-to-instrumental",
+      "title": "How a song becomes an instrumental: the full process",
+      "body": "Making an instrumental from a song is four steps, and every one of them runs on this page in Instrumental Maker: pick the song, the browser splits it on the spot, you read the vocal-share number, then you download the WAV or MP3. The model doing the pulling apart is Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs), and it never sees your file — it runs inside your tab.",
+      "steps": [
+        {
+          "title": "Pick the song",
+          "body": "Choose an MP3, WAV, M4A or OGG file from your device. Nothing uploads, so there is no account to make and nothing to sign."
+        },
+        {
+          "title": "The browser splits it on the spot",
+          "body": "The separation model loads into the page and separates the vocal from the band while you watch, with a progress bar and stage chips marking the wait. A four-minute song takes minutes on a laptop, longer on a phone."
+        },
+        {
+          "title": "Read the vocal-share number",
+          "body": "When the split lands, the tool shows what share of the song's energy sat in the vocal stem, set against the same figure measured on reference songs."
+        },
+        {
+          "title": "Download the WAV or MP3 instrumental",
+          "body": "Play the instrumental back inside the page first, then take it as WAV for editing or MP3 for a lighter file."
+        }
+      ],
+      "diagram": true
+    },
+    {
+      "id": "two-or-four-stems",
+      "title": "Just the instrumental: two stems or four",
+      "body": "Both stem counts give you the instrumental. The difference is how much say you have over what ends up in it.",
+      "items": [
+        {
+          "title": "Two stems: vocals and instrumental",
+          "body": "The quickest split and the right one for karaoke or practising a part. The instrumental keeps the whole band exactly where the mix put it."
+        },
+        {
+          "title": "Four stems: vocals, drums, bass, other",
+          "body": "The instrumental comes back in three pieces you can mute or keep: drums, bass and everything else. Drop the drums out of a practice loop, or lift the bass under a quiet verse."
+        },
+        {
+          "title": "Which one to pick",
+          "body": "Two stems to sing or play along; four stems when you want to change what the instrumental contains. Four-stem mode asks more of a phone's memory, so a laptop or a short song is the safer case there."
+        }
+      ]
+    },
+    {
+      "id": "vocal-share",
+      "title": "How clean the instrumental is: read the vocal share before you download",
+      "body": "Every split ends with one number: the share of the song's energy the vocal stem holds, placed beside the same measurement on reference songs. It is the honest answer to how clean the instrumental came out, given before you commit to a download.",
+      "table": {
+        "head": ["Vocal share reading", "What it says about the instrumental"],
+        "rows": [
+          ["Low for the song's style", "The vocal came out nearly whole, so the instrumental sits close to a purpose-made karaoke track."],
+          ["Mid-range against the reference songs", "A normal split: the instrumental is ready to use, with at most a faint vocal colour left in it."],
+          ["Above the reference range", "The mix leaned hard on the vocal, so expect some residue in the instrumental. Try the four-stem split before judging it."]
+        ]
+      }
+    },
+    {
+      "id": "limits",
+      "title": "MP3, long songs, phones: the limits, stated plainly",
+      "body": "A tool that hides its limits lets you find them mid-split. Here they are up front, so you know what this page can take before you drop a file in.",
+      "table": {
+        "head": ["The limit", "What it means for you"],
+        "rows": [
+          ["MP3 in, WAV or MP3 out", "An MP3 splits fine, though a heavily compressed source carries less detail than a WAV, and no split can add that back. Every stem downloads as WAV or MP3, watermark-free."],
+          ["Songs up to 8 minutes", "One browser split takes one song of up to 8 minutes. A longer recording can be cut into sections and split one by one."],
+          ["One song at a time", "The tab splits a single song at a time; start the next one when the stems are back on your screen."],
+          ["Phones and tablets", "The same tool runs in a mobile browser, but four-stem mode strains a phone's memory — two stems is the safe setting on a phone."]
+        ]
+      }
     }
   ],
   "faq": [
     {
       "question": "How long a song can I split?",
       "answer": "Songs up to 8 minutes split in your browser, which is the free path. A cloud split on a paid plan handles longer songs; the exact cap for each plan sits in the plan comparison."
+    },
+    {
+      "question": "Can I make an instrumental online without uploading the song?",
+      "answer": "Yes. Instrumental Maker runs the split in your browser, so the song never leaves your device while you make the instrumental online — no upload, no account, and the finished WAV or MP3 comes straight off your machine."
+    },
+    {
+      "question": "Is the instrumental exactly the song's own backing track?",
+      "answer": "It is a separation, not the studio's own instrumental file. The model estimates what the vocal contributed and removes it, which comes out clean on most modern mixes; the vocal-share reading after each split tells you how yours turned out before you download."
+    },
+    {
+      "question": "How long can a song be when I make an instrumental?",
+      "answer": "Up to 8 minutes in one browser split. A longer recording can be cut into sections and split one by one — most songs people make instrumentals from fit well inside the limit."
     }
   ],
   "schema": {
@@ -148,6 +230,30 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "The free split runs on your own device, so a few minutes is normal and a phone takes longer than a laptop. Our server returns a cloud split in about half a minute, depending on how busy the queue is."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I make an instrumental online without uploading the song?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Instrumental Maker runs the split in your browser, so the song never leaves your device while you make the instrumental online — no upload, no account, and the finished WAV or MP3 comes straight off your machine."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the instrumental exactly the song's own backing track?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is a separation, not the studio's own instrumental file. The model estimates what the vocal contributed and removes it, which comes out clean on most modern mixes; the vocal-share reading after each split tells you how yours turned out before you download."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long can a song be when I make an instrumental?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Up to 8 minutes in one browser split. A longer recording can be cut into sections and split one by one — most songs people make instrumentals from fit well inside the limit."
             }
           }
         ]

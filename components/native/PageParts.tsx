@@ -249,7 +249,9 @@ export function Closing({ text, href = "#split", label }: { text: string; href?:
   return (
     <section className="pd-closing">
       <div className="pd-wrap pd-closing-inner">
-        <p>{text}</p>
+        <p>
+              <Rich text={text} />
+            </p>
         <a className="pd-closing-link" href={href}>
           {label}
         </a>
