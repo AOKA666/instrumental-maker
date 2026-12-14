@@ -2,7 +2,7 @@
   "title": "Vocal Remover – Remove the Vocals from a Song Online",
   "description": "Remove the vocals from a song in your browser and download the instrumental as WAV or MP3. Works on your own device, no sign-up, no watermark.",
   "h1": "Vocal Remover",
-  "heroText": "Load a song and the vocal goes one way, everything else goes the other, so you get a clean instrumental version to practise or sing over. The split runs in your browser, the file stays there, and you can download WAV or MP3 without an account. A song longer than 8 minutes, or one you want back faster, needs [a cloud split on a paid plan](/pricing/).",
+  "heroText": "Load a song and the vocal goes one way, everything else goes the other, so you get a clean instrumental version to practise or sing over. The split runs in your browser, the file stays there, and you can download WAV or MP3 without an account. A song that outgrows the free split, or one you want back faster, needs [a cloud split on a paid plan](/pricing/).",
   "ctas": [
     {
       "label": "Remove the vocals",
@@ -37,16 +37,25 @@
           "title": "Reference range",
           "body": "How the vocal share of your song compares with the same share on our reference songs."
         }
-      ]
+      ],
+      "table": {
+        "head": ["", "Two-stem split", "Four-stem split"],
+        "rows": [
+          ["Stems you get", "Vocals, instrumental", "Vocals, drums, bass, other"],
+          ["Best for", "Karaoke, covers, practice tracks", "Remixes and samples that need one part alone"],
+          ["On a phone", "Comfortable to run", "Heavier on memory"]
+        ]
+      }
     },
     {
       "id": "how-it-works",
       "title": "How vocals get separated",
       "body": "The on-device Demucs model predicts which part of the waveform is voice and subtracts it from the mix.",
+      "diagram": true,
       "steps": [
         {
           "title": "Open the file",
-          "body": "Pick a song up to 8 minutes; the browser decodes it locally, with no upload."
+          "body": "Pick a song; the browser decodes it locally, with no upload."
         },
         {
           "title": "Let the model run",
@@ -120,8 +129,8 @@
       "body": "Two limits shape what the free path can do, and both are visible before you start.",
       "items": [
         {
-          "title": "8 minutes",
-          "body": "Songs past 8 minutes need a cloud split on the server; the plan comparison lists what each cap is."
+          "title": "Song length",
+          "body": "Songs past the browser's limit need a cloud split on the server; the plan comparison lists what each cap is."
         },
         {
           "title": "Your hardware",

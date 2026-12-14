@@ -2,7 +2,7 @@
   "title": "Instrumental Maker – Split Any Song into Stems Online",
   "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
   "h1": "Instrumental Maker",
-  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. You also get the split time, the vocal stem's share of the song's energy, and where that share sits across our reference songs. Need it back in about half a minute, or a song longer than 8 minutes? That runs on [the cloud model sold with the paid plans](/pricing/).",
+  "heroText": "Pick a song, split it on your own device, and listen to vocals and instrumental apart. That free split uploads nothing and needs no sign-up, so a 4-minute track is on your screen as soon as you start. You also get the split time, the vocal stem's share of the song's energy, and where that share sits across our reference songs. Need it back in about half a minute, or have a song that outgrows the free split? That runs on [the cloud model sold with the paid plans](/pricing/).",
   "ctas": [
     {
       "label": "Split my song",
@@ -37,16 +37,25 @@
           "title": "A range to compare against",
           "body": "That vocal share placed against the same figure measured on our reference songs."
         }
-      ]
+      ],
+      "table": {
+        "head": ["Stem", "What it holds", "Download"],
+        "rows": [
+          ["Vocals", "The voice on its own — an a cappella line for covers and samples", "WAV or MP3"],
+          ["Instrumental", "Everything but the voice — the backing track you play or sing along to", "WAV or MP3"],
+          ["Drums and bass", "Added on a four-stem split, so a part can stand alone", "WAV or MP3"]
+        ]
+      }
     },
     {
       "id": "how-it-works",
       "title": "How the split works",
       "body": "A separation model called Demucs reads the song's waveform and pulls apart what belongs to a voice and what belongs to instruments. [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
+      "diagram": true,
       "steps": [
         {
           "title": "Choose a file",
-          "body": "Pick a song from your device or drop it in. Songs up to 8 minutes split in the browser."
+          "body": "Pick a song from your device or drop it in."
         },
         {
           "title": "Wait for the split",
@@ -69,9 +78,18 @@
         },
         {
           "title": "On our server",
-          "body": "The stronger model returns about half a minute and takes songs past the browser's 8-minute limit, with batch sizes and caps in [what each plan includes](/pricing/)."
+          "body": "The stronger model returns about half a minute and takes the songs a browser split cannot, with batch sizes and caps in [what each plan includes](/pricing/)."
         }
-      ]
+      ],
+      "table": {
+        "head": ["", "Free split in your browser", "Cloud split on a plan"],
+        "rows": [
+          ["Where the audio goes", "Stays on your device", "Sent to our server and back"],
+          ["Wait", "Minutes, set by your own hardware", "About half a minute"],
+          ["Sign-in", "None", "The account your plan creates"],
+          ["Long songs", "Up to the limit the upload box states", "Up to each plan's cap"]
+        ]
+      }
     },
     {
       "id": "who-it-is-for",
