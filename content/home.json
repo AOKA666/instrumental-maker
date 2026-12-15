@@ -18,12 +18,12 @@
   "sections": [
     {
       "id": "what-you-get",
-      "title": "What comes out",
-      "body": "Every split returns stems you can play one by one and download, plus three measurements for that song.",
+      "title": "Which tracks the backing track is made of",
+      "body": "An instrumental maker online does not reach for a studio's own backing file: it splits the song you hand it, and the backing track is whatever is left once the vocal stem is out. This music instrumental maker returns every stem it split, ready to play one by one and download, plus three measurements for that song.",
       "items": [
         {
           "title": "Vocals and instrumental",
-          "body": "Two stems for a karaoke or practice backing track, or four when you want drums and bass on their own."
+          "body": "Two stems for a karaoke or practice backing track, or four when you want drums and bass on their own. Singers call the two-stem result a minus-one track: the song with one part taken out, ready to sing or play over."
         },
         {
           "title": "WAV and MP3",
@@ -40,41 +40,23 @@
       ]
     },
     {
-      "id": "where-it-runs",
-      "title": "Where the split happens",
-      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
+      "id": "two-or-four-stems",
+      "title": "Just the instrumental: two stems or four",
+      "body": "Both stem counts give you the instrumental. The difference is how much say you have over what ends up in it.",
       "items": [
         {
-          "title": "On your device",
-          "body": "No account, no count and no waiting for a queue. It strains a phone's memory on four stems."
+          "title": "Two stems: vocals and instrumental",
+          "body": "The quickest split and the right one for karaoke or practising a part. The instrumental keeps the whole band exactly where the mix put it."
         },
         {
-          "title": "On our server",
-          "body": "The stronger model returns about half a minute and takes the songs a browser split cannot, with batch sizes and caps in [what each plan includes](/pricing/)."
+          "title": "Four stems: vocals, drums, bass, other",
+          "body": "The instrumental comes back in three pieces you can mute or keep: drums, bass and everything else. Drop the drums out of a practice loop, or lift the bass under a quiet verse."
+        },
+        {
+          "title": "Which one to pick",
+          "body": "Two stems to sing or play along; four stems when you want to change what the instrumental contains. Four-stem mode asks more of a phone's memory, so a laptop or a short song is the safer case there."
         }
-      ],
-      "table": {
-        "head": ["", "Free split in your browser", "Cloud split on a plan"],
-        "rows": [
-          ["Where the audio goes", "Stays on your device", "Sent to our server and back"],
-          ["Wait", "Minutes, set by your own hardware", "About half a minute"],
-          ["Sign-in", "None", "The account your plan creates"],
-          ["Long songs", "Up to the limit the upload box states", "Up to each plan's cap"]
-        ]
-      }
-    },
-    {
-      "id": "before-you-upload",
-      "title": "Before you split a song you did not write",
-      "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
-      "table": {
-        "head": ["The use", "What applies"],
-        "rows": [
-          ["Personal practice — working out a part along to a track at home", "The ordinary case for most visitors"],
-          ["Publishing what you split — uploading a separated version of a studio release", "Needs permission for both the song and the recording"],
-          ["Where to check", "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work"]
-        ]
-      }
+      ]
     },
     {
       "id": "song-to-instrumental",
@@ -101,34 +83,76 @@
       "diagram": true
     },
     {
-      "id": "two-or-four-stems",
-      "title": "Just the instrumental: two stems or four",
-      "body": "Both stem counts give you the instrumental. The difference is how much say you have over what ends up in it.",
-      "items": [
-        {
-          "title": "Two stems: vocals and instrumental",
-          "body": "The quickest split and the right one for karaoke or practising a part. The instrumental keeps the whole band exactly where the mix put it."
-        },
-        {
-          "title": "Four stems: vocals, drums, bass, other",
-          "body": "The instrumental comes back in three pieces you can mute or keep: drums, bass and everything else. Drop the drums out of a practice loop, or lift the bass under a quiet verse."
-        },
-        {
-          "title": "Which one to pick",
-          "body": "Two stems to sing or play along; four stems when you want to change what the instrumental contains. Four-stem mode asks more of a phone's memory, so a laptop or a short song is the safer case there."
-        }
-      ]
+      "id": "before-you-upload",
+      "title": "Before you split a song you did not write",
+      "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
+      "table": {
+        "head": [
+          "The use",
+          "What applies"
+        ],
+        "rows": [
+          [
+            "Personal practice — working out a part along to a track at home",
+            "The ordinary case for most visitors"
+          ],
+          [
+            "Publishing what you split — uploading a separated version of a studio release",
+            "Needs permission for both the song and the recording"
+          ],
+          [
+            "Where to check",
+            "The [U.S. Copyright Office](https://www.copyright.gov/ai/) explains how current copyright guidance treats AI-assisted work"
+          ]
+        ]
+      }
     },
     {
       "id": "vocal-share",
       "title": "How clean the instrumental is: read the vocal share before you download",
       "body": "Every split ends with one number: the share of the song's energy the vocal stem holds, placed beside the same measurement on reference songs. It is the honest answer to how clean the instrumental came out, given before you commit to a download.",
       "table": {
-        "head": ["Vocal share reading", "What it says about the instrumental"],
+        "head": [
+          "Vocal share reading",
+          "What it says about the instrumental"
+        ],
         "rows": [
-          ["Low for the song's style", "The vocal came out nearly whole, so the instrumental sits close to a purpose-made karaoke track."],
-          ["Mid-range against the reference songs", "A normal split: the instrumental is ready to use, with at most a faint vocal colour left in it."],
-          ["Above the reference range", "The mix leaned hard on the vocal, so expect some residue in the instrumental. Try the four-stem split before judging it."]
+          [
+            "Low for the song's style",
+            "The vocal came out nearly whole, so the instrumental sits close to a purpose-made karaoke track."
+          ],
+          [
+            "Mid-range against the reference songs",
+            "A normal split: the instrumental is ready to use, with at most a faint vocal colour left in it."
+          ],
+          [
+            "Above the reference range",
+            "The mix leaned hard on the vocal, so expect some residue in the instrumental. Try the four-stem split before judging it."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "download-stems",
+      "title": "Download the WAV or MP3",
+      "body": "The stems come off the same split in both formats, and neither carries a watermark — the instrumental from the song is yours to use as it plays back. Play each stem in the page first, then take the download control beside it.",
+      "table": {
+        "head": [
+          "Format",
+          "Take it when",
+          "What it keeps"
+        ],
+        "rows": [
+          [
+            "WAV",
+            "You will edit the stems in a DAW, or you want the split at full detail",
+            "Everything the split produced, uncompressed"
+          ],
+          [
+            "MP3",
+            "You want a light practice file or a demo to send someone",
+            "A much smaller file, with the detail loss MP3 always carries"
+          ]
         ]
       }
     },
@@ -137,12 +161,71 @@
       "title": "MP3, long songs, phones: the limits, stated plainly",
       "body": "A tool that hides its limits lets you find them mid-split. Here they are up front, so you know what this page can take before you drop a file in.",
       "table": {
-        "head": ["The limit", "What it means for you"],
+        "head": [
+          "The limit",
+          "What it means for you"
+        ],
         "rows": [
-          ["MP3 in, WAV or MP3 out", "An MP3 splits fine, though a heavily compressed source carries less detail than a WAV, and no split can add that back. Every stem downloads as WAV or MP3, watermark-free."],
-          ["Songs up to 8 minutes", "One browser split takes one song of up to 8 minutes. A longer recording can be cut into sections and split one by one."],
-          ["One song at a time", "The tab splits a single song at a time; start the next one when the stems are back on your screen."],
-          ["Phones and tablets", "The same tool runs in a mobile browser, but four-stem mode strains a phone's memory — two stems is the safe setting on a phone."]
+          [
+            "MP3 in, WAV or MP3 out",
+            "An MP3 splits fine, though a heavily compressed source carries less detail than a WAV, and no split can add that back. Every stem downloads as WAV or MP3, watermark-free."
+          ],
+          [
+            "Songs up to 8 minutes",
+            "One browser split takes one song of up to 8 minutes. A longer recording can be cut into sections and split one by one."
+          ],
+          [
+            "One song at a time",
+            "The tab splits a single song at a time; start the next one when the stems are back on your screen."
+          ],
+          [
+            "Phones and tablets",
+            "The same tool runs in a mobile browser, but four-stem mode strains a phone's memory — two stems is the safe setting on a phone."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "where-it-runs",
+      "title": "When a cloud split is worth it",
+      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. It earns its place when a song outgrows the browser split, or when waiting minutes on your own hardware is worse than half a minute on ours. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
+      "items": [
+        {
+          "title": "On your device",
+          "body": "No account, no count and no waiting for a queue. It strains a phone's memory on four stems."
+        },
+        {
+          "title": "On our server",
+          "body": "The stronger model returns about half a minute and takes the songs a browser split cannot, with batch sizes and caps in [what each plan includes](/pricing/)."
+        }
+      ],
+      "table": {
+        "head": [
+          "",
+          "Free split in your browser",
+          "Cloud split on a plan"
+        ],
+        "rows": [
+          [
+            "Where the audio goes",
+            "Stays on your device",
+            "Sent to our server and back"
+          ],
+          [
+            "Wait",
+            "Minutes, set by your own hardware",
+            "About half a minute"
+          ],
+          [
+            "Sign-in",
+            "None",
+            "The account your plan creates"
+          ],
+          [
+            "Long songs",
+            "Up to the limit the upload box states",
+            "Up to each plan's cap"
+          ]
         ]
       }
     }
