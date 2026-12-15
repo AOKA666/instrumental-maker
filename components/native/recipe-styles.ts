@@ -477,6 +477,15 @@ img{max-width:100%}
 /* The free plan's call to action is the site's one secondary treatment: the same
    outlined shape as the other secondary controls, never a fourth look. */
 .plan-cta-free{border-color:var(--accent);background:transparent;color:var(--accent)}
+/* The Maker entry offer under the plan cards: the site's filled primary
+   button treatment, full width of the plans area, in both billing views. */
+.entry-offer{margin:24px 0 0;display:grid;gap:6px;justify-items:center;text-align:center}
+.entry-offer-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 20px;border:2px solid var(--accent);border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:1.0625rem;line-height:1.35;text-decoration:none;text-align:center}
+.entry-offer-cta:hover{background:#611426;border-color:#611426}
+.entry-offer-cta:active{background:#4C0F1E;border-color:#4C0F1E}
+.entry-offer-cta:focus-visible{outline:3px solid #1A1417;outline-offset:3px}
+.entry-offer-terms{margin:0;font-size:.875rem;color:#3A3336}
+.entry-offer-note{margin:0;font-size:.875rem;color:#4A4340}
 .pricing-footnote{margin:20px auto 0;font-size:.9375rem;color:#3A3336;max-width:var(--pd-measure);line-height:1.6}
 .pricing-manage{margin:18px auto 0;font-size:.9375rem;color:#3A3336;max-width:var(--pd-measure);line-height:1.6;text-align:center}
 .pricing-manage a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
