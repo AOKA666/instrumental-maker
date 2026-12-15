@@ -271,6 +271,30 @@ export default function PricingPage() {
                 <PlanCard key={plan.id} plan={plan} />
               ))}
             </div>
+            {/* The entry offer stands under the plan cards, outside the billing
+                switch, so it is the same clickable control in both billing
+                views — never only the footnote prose. */}
+            <div
+              className="entry-offer"
+              data-shipsite-paywall
+              data-shipsite-moment="pricing_card"
+              data-shipsite-offer="maker-intro"
+              data-product="maker"
+            >
+              <a
+                className="entry-offer-cta"
+                href="/api/pay/checkout?plan=maker&offer=maker-intro"
+                data-shipsite-cta
+                data-shipsite-checkout
+                data-shipsite-moment="pricing_card"
+                data-shipsite-offer="maker-intro"
+                data-product="maker"
+              >
+                Get Maker — $4.50 first month, then $9/month
+              </a>
+              <p className="entry-offer-terms">then $9/month</p>
+              <p className="entry-offer-note">Or pick the yearly Maker below at $7.50 a month</p>
+            </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel
               any time; refunds follow the <a href="/refund-policy/">refund policy</a>.
