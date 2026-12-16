@@ -37,6 +37,11 @@
       ]
     },
     {
+      "id": "manage-plan",
+      "title": "Manage or cancel your plan",
+      "body": "The “Manage subscription” link in the account menu and the “Manage or cancel your plan” link on the [pricing page](/pricing/) both lead to this section. To stop a plan's renewal, use the cancel link in the receipt the payment provider issued for your latest charge — the provider handles the cancellation itself. If you cannot find the receipt, [contact us](/contact/) from the address you signed in with and we will cancel the plan for you. The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made. Refunds follow the [refund and cancellation policy](/refund-policy/)."
+    },
+    {
       "id": "splits-and-receipts",
       "title": "Splits, sign-in and getting a receipt",
       "body": "A sign-in is created when you buy, so the first time you sign in is after your first checkout. Nothing on this page is needed to run the tool: the split is yours before you sign in, with no account, no queue and no watermark on the files.",

@@ -26,7 +26,7 @@
         },
         {
           "title": "Maker (yearly) · $7.50 a month",
-          "body": "Billed $90 yearly: the same 60 cloud splits a month, at a lower per-month price with one renewal a year. Save 17% against monthly. The $4.50 first month is on the monthly plan; a yearly plan starts at its $7.50 monthly price."
+          "body": "Billed $90 yearly: the same 60 cloud splits a month, at a lower per-month price with one renewal a year. Paid monthly, the first year comes to $103.50 ($4.50 for the first month, then $9 a month), so yearly saves $13.50 in the first year. Against the regular $9 monthly price alone, yearly is 17% cheaper. The $4.50 first month is on the monthly plan; a yearly plan starts at its $7.50 monthly price."
         },
         {
           "title": "Studio · $19 a month",
@@ -140,7 +140,7 @@
     },
     {
       "question": "How do I cancel?",
-      "answer": "Cancel with the “Manage or cancel your plan” control on this page, which opens the billing portal for your subscription. The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made."
+      "answer": "Open the “Manage or cancel your plan” control on this page, or the “Manage subscription” link in your account menu: both lead to the manage section of your [account page](/account/). To stop the next charge, use the cancel link in the receipt the payment provider issued for your latest charge, or [contact us](/contact/) from the address you signed in with and we will cancel it for you. The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made."
     },
     {
       "question": "Can I get a refund?",
