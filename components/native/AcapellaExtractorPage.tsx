@@ -24,6 +24,9 @@ export default function AcapellaExtractorPage() {
             <p className="pd-lede">
               Turn the same split around on the <a href="/karaoke-version-maker/">karaoke version maker</a> page: keep the accompaniment instead of the vocal, run the vocal-share check, and download the backing track.
             </p>
+            <p>
+              Want the drums and bass separated on their own too? The <a href="/stem-splitter/">stem splitter</a> guide covers what a four-stem split returns and when it earns its place.
+            </p>
           </div>
         </section>
         <section className="pd-closing">

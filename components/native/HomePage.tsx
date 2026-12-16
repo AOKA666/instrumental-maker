@@ -32,7 +32,7 @@ export default function HomePage() {
         <Sections sections={content.sections} />
         <Faq entries={content.faq} />
         <Closing
-          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/) and [the karaoke version maker](/karaoke-version-maker/)."
+          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/), the [karaoke version maker](/karaoke-version-maker/) for the sing-along half, and the [stem splitter](/stem-splitter/) guide for four stems with drums and bass on their own."
           label="Split another song"
         />
       </main>
