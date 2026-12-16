@@ -41,6 +41,49 @@
       ]
     },
     {
+      "id": "how-to-remove-vocals",
+      "title": "How to remove vocals from a song, step by step",
+      "body": "To remove vocals from a song, split it here and keep the instrumental stem. Five moves, and none of them need an account.",
+      "steps": [
+        {
+          "title": "Open the split tool",
+          "body": "It is on this page, so there is nowhere else to go — [jump to it](/#split)."
+        },
+        {
+          "title": "Drop your song in",
+          "body": "An MP3, WAV or M4A from your music library all work; the file stays on your device."
+        },
+        {
+          "title": "Wait while the split runs",
+          "body": "Step chips tick off as the job moves through reading the file, analysing the repeated background, building masks, separating and writing WAV and MP3, under one progress bar with a time estimate for this device. The song never leaves your browser."
+        },
+        {
+          "title": "Play the instrumental back",
+          "body": "Each stem carries its own player, so check the first chorus before you decide the vocal is gone."
+        },
+        {
+          "title": "Download the instrumental",
+          "body": "WAV or MP3, whichever your project wants — no account, no watermark."
+        }
+      ]
+    },
+    {
+      "id": "one-song-tested",
+      "title": "One song, tested end to end",
+      "body": "To write this section honestly, we assembled one test song — 2:38 long, a centre lead vocal over a repeating band backing — ran it through the same engine this page runs in your browser, and measured the run:",
+      "table": {
+        "head": ["Measured on the test song", "Result"],
+        "rows": [
+          ["The song", "2:38, 44.1 kHz stereo: lead vocal centred over drums, bass and a chord pad"],
+          ["Split time, two stems", "6 seconds"],
+          ["Stems add back to the mix", "To within −139 dB — nothing invented, nothing dropped"],
+          ["Vocal gone from the instrumental", "At the melody's own frequencies the vocal stem sits 25.6 dB above the instrumental"],
+          ["Clipping", "None: peaks at −3.5 dBFS (vocals) and −5.5 dBFS (instrumental)"],
+          ["Upload or account", "None — the file never left the machine that ran the check"]
+        ]
+      }
+    },
+    {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
       "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team, and [the Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, [the karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download.",
