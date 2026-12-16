@@ -154,7 +154,7 @@
     },
     {
       "question": "Can I make an instrumental online without uploading the song?",
-      "answer": "Yes. Instrumental Maker runs the split in your browser, so the song never leaves your device while you make the instrumental online — no upload, no account, and the finished WAV or MP3 comes straight off your machine."
+      "answer": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server for the stronger model to process."
     },
     {
       "question": "Is the instrumental exactly the song's own backing track?",
@@ -237,7 +237,7 @@
             "name": "Can I make an instrumental online without uploading the song?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Instrumental Maker runs the split in your browser, so the song never leaves your device while you make the instrumental online — no upload, no account, and the finished WAV or MP3 comes straight off your machine."
+              "text": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server for the stronger model to process."
             }
           },
           {
