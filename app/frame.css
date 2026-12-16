@@ -333,15 +333,12 @@
   .ss-faq-answer { display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-faq-answer > * { margin-block: 0; }
   .ss-plans-wrap { display: flex; flex-direction: column; gap: var(--ss-group); }
-  .ss-plan-periods { display: inline-flex; align-self: center; gap: 0; margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
-  .ss-plan-periods > label { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
-  .ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); }
+  .ss-plan-periods { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; gap: var(--space-3xs); margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
+  .ss-plan-periods > label { display: inline-flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; min-block-size: var(--ss-control); padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
   /* The switch is its two labels: the radio's own dot does not show (Tempo Finder lab, 2026-12-11). */
   .ss-plan-periods input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
   .ss-plan-periods > label:has(input:focus-visible) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
   .ss-plans { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: stretch; }
-  .ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
-  .ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
   .ss-plan { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-m-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); }
   .ss-plan[data-featured] { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
   .ss-plan > * { margin-block: 0; }
@@ -447,6 +444,13 @@
    link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
    read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
 .ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }
+/* A site's unlayered article/label resets must not reveal both billing periods or erase which one is selected. */
+.ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
+.ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
+.ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font-weight: 700; }
+@media (forced-colors: active) {
+  .ss-plan-periods > label:has(input:checked) { text-decoration: underline; }
+}
 /* The same for the header's links: they take the bar's own colour, not the prose link colour a site gives every `a`
    (Bank Statement Converter's 404, 2026-12-12: its `a { color: var(--accent-ink) }` painted the brand dark green on the
    navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus

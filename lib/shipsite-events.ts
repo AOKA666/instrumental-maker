@@ -44,6 +44,7 @@ export function allowMeasurement(allowed = true): void {
   const w = win();
   if (!w || measurementMode !== "session" || w.__shipsiteConsent === allowed) return;
   w.__shipsiteConsent = allowed;
+  delete w.__shipsitePricingVisible;
   pending.clear();
   last.clear();
   ownReports.length = 0;
@@ -192,15 +193,23 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
       if (/^(?:sid|shipsite_sid|session_?id|attempt_?id|ref|sfr|shipsite_ref)$/i.test(field)) delete body[field];
     }
   } else if (/^(?:task_|cta_click$|paywall_shown$|price_view$|export$)/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
-  if (automated()) body.probe = 1;
-  const key = `${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
+  // Mirror the platform exclusion contract. Never forward QA run ids.
+  const marked = (v: unknown) => v === 1 || v === true || (typeof v === "string" && /^(1|true)$/i.test(v.trim()));
+  if (automated() || marked(body.probe) || marked(body.synthetic) || marked(body.test)
+    || body.livemode === false || body.livemode === 0 || /^(false|0)$/i.test(String(body.livemode).trim())
+    || /^(test|sandbox)$/i.test(String(body.mode).trim()) || /^(probe|smoke|deploy_probe)_/i.test(name)
+    || [body.test_run_id,body.testRunId].some(value => typeof value === "string" && value.trim())) body.probe = 1;
+  else delete body.probe;
+  delete body.test_run_id;
+  delete body.testRunId;
+  const key = `${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now);
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
-  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production") {
+  if (process.env.NEXT_PUBLIC_BUILD_ENV === "production" && !body.probe) {
     try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
@@ -259,14 +268,27 @@ export function pageView(): void {
   if (first && host !== w.location.hostname && navigation?.type !== "reload") {
     props.entrance = true;
     if (host) props.referrer = host;
-    const utm = new URLSearchParams(w.location.search).get("utm_source");
-    if (utm && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(utm)) props.utm_source = utm.toLowerCase();
+    const query = new URLSearchParams(w.location.search);
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      if (key !== "utm_source" && !props.utm_source) break;
+      const [tag, duplicate] = query.getAll(key);
+      if (!tag || duplicate != null || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(tag)) continue;
+      if (key === "utm_content" && !/^bl_[0-9a-f]{8}-[0-9a-f]{3}$/.test(tag)) continue;
+      props[key] = tag.toLowerCase();
+    }
   }
   // Record the entrance before the visitor can open checkout, even if
   // navigation happens during the usual own-helper detection delay.
   if (measurementMode === "session") track("page_view", props, { kit: true });
   else trackSeen("page_view", props);
-  if (/^\/(?:pricing|plans)\/?$/.test(w.location.pathname) && w.document.querySelector?.("[data-shipsite-checkout], [data-shipsite-cta]")) {
-    trackSeen("price_view", { where: "pricing", moment: "page" });
+  delete w.__shipsitePricingVisible;
+  const path = w.location.pathname;
+  if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {
+    w.__shipsitePricingVisible = () => {
+      if (w.location.pathname !== path || !mayReport()) return;
+      delete w.__shipsitePricingVisible;
+      trackSeen("price_view", { where: "pricing", moment: "page" });
+    };
+    w.__shipsiteFunnel?.refresh?.();
   }
 }
