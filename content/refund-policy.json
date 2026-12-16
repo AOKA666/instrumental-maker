@@ -2,7 +2,7 @@
   "title": "Refund and Cancellation Policy – Instrumental Maker",
   "description": "How to cancel a Maker or Studio plan at Instrumental Maker, when a refund is given, and how cloud splits already used are treated.",
   "h1": "Refund and Cancellation Policy",
-  "heroText": "This page covers the plans called Maker and Studio; nothing is ever charged for splitting on your own device. Read it before you pay, and cancel from your account whenever you like.",
+  "heroText": "This page covers the plans called Maker and Studio; nothing is ever charged for splitting on your own device. Read it before you pay, and cancel whenever you like — the steps are under Cancelling a plan.",
   "ctas": [
     {
       "label": "See the plans again",
@@ -14,7 +14,7 @@
     {
       "id": "cancelling",
       "title": "Cancelling a plan",
-      "body": "Cancel from your account in a couple of clicks. The plan stays active to the end of the period you have paid for, its allowance keeps resetting until that date, and no further charge is made.",
+      "body": "Open the “Manage or cancel your plan” control on the [pricing page](/pricing/) or the “Manage subscription” link in your account menu: both lead to the manage section of your [account page](/account/). To stop the next charge, use the cancel link in the receipt the payment provider issued for your latest charge, or [contact us](/contact/) from the address you signed in with and we will cancel the plan for you. The plan stays active to the end of the period you have paid for, its allowance keeps resetting until that date, and no further charge is made.",
       "items": [
         {
           "title": "What you keep",

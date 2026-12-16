@@ -914,15 +914,17 @@ export async function handlePayPortal(request, env) {
     session = null;
   }
   // A visitor who opens the portal link in the browser is taken through
-  // sign-in (payment requires an account) and then to their account page,
-  // where the manage/cancel panel stands — never raw JSON.
+  // sign-in (payment requires an account) and then to the manage/cancel
+  // section of their account page — never raw JSON. Waffo has no hosted
+  // portal endpoint, so the section there explains the two supported
+  // routes: the cancel link in the provider's receipt, or contact.
   if (wantsHtml) {
     if (!session) {
       const start = new URL("/api/auth/google/start", base);
       start.searchParams.set("next", "/api/pay/portal");
       return Response.redirect(start.toString(), 302);
     }
-    return Response.redirect(`${base}/account/?billing=1`, 302);
+    return Response.redirect(`${base}/account/#manage-plan`, 302);
   }
   if (!waffoReady(env)) {
     return json({ error: "payment_not_connected", detail: "Billing isn't open on this copy yet." }, 503);
@@ -934,7 +936,7 @@ export async function handlePayPortal(request, env) {
   // link; there is no separate portal endpoint here.
   return json({
     ok: true,
-    url: `${base}/pricing/`,
+    url: `${base}/account/#manage-plan`,
     detail: "Manage or cancel a plan from the link in your Waffo receipt, or contact us and we will do it for you.",
   });
 }
