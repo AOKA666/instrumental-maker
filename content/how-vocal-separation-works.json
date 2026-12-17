@@ -141,6 +141,116 @@
       "id": "related-guide",
       "title": "Choose your separation outputs",
       "body": "Compare vocals, instrumentals and individual instrument outputs in the [Stem Splitter Guide](/stem-splitter/). When the acapella is the half you want, the [Acapella Extractor guide](/acapella-extractor/) shows how to pull the vocals out."
+    },
+    {
+      "id": "the-short-answer",
+      "title": "The short answer: what vocal separation does",
+      "body": "In one paragraph: a finished song is a single waveform with no separate vocal track, so how does vocal removal work at all? The tool never removes a voice — it estimates two new recordings, one that sounds like the singing and one that sounds like everything behind it, and hands you both. That is vocal separation explained in its shortest form: the model has learned the patterns a voice leaves in a mix, it labels each moment of the song as more voice or more backing, and each label becomes a stem you can play, check and download. The sections between here and the questions at the bottom unpack that estimate, and the fastest way to see it is to run one song through [the vocal remover](/vocal-remover/) — it runs in your browser, free, with no sign-up."
+    },
+    {
+      "id": "voice-vs-backing-spectrum",
+      "title": "Where the voice and the backing differ in the spectrum",
+      "body": "If vocals and instruments occupied different frequencies, separation would be a filter. A lead voice sings mostly between about 100 and 1,000 Hz with consonants and air reaching past 10 kHz; the bass and the kick drum live below 200 Hz and cymbals sparkle above 5 kHz, so the midrange — where guitars, keys and the voice all meet — is where the two overlap and a simple filter fails. Two other cues help: a lead vocal usually sits dead center of the stereo field while the instruments spread to the sides, and the voice's loudness rises and falls with the syllables rather than with the beat. The model weighs all of these together, which is why the real answer to “how is vocals separated from music” is pattern recognition across time, frequency and stereo position, not subtraction."
+    },
+    {
+      "id": "three-steps",
+      "title": "The three steps the model actually takes",
+      "body": "Stripped of the math, the model in this tool does the same three things every time you press split.",
+      "steps": [
+        {
+          "title": "Read the song in overlapping chunks",
+          "body": "The waveform is cut into short overlapping windows, each long enough to carry a few beats of context."
+        },
+        {
+          "title": "Predict a mask for every frequency band",
+          "body": "For each window the network outputs, band by band and moment by moment, how much of the sound it judges to be vocal and how much backing — a soft percentage, never a hard on/off cut."
+        },
+        {
+          "title": "Apply the mask and rebuild two stems",
+          "body": "The mask is applied to the mix: what it keeps is rebuilt as the vocal stem and what it leaves is rebuilt as the backing. Two-stem mode hands you those two files; four-stem mode also separates drums, bass and other."
+        }
+      ]
+    },
+    {
+      "id": "measured-split",
+      "title": "Measured on one song: numbers you can check",
+      "body": "To put numbers behind the claims, this site's own browser engine was run over a 2 min 38 s stereo test track (44.1 kHz, peak −1 dBFS, a centered lead vocal over a panned backing) and the outputs were measured. The vocal was mixed deliberately loud, which is why the vocal share sits above the 18–34% range the tool measures on its reference songs.",
+      "table": {
+        "head": ["Measurement", "Two stems (vocal + instrumental)", "Four stems"],
+        "rows": [
+          ["Split time (one desktop machine)", "5.9 s", "9.5 s"],
+          ["Stems returned", "vocals, instrumental", "vocals, drums, bass, other"],
+          ["Vocal share of mix energy", "73.3%", "73.3%"],
+          ["Vocal-band separation, 300–3,400 Hz (vocals vs instrumental)", "25.6 dB", "—"],
+          ["Stems summed back against the original mix", "−141.3 dB", "−140.9 dB"],
+          ["Loudest peak per stem", "vocal −2.0 dBFS, instrumental −6.2 dBFS", "vocal −2.0, drums −7.4, bass −16.6, other −32.1 dBFS"]
+        ]
+      },
+      "items": [
+        {
+          "title": "The split time",
+          "body": "Measured on one desktop machine; your browser's time will differ with the file and the hardware. The free in-browser path takes songs up to 8 minutes."
+        },
+        {
+          "title": "The add-back figure",
+          "body": "Sum the stems and the difference from the original mix is −141 dB, far below the −96 dB noise floor of 16-bit audio: the split re-divides the song rather than losing a part of it."
+        },
+        {
+          "title": "Check it on your own song",
+          "body": "The tool reports the vocal share for every split, so one run on a song you know puts your own numbers beside these."
+        }
+      ]
+    },
+    {
+      "id": "two-tracks-uses",
+      "title": "What each of the two tracks is good for",
+      "body": "The two-stem split hands you a vocal file and an instrumental file, and each has its own jobs.",
+      "items": [
+        {
+          "title": "The instrumental: sing and perform",
+          "body": "Karaoke at home, a cover on stage, a practice track for an instrument — the backing plays and the lead line is yours."
+        },
+        {
+          "title": "The instrumental: edit and score",
+          "body": "Background music for a video edit, a loop for rehearsal, or a cleaner bed to lay a new vocal over."
+        },
+        {
+          "title": "The vocal: study and practise",
+          "body": "Hear exactly what the singer does — phrasing, breath, timing — or mute the band and practise your harmony against the line."
+        },
+        {
+          "title": "The vocal: sample and remix",
+          "body": "Lift the top line into a sampler, a mashup or an a cappella edit. For individual drum and bass stems, the [Stem Splitter Guide](/stem-splitter/) compares the outputs."
+        }
+      ]
+    },
+    {
+      "id": "easy-or-hard",
+      "title": "Which songs split easily, and which fight back",
+      "body": "One question decides most splits: how close does the voice sit to the pattern the model learned? The deep dives above — “Songs that separate cleanly” and “Songs that leave artifacts” — carry the detail; this is the short version.",
+      "items": [
+        {
+          "title": "Easy: a dry, centered vocal",
+          "body": "A studio lead vocal in the middle of a steady mix is the pattern the model follows best."
+        },
+        {
+          "title": "Hard: reverb and delay tails",
+          "body": "The voice smears into the backing, so a faint vocal ghost can stay in the instrumental."
+        },
+        {
+          "title": "Hard: stacked harmonies and doubles",
+          "body": "Several close voices read as one wide voice, and some harmony often stays with the backing."
+        },
+        {
+          "title": "Hard: live recordings and dense mixes",
+          "body": "Room sound, crowd and overlapping parts blur the edges, and cymbals can come back dulled."
+        }
+      ]
+    },
+    {
+      "id": "in-browser-free",
+      "title": "Runs in your browser, on your device, with no sign-up",
+      "body": "This is vocal isolation how it works in practice, and you can watch it without handing anything over. Open [the vocal remover](/vocal-remover/), drop in a song up to 8 minutes, and the split runs inside the browser tab on your own machine — the file never uploads, and there is no account, no email, no card and no price on the in-browser split itself. You preview the two stems on the page and download them as WAV or MP3. Paid plans exist only for the cloud fast lane — longer files and faster turnaround — never for the split that runs in your browser."
     }
   ],
   "faq": [
