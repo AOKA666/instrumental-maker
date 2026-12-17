@@ -560,7 +560,6 @@ export default function StemTool({ t }: { t: UiStrings }) {
           >
             {sampleLoading ? t.toolSampleLoading : t.toolTrySample}
           </button>
-          <span className="st-sample-hint">{t.toolSampleHint}</span>
           {sampleError ? (
             <p className="st-error" role="alert">
               {t.toolSampleError}
