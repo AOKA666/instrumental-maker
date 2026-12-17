@@ -83,6 +83,14 @@ NEXT_PUBLIC_SITE_URL = "https://instrumentalmaker.online"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_0876a3c2-9cb"
 WAFFO_STORE_ID = "STO_5idehhIJ4OFv9VHOqayhlA"
+# This environment's live Waffo products, restored only from the store's
+# verified products (store "Instrumental Maker", metadata shipsite_project_id
+# = prj_0876a3c2-9cb + shipsite_tier_id, price and billing period matching the
+# pricing contract; Maker monthly carries the $4.50 first-month trial amount):
+WAFFO_PRODUCT_FAST_MONTHLY = "PROD_1JCMLYje23Zo0IFLWe8547"
+WAFFO_PRODUCT_FAST_ANNUAL = "PROD_1PgL8PFnxfQ8mLKslsT2cd"
+WAFFO_PRODUCT_STUDIO_MONTHLY = "PROD_668oBIJJz3yC3T8kRa8Xie"
+WAFFO_PRODUCT_STUDIO_ANNUAL = "PROD_1jIWZLE9pN37U9uj4Aq4QH"
 # SHA-256 of the owner's forwarding address, never the address itself:
 # SHIPSITE_MAIL_FORWARD_TO is a secret on the production Worker, set by Shipsite.
 SHIPSITE_MAIL_FORWARD_SHA256 = "9f6e58f7d563f8374c63a9440cb59e7f79acf711da55004d12061119e16b31d1"
