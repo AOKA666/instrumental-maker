@@ -131,6 +131,8 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const [playing, setPlaying] = useState<string | null>(null);
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [dragging, setDragging] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [sampleError, setSampleError] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const stopRef = useRef(false);
@@ -201,6 +203,23 @@ export default function StemTool({ t }: { t: UiStrings }) {
     });
     probe.addEventListener("error", () => URL.revokeObjectURL(url));
   }, []);
+
+  // The bundled sample takes the exact same path as an upload: it becomes a
+  // File and goes through pickFile, so nothing about the tool changes.
+  const loadSample = useCallback(async () => {
+    setSampleError(false);
+    setSampleLoading(true);
+    try {
+      const response = await fetch("/samples/karaoke-sample.mp3");
+      if (!response.ok) throw new Error(`sample ${response.status}`);
+      const blob = await response.blob();
+      pickFile(new File([blob], "karaoke-sample.mp3", { type: "audio/mpeg" }));
+    } catch {
+      setSampleError(true);
+    } finally {
+      setSampleLoading(false);
+    }
+  }, [pickFile]);
 
   const fail = useCallback((message: string) => {
     setError(message);
@@ -531,6 +550,24 @@ export default function StemTool({ t }: { t: UiStrings }) {
           <span className="st-choose">{file ? t.toolChooseFile.replace("Choose", "Replace") : t.toolChooseFile}</span>
         </label>
 
+        <div className="st-sample" data-product-demo="public-sample">
+          <button
+            type="button"
+            className="st-quiet st-sample-btn"
+            data-demo-sample
+            onClick={() => void loadSample()}
+            disabled={working || sampleLoading}
+          >
+            {sampleLoading ? t.toolSampleLoading : t.toolTrySample}
+          </button>
+          <span className="st-sample-hint">{t.toolSampleHint}</span>
+          {sampleError ? (
+            <p className="st-error" role="alert">
+              {t.toolSampleError}
+            </p>
+          ) : null}
+        </div>
+
         <div className="st-row">
           <div className="st-field">
             <span className="st-label" id="stems-label">
@@ -773,6 +810,12 @@ export default function StemTool({ t }: { t: UiStrings }) {
               >
                 {t.toolAgain}
               </button>
+              <p className="st-invite">
+                {t.toolFeedbackInvite}{" "}
+                <a className="st-invite-link" href="/contact/">
+                  {t.toolFeedbackCta}
+                </a>
+              </p>
             </div>
           </div>
         ) : null}

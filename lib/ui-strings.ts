@@ -87,6 +87,12 @@ const primary = {
   toolErrorGeneric: "The split stopped before it finished. Try again, or pick a shorter file.",
   toolErrorNotReady: "Add a song first, then press Split this song.",
   toolResultTitle: "Your stems",
+  toolTrySample: "Try it on a sample song",
+  toolSampleLoading: "Loading the sample song…",
+  toolSampleHint: "A 16-second clip bundled with the page. It is separated on this device, exactly like an upload — nothing is sent anywhere.",
+  toolSampleError: "The sample song could not be loaded. Check your connection and try again.",
+  toolFeedbackInvite: "This split just ran on your own device. If it gave you the stems you needed, we would like to hear it — every note on this page comes from a real run like yours.",
+  toolFeedbackCta: "Tell us how it went",
 
   // ---- pricing ------------------------------------------------------------
   pricingMonthly: "Monthly",

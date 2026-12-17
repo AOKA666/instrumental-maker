@@ -252,6 +252,10 @@ img{max-width:100%}
 .st-field select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .st-field select:disabled{opacity:.6;cursor:not-allowed}
 .st-quiet{align-self:center;min-height:44px;padding:0 6px;background:none;border:0;color:var(--accent);font:inherit;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.st-sample{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st-sample-hint{font-size:.8438rem;color:var(--muted);max-width:52ch}
+.st-invite{margin:0;font-size:.9063rem;color:var(--muted);max-width:60ch}
+.st-invite-link{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .st-primary{min-height:58px;width:auto;align-self:start;padding:0 26px;border:2px solid var(--accent);border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:.01em;cursor:pointer;transition:background .16s var(--ease),transform .12s var(--ease)}
 .st-primary.is-ready:hover{background:#611325;border-color:#611325}
 .st-primary:active{transform:translateY(1px)}
