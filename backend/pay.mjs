@@ -32,7 +32,7 @@ import {
   nextPeriodStartIso,
   withTimeout,
 } from "./util.mjs";
-import { createWaffoCheckout, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
+import { createWaffoCheckout, liveCredentials, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
 
 /** The approved price catalog, one Waffo product per entry. */
 export const PLANS = {
@@ -94,28 +94,39 @@ const CONTRACT_IDS = {
 
 /**
  * The price catalog this Worker charges with: the approved catalog above, with
- * the Waffo product ids of THIS environment on top (PAYMENT_CATALOG, a var in
- * wrangler.toml per environment: the preview lists the test products, the
- * production lists the live ones). The product id is public (a checkout link
- * carries it), so it is a var and not a secret. A missing or broken catalog
- * falls back to the built-in ids, never to another environment's.
+ * the Waffo product ids of THIS environment on top. WAFFO_PRODUCT_<PLAN> (a
+ * var in wrangler.toml per environment) is the recorded mapping, restored only
+ * from this store's verified products (metadata shipsite_project_id +
+ * shipsite_tier_id, price and billing period): production lists the live ids,
+ * the preview its test ids. PAYMENT_CATALOG (the older JSON mapping) is still
+ * read under it. The product id is public (a checkout link carries it), so it
+ * is a var and not a secret. A missing or broken mapping falls back to the
+ * built-in ids, never to another environment's.
  */
 export function catalogFor(env) {
-  const raw = String(env?.PAYMENT_CATALOG ?? "").trim();
-  if (!raw) return PLANS;
-  let parsed = null;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return PLANS;
-  }
-  if (!parsed || typeof parsed !== "object") return PLANS;
   const out = { ...PLANS };
-  for (const [id, value] of Object.entries(parsed)) {
-    const base = out[id];
-    if (!base) continue;
-    const patch = typeof value === "string" ? { product_id: value } : (value ?? {});
-    out[id] = { ...base, ...patch };
+  const raw = String(env?.PAYMENT_CATALOG ?? "").trim();
+  if (raw) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+    if (parsed && typeof parsed === "object") {
+      for (const [id, value] of Object.entries(parsed)) {
+        const base = out[id];
+        if (!base) continue;
+        const patch = typeof value === "string" ? { product_id: value } : (value ?? {});
+        out[id] = { ...base, ...patch };
+      }
+    }
+  }
+  // The recorded WAFFO_PRODUCT_* mapping wins over PAYMENT_CATALOG so
+  // checkout charges exactly the product ids /api/pay/status reports.
+  for (const id of Object.keys(out)) {
+    const productId = String(env?.[`WAFFO_PRODUCT_${id.toUpperCase()}`] ?? "").trim();
+    if (productId) out[id] = { ...out[id], product_id: productId };
   }
   return out;
 }
@@ -226,14 +237,29 @@ function siteBase(env, request) {
 // which keys happen to exist. Keys are bound means a checkout can be opened.
 export async function handlePayStatus(request, env) {
   const mode = waffoMode(env);
+  // keysBound reads the same pair a checkout here signs with
+  // (liveCredentials: PAYMENT_MERCHANT_ID/PAYMENT_PRIVATE_KEY), never a
+  // second generation of names.
   const keysBound =
     mode === "live"
-      ? Boolean(env.PAYMENT_LIVE_MERCHANT_ID && env.PAYMENT_LIVE_PRIVATE_KEY)
+      ? Boolean(liveCredentials(env))
       : mode === "test"
         ? Boolean(env.PAYMENT_TEST_MERCHANT_ID && env.PAYMENT_TEST_PRIVATE_KEY)
         : false;
+  // The active public product ids checkout charges with, keyed by catalog
+  // plan; the product id is public (a checkout link carries it).
+  const products = {};
+  for (const [id, plan] of Object.entries(catalogFor(env))) {
+    const productId = String(plan?.product_id ?? "").trim();
+    if (productId) products[id] = productId;
+  }
   return json(
-    { keysBound, mode: mode === "live" ? "live" : "test" },
+    {
+      keysBound,
+      mode: mode === "live" ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID ?? null,
+      products,
+    },
     200,
     { "cache-control": "no-store" },
   );
