@@ -149,7 +149,7 @@ export function DocumentPage({ content }: { content: DocPageContent }) {
             {content.faq?.length ? (
               <section id="questions" aria-labelledby="questions-title">
                 <h2 id="questions-title">{t.docQuestions}</h2>
-                <div className="doc-faq">
+                <div className="pd-faq">
                   {content.faq.map((entry) => (
                     <details key={entry.question}>
                       <summary>{entry.question}</summary>

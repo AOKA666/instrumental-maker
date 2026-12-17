@@ -97,7 +97,7 @@
     },
     {
       "question": "How does the vocal-share readout work?",
-      "answer": "After the split, the page estimates how much vocal energy remains in the backing track and shows it as a percentage. A low figure means the accompaniment is likely clean; a high figure warns you that the split left voice behind — always confirm with your ears before downloading."
+      "answer": "It is a guardrail, not a guarantee. The number is most useful as a comparison: run two takes of the same song and the lower readout marks the cleaner split. It also has limits — a sparse mix can read near-clean while a doubled or reverberant lead still hides between the lines, so let your ears make the final call before you download."
     }
   ]
 }
