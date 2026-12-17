@@ -64,6 +64,30 @@
       }
     },
     {
+      "id": "who-it-is-for",
+      "title": "Who splits songs here",
+      "body": "People who play, sing or edit music and want the version without vocals today.",
+      "items": [
+        {
+          "title": "Players",
+          "body": "Guitarists and drummers practising to a backing track with the original vocal mix gone."
+        },
+        {
+          "title": "Singers and hosts",
+          "body": "Cover singers and karaoke nights that need an instrumental version in the right key."
+        },
+        {
+          "title": "Editors and remixers",
+          "body": "Video editors and producers who want vocals or drums as separate files."
+        }
+      ],
+      "image": {
+        "src": "/images/uses-drummer.jpg",
+        "alt": "A drummer wearing headphones sits behind a drum kit in a dark rehearsal room, sticks raised",
+        "caption": "A rehearsal room at night, where most splits are made: the drums out of the way so one part can be learned."
+      }
+    },
+    {
       "id": "before-you-upload",
       "title": "Before you split a song you did not write",
       "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
@@ -77,7 +101,7 @@
       }
     },
     {
-      "id": "song-to-instrumental",
+      "id": "how-it-works",
       "title": "How a song becomes an instrumental: the full process",
       "body": "Making an instrumental from a song is four steps, and every one of them runs on this page in Instrumental Maker: pick the song, the browser splits it on the spot, you read the vocal-share number, then you download the WAV or MP3. The model doing the pulling apart is Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs), and it never sees your file — it runs inside your tab.",
       "steps": [
@@ -122,7 +146,7 @@
     {
       "id": "vocal-share",
       "title": "How clean the instrumental is: read the vocal share before you download",
-      "body": "Every split ends with one number: the share of the song's energy the vocal stem holds, placed beside the same measurement on reference songs. It is the honest answer to how clean the instrumental came out, given before you commit to a download.",
+      "body": "Every split ends with one number: the share of the song's energy the vocal stem holds, placed beside the same measurement on reference songs. It is the honest answer to how clean the instrumental came out, given before you commit to a download. Instrumental Maker reads that number the same way on every split, so two songs' readings compare against each other as well as against the references.",
       "table": {
         "head": ["Vocal share reading", "What it says about the instrumental"],
         "rows": [
@@ -135,7 +159,7 @@
     {
       "id": "limits",
       "title": "MP3, long songs, phones: the limits, stated plainly",
-      "body": "A tool that hides its limits lets you find them mid-split. Here they are up front, so you know what this page can take before you drop a file in.",
+      "body": "A tool that hides its limits lets you find them mid-split. Here they are up front, so you know what this page can take before you drop a file in. The 8-minute cap is set by browser memory, not by a trial quota — Instrumental Maker takes no count of how many songs you split in a day.",
       "table": {
         "head": ["The limit", "What it means for you"],
         "rows": [

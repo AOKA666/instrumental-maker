@@ -436,7 +436,6 @@ img{max-width:100%}
 @media(max-width:600px){.doc-table th:last-child,.doc-table td:last-child{min-width:170px}}
 .doc-table tbody th{font-weight:600}
 .doc-checked{font-size:.8125rem;color:#4A4340;margin:10px 0 0}
-.doc-faq{display:grid;gap:12px}
 
 /* ---------- pricing ---------- */
 .pricing-head{text-align:center}

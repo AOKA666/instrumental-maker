@@ -41,9 +41,9 @@
       ]
     },
     {
-      "id": "how-to-remove-vocals",
+      "id": "how-it-works",
       "title": "How to remove vocals from a song, step by step",
-      "body": "To remove vocals from a song, split it here and keep the instrumental stem. Five moves, and none of them need an account.",
+      "body": "To remove vocals from a song, split it here and keep the instrumental stem. Five moves, and none of them need an account. The page keeps this vocal remover to that one job — no timeline and no editor, just the split and the WAV and MP3 downloads.",
       "steps": [
         {
           "title": "Open the split tool",
@@ -86,7 +86,7 @@
     {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
-      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team, and [the Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, the [karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download.",
+      "body": "Separation quality depends on the recording, not on how famous the song is. Demucs is an open-source separation model first released by Meta's research team, and [the Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find. [How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean. If the backing track is the half you keep, the [karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download. The model estimates what belongs to the voice rather than deleting a known track, so no vocal remover escapes every hard mix without a trace.",
       "table": {
         "head": ["The recording", "What to expect"],
         "rows": [
@@ -111,7 +111,7 @@
       }
     },
     {
-      "id": "related-guide",
+      "id": "after-the-split",
       "title": "Choose your separation outputs",
       "body": "Compare vocals, instrumentals and individual instrument outputs in the [Stem Splitter Guide](/stem-splitter/). Want the vocal kept rather than gone? The [Acapella Extractor guide](/acapella-extractor/) covers pulling the vocals out of any song."
     }
