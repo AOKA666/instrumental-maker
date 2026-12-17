@@ -906,7 +906,7 @@ export async function handlePayWebhook(request, env) {
   // this environment's mode.
   const verified = await verifyWaffoWebhook(env, raw, request.headers.get("x-waffo-signature"));
   if (!verified) {
-    return json({ error: "invalid_signature", detail: "This event could not be verified, so nothing was recorded." }, 401);
+    return json({ error: "invalid_signature", detail: "This event could not be verified, so nothing was recorded." }, 400);
   }
   let event;
   try {
