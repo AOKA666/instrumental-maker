@@ -16,6 +16,7 @@ import {
   nextPeriodStartIso,
   TIERS,
 } from "./util.mjs";
+import { settleTrialTask } from "./trial-task.mjs";
 
 const JOB_TTL_MS = 24 * 3_600_000; // a job's files stay reachable for 24 hours
 const RETENTION_MS = 7 * 24 * 3_600_000; // job records (and files) deleted after 7 days
@@ -288,7 +289,9 @@ function readWavPcm(buffer) {
   return null;
 }
 
-async function pollPrediction(env, job) {
+async function pollPrediction(env, job, ctx) {
+  const settle = (outcome) =>
+    ctx.waitUntil(settleTrialTask(env, { jobId: job.id, userSub: job.user_id, tier: job.tier, outcome }));
   const res = await fetch(`https://api.replicate.com/v1/predictions/${job.prediction_id}`, {
     headers: { authorization: `Bearer ${env[TOKEN_BINDING]}` },
   })
@@ -299,6 +302,7 @@ async function pollPrediction(env, job) {
     const stored = await storeStems(env, job, res.output);
     if (stored.error) {
       await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(job.id).run();
+      settle("error"); // stem storage failed — no usable delivery
       return "error";
     }
     await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'done', stems_json = ? WHERE id = ?")
@@ -309,10 +313,12 @@ async function pollPrediction(env, job) {
     )
       .bind(job.user_id, monthPeriod())
       .run();
+    settle("ok"); // stems stored and handed out: a usable delivery
     return "done";
   }
   if (res.status === "failed" || res.status === "canceled") {
     await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(job.id).run();
+    settle("error");
     return "error";
   }
   return res.status === "starting" ? "queued" : "running";
@@ -444,9 +450,9 @@ export async function handleSplitCreate(request, env, ctx) {
   const createdAt = nowIso();
   const expiresAt = new Date(Date.now() + JOB_TTL_MS).toISOString();
   await env.DB.prepare(
-    "INSERT INTO shipsite_split_jobs (id, user_id, status, stems, prediction_id, stems_json, input_key, idempotency_key, created_at, expires_at) VALUES (?, ?, 'queued', ?, NULL, NULL, ?, ?, ?, ?)",
+    "INSERT INTO shipsite_split_jobs (id, user_id, status, stems, prediction_id, stems_json, input_key, idempotency_key, tier, created_at, expires_at) VALUES (?, ?, 'queued', ?, NULL, NULL, ?, ?, ?, ?, ?)",
   )
-    .bind(id, session.user_sub, stems, inputKey, idempotencyKey, createdAt, expiresAt)
+    .bind(id, session.user_sub, stems, inputKey, idempotencyKey, tier, createdAt, expiresAt)
     .run();
   // hand Replicate a short-lived signed URL it can read without an account.
   // An upstream failure reports its HTTP status with the stable error code —
@@ -472,6 +478,7 @@ export async function handleSplitCreate(request, env, ctx) {
   }
   if (!prediction) {
     await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(id).run();
+    ctx.waitUntil(settleTrialTask(env, { jobId: id, userSub: session.user_sub, tier, outcome: "error" }));
     return json(
       {
         error: "replicate_failed",
@@ -501,7 +508,7 @@ export async function handleSplitGet(request, env, ctx, id) {
   }
   let current = job;
   if ((job.status === "queued" || job.status === "running") && job.prediction_id && replicateConfigured(env)) {
-    await pollPrediction(env, job);
+    await pollPrediction(env, job, ctx);
     current = (await env.DB.prepare("SELECT * FROM shipsite_split_jobs WHERE id = ?").bind(id).first()) ?? job;
   }
   if (Math.random() < 0.05) ctx.waitUntil(sweep(env));

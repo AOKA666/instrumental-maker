@@ -73,6 +73,11 @@ export async function handleEvents(request, env, ctx) {
       return json({ error: "invalid_body", detail: "Each event is an object with name, path and props." }, 400);
     }
     const name = typeof item.name === "string" ? item.name : "";
+    if (name === "trial_task") {
+      // Server-only measurement: settleTrialTask writes it from the Worker's
+      // own evidence; a browser may never supply this row.
+      return json({ error: "reserved_name", detail: "This event name is written by the server only." }, 403);
+    }
     if (!EVENT_NAME.test(name)) {
       return json({ error: "invalid_name", detail: "Event names are snake_case, 2-40 characters." }, 400);
     }
@@ -103,7 +108,10 @@ export async function handleEvents(request, env, ctx) {
   // retention: rows older than 90 days are deleted (pruned occasionally)
   if (Math.random() < 0.05) {
     const cutoff = new Date(Date.now() - 90 * 24 * 3_600_000).toISOString();
-    ctx.waitUntil(env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?").bind(cutoff).run());
+    // trial_task rows are the server's continuous measurement record — their
+    // covered_from depends on the earliest row surviving, so only browser
+    // analytics names take the 90-day prune.
+    ctx.waitUntil(env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ? AND name != 'trial_task'").bind(cutoff).run());
   }
   return json({ ok: true });
 }
