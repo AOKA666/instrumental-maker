@@ -416,7 +416,7 @@ img{max-width:100%}
 .doc-list-numbered{list-style:decimal}
 /* A rule of titled items reads as one wall; each item gets its own panel with
    its heading on its own line, so a scanning visitor picks an item at a glance. */
-.doc-defs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));max-width:var(--pd-measure);margin:12px 0 0}
+.doc-defs{display:grid;gap:12px;grid-template-columns:1fr;max-width:var(--pd-measure);margin:12px 0 0}
 .doc-def{background:var(--surface);border-radius:var(--radius);padding:14px 18px}
 .doc-def h3{margin:0;font-family:var(--font-body);font-size:1rem;line-height:1.35}
 .doc-def p{margin:6px 0 0;color:#3A3336;font-size:.9375rem;line-height:1.6}
@@ -510,7 +510,7 @@ img{max-width:100%}
 .contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
 .contact-body{padding-block:var(--space-section) clamp(40px,6vw,64px)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start}
-@media(min-width:960px){.contact-grid{grid-template-columns:minmax(0,1fr) minmax(300px,400px)}}
+@media(min-width:960px){.contact-grid{grid-template-columns:minmax(0,1fr) minmax(340px,500px)}}
 .contact-card{background:var(--surface);border:2px solid #E2DED7;border-radius:var(--radius);padding:clamp(20px,3vw,30px)}
 .contact-card h2{font-size:1.32rem;line-height:1.25;margin:0 0 16px}
 .contact-form{display:grid;gap:16px;max-width:640px}
