@@ -329,7 +329,7 @@ img{max-width:100%}
 .pd-section{padding-block:var(--space-section)}
 .pd-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .pd-section h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;max-width:var(--pd-measure)}
-.pd-lede{margin:12px 0 0;max-width:var(--pd-measure);color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
+.pd-lede{margin:12px 0 0;max-width:var(--pd-measure);color:var(--muted);font-size:1.0625rem;line-height:1.66}
 .pd-lede a{color:var(--accent)}
 .pd-cards{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pd-cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -340,10 +340,10 @@ img{max-width:100%}
 .pd-card h3{margin:0;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:0;line-height:1.35}
 .pd-card p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6}
 .pd-card p a{color:var(--accent)}
-.pd-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.pd-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
 .pd-split-lead{position:sticky;top:96px}
 .pd-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pd-steps li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:18px 20px;background:var(--surface);border-radius:var(--radius)}
+.pd-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:18px 20px;background:var(--surface);border-radius:var(--radius)}
 .pd-step-num{font-family:var(--font-display);font-size:1.375rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
 .pd-steps h3{margin:0 0 4px;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;line-height:1.35}
 .pd-steps p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6}
@@ -369,7 +369,7 @@ img{max-width:100%}
 
 .pd-closing{background:var(--secondary);color:var(--field-ink);padding-block:clamp(44px,6vw,64px)}
 .pd-closing-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.pd-closing p{margin:0;font-family:var(--font-display);font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.01em;max-width:30ch;line-height:1.25;color:#fff}
+.pd-closing p{margin:0;font-family:var(--font-display);font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:600;letter-spacing:-.01em;max-width:40ch;line-height:1.25;color:#fff}
 /* Links inside the closing sentence sit on the dark band: the band's own
    light ink with an underline, like the other dark-band links (.pd-band). */
 .pd-closing p a{color:#F6DCE1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -397,7 +397,7 @@ img{max-width:100%}
 /* ---------- document pages: privacy, terms, refunds, cookies ---------- */
 .doc-head h1{max-width:var(--pd-measure)}
 .doc-head .pd-wrap{max-width:calc(var(--pd-measure) + 48px);margin-inline:auto}
-.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
+.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:var(--pd-measure);margin:0}
 /* The contents index leads above the reading column on every width: a short
    index beside a long document left a mostly empty column beside it, which
    read as a layout accident rather than breathing room. */
@@ -436,7 +436,7 @@ img{max-width:100%}
 /* ---------- pricing ---------- */
 .pricing-head{text-align:center}
 .pricing-head h1{max-width:var(--pd-measure);margin:0 auto}
-.pricing-lede{max-width:var(--pd-measure);margin:0 auto;color:#3A3336;font-size:1.0625rem;line-height:1.62;text-wrap:balance}
+.pricing-lede{max-width:var(--pd-measure);margin:0 auto;color:#3A3336;font-size:1.0625rem;line-height:1.62}
 .pricing-plans{padding-block:var(--space-section)}
 .plan-switch-wrap{display:grid;gap:8px;justify-items:center;margin-bottom:clamp(20px,3vw,30px)}
 .plan-switch{display:inline-flex;gap:4px;padding:4px;background:#EFEEE9;border:2px solid #D9D5CE;border-radius:999px}
@@ -495,7 +495,7 @@ img{max-width:100%}
 
 /* ---------- about ---------- */
 .about-head-text h1{max-width:var(--pd-measure)}
-.about-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
+.about-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0}
 .about-figure{max-width:640px;margin:0}
 .about-figure img{width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;border-radius:var(--radius);display:block;background:#C9CCCE}
 .about-body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,3.4vw,38px);padding-block:var(--space-section) clamp(44px,6vw,72px)}
@@ -507,7 +507,7 @@ img{max-width:100%}
 .about-list li::before{content:"\u2014";position:absolute;left:0;color:var(--accent)}
 
 /* ---------- contact ---------- */
-.contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
+.contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0}
 .contact-body{padding-block:var(--space-section) clamp(40px,6vw,64px)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,44px);align-items:start}
 @media(min-width:960px){.contact-grid{grid-template-columns:minmax(0,1fr) minmax(340px,500px)}}
@@ -537,7 +537,7 @@ img{max-width:100%}
 .contact-what ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;font-size:.9375rem;line-height:1.55;max-width:var(--pd-measure)}
 
 /* ---------- account ---------- */
-.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
+.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0}
 
 /* One head for the inner pages: the tool pages (.hero), pricing, the
    documents, about, contact and account open on the same band — one
