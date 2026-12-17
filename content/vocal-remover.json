@@ -19,7 +19,7 @@
     {
       "id": "what-it-returns",
       "title": "What you get back",
-      "body": "Two stems by default, and four when you want drums and bass as separate files.",
+      "body": "Two stems by default, and four when you want drums and bass as separate files. The method behind them — [how vocal separation works 人声分离原理](/how-vocal-separation-works/) — is explained step by step in the guide.",
       "diagram": true,
       "items": [
         {

@@ -79,7 +79,7 @@
     {
       "id": "song-to-instrumental",
       "title": "How a song becomes an instrumental: the full process",
-      "body": "Making an instrumental from a song is four steps, and every one of them runs on this page in Instrumental Maker: pick the song, the browser splits it on the spot, you read the vocal-share number, then you download the WAV or MP3. The model doing the pulling apart is Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs), and it never sees your file — it runs inside your tab.",
+      "body": "Making an instrumental from a song is four steps, and every one of them runs on this page in Instrumental Maker: pick the song, the browser splits it on the spot, you read the vocal-share number, then you download the WAV or MP3. The model doing the pulling apart is Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs), and it never sees your file — it runs inside your tab. The page on [how vocal separation works 人声分离原理](/how-vocal-separation-works/) walks through what the model estimates, step by step.",
       "steps": [
         {
           "title": "Pick the song",
