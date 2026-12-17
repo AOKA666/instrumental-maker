@@ -224,6 +224,8 @@ img{max-width:100%}
 .hero-tool{max-width:960px;margin:0 auto}
 .hero-note{max-width:var(--pd-measure);margin:18px auto 0;color:var(--muted);font-size:.9375rem;line-height:1.66}
 .hero-note a{color:var(--accent)}
+.hero-cta{display:flex;justify-content:center;margin-top:24px}
+.hero-cta .st-primary{display:inline-flex;align-items:center;text-decoration:none}
 
 /* ---------- the tool ---------- */
 .st-card{background:var(--surface);border-radius:calc(var(--radius) + 8px);padding:clamp(16px,2.6vw,26px);display:grid;gap:18px;box-shadow:0 1px 0 rgba(26,20,23,.04)}
