@@ -90,19 +90,19 @@
       "items": [
         {
           "title": "The model",
-          "body": "Demucs is an open-source separation model first released by Meta's research team, and [the Demucs project](https://github.com/facebookresearch/demucs) documents the four stems it was trained to find."
+          "body": "Demucs, Meta's open-source separation model — [the project](https://github.com/facebookresearch/demucs) documents the four stems it trained to find."
         },
         {
           "title": "How it works",
-          "body": "[How vocal separation works](/how-vocal-separation-works/) goes into how the model estimates the voice, and which mixes come out clean."
+          "body": "[How vocal separation works](/how-vocal-separation-works/) explains how the voice is estimated and which mixes come out clean."
         },
         {
           "title": "Keeping the backing track",
-          "body": "If the backing track is the half you keep, the [karaoke version maker](/karaoke-version-maker/) covers that use end to end, with the vocal-share check to run before you download."
+          "body": "The [karaoke version maker](/karaoke-version-maker/) covers keeping the backing track, with the vocal-share check to run before you download."
         },
         {
           "title": "Why hard mixes leave traces",
-          "body": "The model estimates what belongs to the voice rather than deleting a known track, so no vocal remover escapes every hard mix without a trace."
+          "body": "The model estimates what belongs to the voice, so the hardest mixes can still leave traces."
         }
       ],
       "table": {
