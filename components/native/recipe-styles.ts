@@ -334,7 +334,7 @@ img{max-width:100%}
 .pd-section{padding-block:var(--space-section)}
 .pd-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .pd-section h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;max-width:var(--pd-measure);text-wrap:balance}
-.pd-lede{margin:12px 0 0;max-width:min(880px,80ch);color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
+.pd-lede{margin:12px 0 0;max-width:min(760px,68ch);color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
 .pd-lede a{color:var(--accent)}
 .pd-cards{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pd-cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -354,7 +354,7 @@ img{max-width:100%}
 .pd-steps h3{margin:0 0 4px;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;line-height:1.35;text-wrap:balance}
 .pd-steps p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6;text-wrap:pretty}
 .pd-steps .pd-step-key{color:var(--text);font-weight:650}
-.pd-steps .pd-step-detail{margin-top:8px}
+.pd-steps .pd-step-detail{margin-top:12px}
 .pd-band{background:var(--field);color:var(--field-ink)}
 .pd-band h2{color:#FFFFFF}
 .pd-band .pd-lede{color:#E6DCE0}
@@ -564,10 +564,10 @@ img{max-width:100%}
 .account-copy h2{font-size:1.32rem;line-height:1.25;margin:0 0 8px;text-wrap:balance}
 .account-copy p{line-height:1.7;color:#2E2A2C;margin:0;text-wrap:pretty}
 .account-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;line-height:1.6}
-.account-list li{background:var(--surface);border-radius:var(--radius-control);padding:14px 18px;display:grid;gap:3px;align-content:start}
+.account-list li{background:var(--surface);border-radius:var(--radius-control);padding:14px 18px;display:grid;gap:8px;align-content:start}
 .account-list strong{display:block}
 .account-list .account-key{color:#2E2A2C}
-.account-list .account-detail{color:var(--muted);font-size:.9375rem;margin-top:8px}
+.account-list .account-detail{color:var(--muted);font-size:.9375rem;margin-top:12px}
 
 @media (max-width:560px){
 .doc-table{min-width:0}

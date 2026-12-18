@@ -42,9 +42,9 @@
       "table": {
         "head": ["The song", "Vocal-share reading", "What the instrumental is like"],
         "rows": [
-          ["A typical full-band mix", "Inside the 18–34% reference range", "The usual clean result: ready to use, at most a faint vocal colour under loud lines."],
+          ["A typical full-band mix", "Inside the 18–34% reference range", "Ready to use as it lands — the clean result the reference band describes."],
           ["A vocal-forward mix — the site's own test track", "73.3%", "Above the reference range, so expect some residue; the [measured walkthrough](/how-vocal-separation-works/) shows every number from this split."],
-          ["A sparse mix with a quiet vocal", "Near the bottom of the range", "The vocal comes out nearly whole, and the backing sits close to a purpose-made karaoke track."]
+          ["A sparse mix with a quiet vocal", "Near the bottom of the range", "The cleanest of the three readings: the vocal barely registers in the backing."]
         ]
       }
     },
@@ -55,15 +55,15 @@
       "items": [
         {
           "title": "Read the vocal share first",
-          "body": "An above-range reading predicts residue before you press play, so check the number on the finished split before anything else."
+          "body": "An above-range reading predicts residue before you press play, so check the number first."
         },
         {
           "title": "Listen once at the busiest passage",
-          "body": "Jump to the loudest verse or chorus: a faint ghost under the band means the split under-removed, while dulled cymbals or hollow gaps mean it removed too much."
+          "body": "A faint ghost under the loudest chorus means the split under-removed; dulled cymbals mean it removed too much."
         },
         {
           "title": "Change the input, not the run",
-          "body": "The same file splits the same way every time, so re-running it will not clean anything up. The four-stem mode, or a WAV instead of a heavily compressed MP3, is what actually moves the reading."
+          "body": "Re-running the same file changes nothing; four-stem mode or a WAV source is what moves the reading."
         }
       ]
     },
@@ -245,7 +245,7 @@
   "faq": [
     {
       "question": "How long a song can I split?",
-      "answer": "Songs up to 8 minutes split in your browser, which is the free path. A cloud split on a paid plan handles longer songs; the exact cap for each plan sits in the plan comparison."
+      "answer": "Songs up to 8 minutes split in your browser, which is the free path. A longer recording can be cut into sections and split one by one; a cloud split on a paid plan handles longer songs, with each plan's cap in the plan comparison."
     },
     {
       "question": "Can I make an instrumental online without uploading the song?",
@@ -254,10 +254,6 @@
     {
       "question": "Is the instrumental exactly the song's own backing track?",
       "answer": "It is a separation, not the studio's own instrumental file. The model estimates what the vocal contributed and removes it, which comes out clean on most modern mixes; the vocal-share reading after each split tells you how yours turned out before you download."
-    },
-    {
-      "question": "How long can a song be when I make an instrumental?",
-      "answer": "Up to 8 minutes in one browser split. A longer recording can be cut into sections and split one by one — most songs people make instrumentals from fit well inside the limit."
     }
   ],
   "schema": {
