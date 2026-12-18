@@ -333,8 +333,8 @@ img{max-width:100%}
 /* ---------- sections ---------- */
 .pd-section{padding-block:var(--space-section)}
 .pd-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.pd-section h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;max-width:var(--pd-measure)}
-.pd-lede{margin:12px 0 0;max-width:min(880px,100%);color:var(--muted);font-size:1.0625rem;line-height:1.66}
+.pd-section h2{font-size:clamp(1.5rem,2.6vw,2rem);margin:0;max-width:var(--pd-measure);text-wrap:balance}
+.pd-lede{margin:12px 0 0;max-width:min(880px,80ch);color:var(--muted);font-size:1.0625rem;line-height:1.66;text-wrap:balance}
 .pd-lede a{color:var(--accent)}
 .pd-cards{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pd-cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -342,18 +342,19 @@ img{max-width:100%}
 .pd-cards-3 .pd-card:last-child p{max-width:var(--pd-measure)}
 .pd-cards-4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pd-card{background:var(--surface);border-radius:var(--radius);padding:20px 20px 22px;display:grid;gap:6px;align-content:start}
-.pd-card h3{margin:0;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:0;line-height:1.35}
-.pd-card p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6}
+.pd-card h3{margin:0;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;letter-spacing:0;line-height:1.35;text-wrap:balance}
+.pd-card p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6;text-wrap:pretty}
 .pd-card p a{color:var(--accent)}
+.pd-card .pd-card-key{color:var(--text);font-weight:650}
 .pd-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .pd-split-lead{position:sticky;top:96px}
 .pd-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .pd-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:18px 20px;background:var(--surface);border-radius:var(--radius)}
 .pd-step-num{font-family:var(--font-display);font-size:1.375rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
-.pd-steps h3{margin:0 0 4px;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;line-height:1.35}
-.pd-steps p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6}
+.pd-steps h3{margin:0 0 4px;font-family:var(--font-body);font-size:1.0625rem;font-weight:700;line-height:1.35;text-wrap:balance}
+.pd-steps p{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.6;text-wrap:pretty}
 .pd-steps .pd-step-key{color:var(--text);font-weight:650}
-.pd-steps .pd-step-detail{margin-top:2px}
+.pd-steps .pd-step-detail{margin-top:8px}
 .pd-band{background:var(--field);color:var(--field-ink)}
 .pd-band h2{color:#FFFFFF}
 .pd-band .pd-lede{color:#E6DCE0}
@@ -371,7 +372,7 @@ img{max-width:100%}
 .pd-faq summary::-webkit-details-marker{display:none}
 .pd-faq summary::after{content:"";position:absolute;right:2px;top:50%;width:9px;height:9px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:translateY(-70%) rotate(45deg);transition:transform .18s var(--ease)}
 .pd-faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
-.pd-faq p{margin:0;padding:0 0 16px;color:var(--muted);max-width:var(--pd-measure);font-size:.9688rem;line-height:1.65}
+.pd-faq p{margin:0;padding:0 0 16px;color:var(--muted);max-width:var(--pd-measure);font-size:.9688rem;line-height:1.65;text-wrap:pretty}
 .pd-faq p a{color:var(--accent)}
 
 .pd-closing{background:var(--secondary);color:var(--field-ink);padding-block:clamp(44px,6vw,64px)}
@@ -404,7 +405,7 @@ img{max-width:100%}
 /* ---------- document pages: privacy, terms, refunds, cookies ---------- */
 .doc-head h1{max-width:var(--pd-measure)}
 .doc-head .pd-wrap{max-width:calc(var(--pd-measure) + 48px);margin-inline:auto}
-.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:var(--pd-measure);margin:0}
+.doc-lede{font-size:1.0625rem;line-height:1.65;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
 /* The contents index leads above the reading column on every width: a short
    index beside a long document left a mostly empty column beside it, which
    read as a layout accident rather than breathing room. */
@@ -416,7 +417,7 @@ img{max-width:100%}
 .doc-toc a[aria-current="page"],.doc-toc a[aria-current="true"]{color:var(--accent);border-color:var(--accent);font-weight:600}
 .doc-body{display:grid;gap:clamp(20px,2.6vw,28px);grid-template-columns:minmax(0,1fr);min-width:0;max-width:var(--pd-measure)}
 .doc-body h2{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.25;margin:0 0 10px;text-wrap:balance}
-.doc-body p{line-height:1.7;color:#2E2A2C;margin:0;max-width:var(--pd-measure)}
+.doc-body p{line-height:1.7;color:#2E2A2C;margin:0;max-width:var(--pd-measure);text-wrap:pretty}
 .doc-body p + p{margin-top:12px}
 .doc-list{margin:0;padding-left:22px;display:grid;gap:8px;line-height:1.6;max-width:var(--pd-measure)}
 .doc-list:not(.doc-list-numbered){list-style:disc}
@@ -538,12 +539,12 @@ img{max-width:100%}
    to the intrinsic width of the .doc-defs grid item, which still computes the
    desktop two-column fit and overflows the phone container (min-width:0). */
 .contact-what{display:grid;gap:8px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
-.contact-what h2{font-size:1.15rem;margin:0}
-.contact-what p{line-height:1.65;color:#2E2A2C;max-width:var(--pd-measure);margin:0}
-.contact-what ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;font-size:.9375rem;line-height:1.55;max-width:var(--pd-measure)}
+.contact-what h2{font-size:1.15rem;margin:0;text-wrap:balance}
+.contact-what p{line-height:1.65;color:#2E2A2C;max-width:var(--pd-measure);margin:0;text-wrap:pretty}
+.contact-what ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;font-size:.9375rem;line-height:1.55;max-width:var(--pd-measure);text-wrap:pretty}
 
 /* ---------- account ---------- */
-.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0}
+.account-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0;text-wrap:balance}
 
 /* One head for the inner pages: the tool pages (.hero), pricing, the
    documents, about, contact and account open on the same band — one
@@ -560,13 +561,13 @@ img{max-width:100%}
 @media(min-width:960px){.account-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
 .account-panel{background:var(--surface);border:2px solid #E2DED7;border-radius:var(--radius);padding:22px 24px;align-self:start}
 .account-copy{display:grid;gap:clamp(20px,2.6vw,28px);max-width:var(--pd-measure)}
-.account-copy h2{font-size:1.32rem;line-height:1.25;margin:0 0 8px}
-.account-copy p{line-height:1.7;color:#2E2A2C;margin:0}
+.account-copy h2{font-size:1.32rem;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+.account-copy p{line-height:1.7;color:#2E2A2C;margin:0;text-wrap:pretty}
 .account-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;line-height:1.6}
 .account-list li{background:var(--surface);border-radius:var(--radius-control);padding:14px 18px;display:grid;gap:3px;align-content:start}
 .account-list strong{display:block}
 .account-list .account-key{color:#2E2A2C}
-.account-list .account-detail{color:var(--muted);font-size:.9375rem;margin-top:2px}
+.account-list .account-detail{color:var(--muted);font-size:.9375rem;margin-top:8px}
 
 @media (max-width:560px){
 .doc-table{min-width:0}

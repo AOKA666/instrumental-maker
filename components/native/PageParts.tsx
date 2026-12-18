@@ -273,9 +273,7 @@ export function Sections({ sections }: { sections: ContentSection[] }) {
                         <li className="pd-card" key={item.title}>
                           <h3>{item.title}</h3>
                           {item.body ? (
-                            <p>
-                              <Rich text={item.body} />
-                            </p>
+                            <SplitBody body={item.body} keyClass="pd-card-key" detailClass="pd-card-detail" />
                           ) : null}
                         </li>
                       ))}
