@@ -21,7 +21,7 @@ export type ContentSection = {
   steps?: ContentStep[];
   table?: ContentTable;
   image?: SectionFigure;
-  diagram?: boolean;
+  diagram?: boolean | "stems";
 };
 export type FaqEntry = { question: string; answer: string };
 
@@ -46,24 +46,72 @@ export function Rich({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
+/** Split a long body at its first sentence: the key line reads first, the rest sits under it. */
+export function splitBody(body: string): [string, string | null] {
+  const m = /^(.{30,}?[.!?])(?:\s+)(\S[\s\S]*)$/.exec(body);
+  return m ? [m[1], m[2]] : [body, null];
+}
+
+/** A step or list body as a scannable key line plus muted detail. */
+export function SplitBody({
+  body,
+  keyClass,
+  detailClass,
+}: {
+  body: string;
+  keyClass: string;
+  detailClass: string;
+}) {
+  const [key, rest] = splitBody(body);
+  if (!rest) {
+    return (
+      <p className={keyClass}>
+        <Rich text={body} />
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className={keyClass}>
+        <Rich text={key} />
+      </p>
+      <p className={detailClass}>
+        <Rich text={rest} />
+      </p>
+    </>
+  );
+}
+
+function waveBars(
+  n: number,
+  seed: number,
+  y: number,
+  h: number,
+  fill: string,
+  x0 = 6,
+  step = 18,
+  w = 10,
+) {
+  return Array.from({ length: n }, (_, i) => {
+    const t = Math.abs(Math.sin((i + seed) * 1.7));
+    const bh = h * (0.25 + 0.75 * t);
+    return (
+      <rect
+        key={`${seed}-${i}`}
+        x={x0 + i * step}
+        y={y + (h - bh) / 2}
+        width={w}
+        height={bh}
+        rx={w / 2}
+        fill={fill}
+      />
+    );
+  });
+}
+
 /** A waveform pulled apart into stems, drawn in code — the scanning visitor's anchor. */
 function WaveSplitDiagram() {
-  const bars = (n: number, seed: number, y: number, h: number, fill: string) =>
-    Array.from({ length: n }, (_, i) => {
-      const t = Math.abs(Math.sin((i + seed) * 1.7));
-      const bh = h * (0.25 + 0.75 * t);
-      return (
-        <rect
-          key={`${seed}-${i}`}
-          x={i * 18 + 6}
-          y={y + (h - bh) / 2}
-          width={10}
-          height={bh}
-          rx={5}
-          fill={fill}
-        />
-      );
-    });
+  const bars = waveBars;
   return (
     <svg
       className="pd-wave"
@@ -91,6 +139,49 @@ function WaveSplitDiagram() {
         instrumental stem
       </text>
       {bars(38, 9, 170, 40, "var(--wave-inst)")}
+    </svg>
+  );
+}
+
+/** Two stems against four, drawn in code — the choosing visitor's anchor. */
+function StemsDiagram() {
+  return (
+    <svg
+      className="pd-wave"
+      viewBox="0 0 720 280"
+      role="img"
+      aria-label="Diagram: a two-stem split returns vocals and instrumental; a four-stem split returns vocals, drums, bass and other"
+    >
+      <text x="6" y="16" className="pd-wave-head">
+        two stems
+      </text>
+      <text x="6" y="52" className="pd-wave-label">
+        vocals
+      </text>
+      {waveBars(38, 3, 34, 24, "var(--wave-vocal)", 130, 15, 8)}
+      <text x="6" y="84" className="pd-wave-label">
+        instrumental
+      </text>
+      {waveBars(38, 7, 66, 24, "var(--wave-inst)", 130, 15, 8)}
+      <text x="6" y="136" className="pd-wave-head">
+        four stems
+      </text>
+      <text x="6" y="172" className="pd-wave-label">
+        vocals
+      </text>
+      {waveBars(38, 11, 154, 20, "var(--wave-vocal)", 130, 15, 8)}
+      <text x="6" y="204" className="pd-wave-label">
+        drums
+      </text>
+      {waveBars(38, 15, 186, 20, "#8A5A2B", 130, 15, 8)}
+      <text x="6" y="236" className="pd-wave-label">
+        bass
+      </text>
+      {waveBars(38, 19, 218, 20, "#4A5A8A", 130, 15, 8)}
+      <text x="6" y="268" className="pd-wave-label">
+        other
+      </text>
+      {waveBars(38, 23, 250, 20, "#7A7369", 130, 15, 8)}
     </svg>
   );
 }
@@ -161,9 +252,7 @@ export function Sections({ sections }: { sections: ContentSection[] }) {
                         <div>
                           <h3>{step.title}</h3>
                           {step.body ? (
-                            <p>
-                              <Rich text={step.body} />
-                            </p>
+                            <SplitBody body={step.body} keyClass="pd-step-key" detailClass="pd-step-detail" />
                           ) : null}
                         </div>
                       </li>
@@ -194,7 +283,11 @@ export function Sections({ sections }: { sections: ContentSection[] }) {
                   ) : null}
                 </>
               )}
-              {section.diagram ? (
+              {section.diagram === "stems" ? (
+                <figure className="pd-figure pd-figure-diagram">
+                  <StemsDiagram />
+                </figure>
+              ) : section.diagram ? (
                 <figure className="pd-figure pd-figure-diagram">
                   <WaveSplitDiagram />
                 </figure>

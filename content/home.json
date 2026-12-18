@@ -46,7 +46,7 @@
       "items": [
         {
           "title": "On your device",
-          "body": "No account, no count and no waiting for a queue. It strains a phone's memory on four stems."
+          "body": "No account, no count and no waiting for a queue."
         },
         {
           "title": "On our server",
@@ -141,7 +141,8 @@
           "title": "Which one to pick",
           "body": "Two stems to sing or play along; four stems when you want to change what the instrumental contains. Four-stem mode asks more of a phone's memory, so a laptop or a short song is the safer case there."
         }
-      ]
+      ],
+      "diagram": "stems"
     },
     {
       "id": "vocal-share",

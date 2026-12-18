@@ -2,6 +2,7 @@
 // approves, in the content file's order.
 
 import content from "@/content/home.json";
+import type { ContentSection } from "./PageParts";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import StemTool from "./StemTool";
@@ -29,10 +30,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <Sections sections={content.sections} />
+        <Sections sections={content.sections as ContentSection[]} />
         <Faq entries={content.faq} />
         <Closing
-          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/), the [karaoke version maker](/karaoke-version-maker/) for the sing-along half, and the [stem splitter](/stem-splitter/) guide for four stems with drums and bass on their own."
+          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/), the [karaoke version maker](/karaoke-version-maker/) for the sing-along half, and the [stem splitter](/stem-splitter/) guide for drums and bass on their own."
           label="Split another song"
         />
       </main>
