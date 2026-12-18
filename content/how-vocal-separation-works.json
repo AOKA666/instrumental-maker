@@ -18,7 +18,7 @@
     {
       "id": "what-separation-is-doing",
       "title": "Why a mixed song cannot simply be unmuted",
-      "body": "A released song is one mixed file. The vocal is not stored on its own track, so there is nothing to mute or lift out. Everything you hear is blended together in the same waveform, which is why separation has to estimate rather than extract. If a stage recording really had separate tracks, you would not need a separation tool at all."
+      "body": "A released song is one mixed file. The vocal is not stored on its own track, so there is nothing to mute or lift out. Everything you hear is blended together in the same waveform, which is why separation has to estimate rather than extract — the same estimate that runs when you [remove vocals](/vocal-remover/) from a song in the browser. If a stage recording really had separate tracks, you would not need a separation tool at all."
     },
     {
       "id": "how-the-model-runs",

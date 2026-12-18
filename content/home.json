@@ -19,7 +19,7 @@
     {
       "id": "make-instrumental-three-steps",
       "title": "The short answer: three steps from a song to an instrumental",
-      "body": "You use this site's tool on this page: it splits the song into instrumental and vocals in your browser, shows the vocal share, and downloads WAV or MP3. The full walkthrough is in [how a song becomes an instrumental](#how-it-works).",
+      "body": "You use this site's tool on this page: it splits the song into instrumental and vocals in your browser, shows the vocal share, and downloads WAV or MP3. The full walkthrough is in [how a song becomes an instrumental](#how-it-works); when the singing is the only part you want gone, the same split is what [remove vocals](/vocal-remover/) does.",
       "steps": [
         {
           "title": "Drop the song in",
