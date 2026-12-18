@@ -39,7 +39,25 @@
     {
       "id": "manage-plan",
       "title": "Manage or cancel your plan",
-      "body": "The “Manage subscription” link in the account menu and the “Manage or cancel your plan” link on the [pricing page](/pricing/) both lead to this section. To stop a plan's renewal, use the cancel link in the receipt the payment provider issued for your latest charge — the provider handles the cancellation itself. If you cannot find the receipt, [contact us](/contact/) from the address you signed in with and we will cancel the plan for you. The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made. Refunds follow the [refund and cancellation policy](/refund-policy/)."
+      "body": "The “Manage subscription” link in the account menu and the “Manage or cancel your plan” link on the [pricing page](/pricing/) both lead to this section. Cancelling itself is handled by the payment provider:",
+      "items": [
+        {
+          "title": "Cancel from the receipt",
+          "body": "Use the cancel link in the receipt the payment provider issued for your latest charge — the provider handles the cancellation itself."
+        },
+        {
+          "title": "Cannot find the receipt?",
+          "body": "[Contact us](/contact/) from the address you signed in with and we will cancel the plan for you."
+        },
+        {
+          "title": "What cancelling changes",
+          "body": "The plan stays active to the end of the period you have paid for, its cloud splits keep resetting until that date, and no further charge is made."
+        },
+        {
+          "title": "Refunds",
+          "body": "Refunds follow the [refund and cancellation policy](/refund-policy/)."
+        }
+      ]
     },
     {
       "id": "splits-and-receipts",
