@@ -2,7 +2,7 @@
   "title": "Instrumental Maker – Split Any Song into Stems Online",
   "description": "Split a song into vocals and an instrumental version in your browser, download WAV or MP3 stems, and see the vocal share. No sign-up to start.",
   "h1": "Instrumental Maker",
-  "heroText": "Pick a song and listen to vocals and instrumental apart — the finished split is ready to download as WAV or MP3 the moment it lands.",
+  "heroText": "Use the tool below to split your song into an instrumental and vocals in your browser — it shows the vocal share and downloads WAV or MP3.",
   "ctas": [
     {
       "label": "Split my song",
@@ -16,6 +16,76 @@
     }
   ],
   "sections": [
+    {
+      "id": "make-instrumental-three-steps",
+      "title": "The short answer: three steps from a song to an instrumental",
+      "body": "You use this site's tool on this page: it splits the song into instrumental and vocals in your browser, shows the vocal share, and downloads WAV or MP3. The full walkthrough is in [how a song becomes an instrumental](#how-it-works).",
+      "steps": [
+        {
+          "title": "Drop the song in",
+          "body": "Pick an MP3, WAV, M4A or OGG from your device. The split runs in your browser tab, so nothing uploads and no account is needed."
+        },
+        {
+          "title": "Read the vocal share",
+          "body": "When the split lands, the page shows what share of the song's energy sits in the vocal stem — your first read on how clean the backing came out."
+        },
+        {
+          "title": "Download the instrumental",
+          "body": "Take the backing track as WAV for editing or MP3 for a lighter file, watermark-free."
+        }
+      ]
+    },
+    {
+      "id": "vocal-share-examples",
+      "title": "Worked examples: vocal-share readings beside the reference range",
+      "body": "The tool measures an 18–34% vocal share on its reference songs, so a reading is judged against that band. Three cases show what the number means in practice.",
+      "table": {
+        "head": ["The song", "Vocal-share reading", "What the instrumental is like"],
+        "rows": [
+          ["A typical full-band mix", "Inside the 18–34% reference range", "The usual clean result: ready to use, at most a faint vocal colour under loud lines."],
+          ["A vocal-forward mix — the site's own test track", "73.3%", "Above the reference range, so expect some residue; the [measured walkthrough](/how-vocal-separation-works/) shows every number from this split."],
+          ["A sparse mix with a quiet vocal", "Near the bottom of the range", "The vocal comes out nearly whole, and the backing sits close to a purpose-made karaoke track."]
+        ]
+      }
+    },
+    {
+      "id": "vocal-not-clean",
+      "title": "If the vocal is still audible: what to check first",
+      "body": "Residue in a backing track is usually readable before you blame the tool. Work down this list in order.",
+      "items": [
+        {
+          "title": "Read the vocal share first",
+          "body": "An above-range reading predicts residue before you press play, so check the number on the finished split before anything else."
+        },
+        {
+          "title": "Listen once at the busiest passage",
+          "body": "Jump to the loudest verse or chorus: a faint ghost under the band means the split under-removed, while dulled cymbals or hollow gaps mean it removed too much."
+        },
+        {
+          "title": "Change the input, not the run",
+          "body": "The same file splits the same way every time, so re-running it will not clean anything up. The four-stem mode, or a WAV instead of a heavily compressed MP3, is what actually moves the reading."
+        }
+      ]
+    },
+    {
+      "id": "after-the-instrumental",
+      "title": "Once the instrumental is done: the next thing to do",
+      "body": "A finished backing track is the middle of the job, not the end. Pick the follow-up that matches what you are making.",
+      "items": [
+        {
+          "title": "Turn it into a sing-along",
+          "body": "The [karaoke version maker](/karaoke-version-maker/) takes the same split further: it is the guide for making a backing track you can rehearse and perform over."
+        },
+        {
+          "title": "Go deeper than two stems",
+          "body": "When drums or bass need their own fader, the [stem splitter](/stem-splitter/) guide explains two-stem versus multitrack separation and which output fits the job."
+        },
+        {
+          "title": "Understand what the numbers mean",
+          "body": "[How vocal separation works](/how-vocal-separation-works/) shows the model's own measurements on a real song, with the full split table to check your own reading against."
+        }
+      ]
+    },
     {
       "id": "what-you-get",
       "title": "What comes out",
