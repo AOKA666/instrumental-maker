@@ -5,7 +5,7 @@
 import content from "@/content/account.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { AccountArea } from "@/components/AccountArea";
-import { Closing, Rich } from "./PageParts";
+import { Closing, Rich, SplitBody } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
 
 type Item = { title: string; body?: string };
@@ -51,10 +51,7 @@ export default function AccountPage() {
                         <li key={item.title}>
                           <strong>{item.title}</strong>
                           {item.body ? (
-                            <>
-                              {" — "}
-                              <Rich text={item.body} />
-                            </>
+                            <SplitBody body={item.body} keyClass="account-key" detailClass="account-detail" />
                           ) : null}
                         </li>
                       ))}
