@@ -292,6 +292,11 @@ export default function StemTool({ t }: { t: UiStrings }) {
           const frames = 44100;
           left = new Float32Array(frames);
           right = new Float32Array(frames);
+        } else if (/took too long/i.test(message)) {
+          // The engine's 20-second decode deadline: the device could not keep
+          // up, so the message points at retrying rather than at the file.
+          fail(t.toolErrorDecodeSlow);
+          return;
         } else {
           fail(t.toolErrorDecode);
           return;
@@ -302,7 +307,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
       }
     }
     if (stopRef.current) {
+      // Stop is honoured, but the visitor sees why the tool went quiet.
       setPhase("idle");
+      setProgress(null);
+      setNotice(t.toolStopped);
       return;
     }
     setPhase("working");
@@ -618,9 +626,16 @@ export default function StemTool({ t }: { t: UiStrings }) {
           </p>
         ) : null}
         {error ? (
-          <p className="st-error" role="alert">
-            {error}
-          </p>
+          <div className="st-error-row">
+            <p className="st-error" role="alert">
+              {error}
+            </p>
+            {file ? (
+              <button type="button" className="st-secondary" data-tool-retry onClick={() => void runSplit()}>
+                {t.toolTryAgain}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

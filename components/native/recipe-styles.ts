@@ -267,6 +267,8 @@ img{max-width:100%}
 .st-notice,.st-error{margin:0;font-size:.9063rem;padding:10px 12px;border-radius:var(--radius-control)}
 .st-notice{background:var(--well);color:var(--muted)}
 .st-error{background:#F6E2E2;color:#5A1122;font-weight:550}
+.st-error-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st-error-row .st-error{flex:1 1 auto}
 
 .st-output:empty{display:none}
 .st-working{display:grid;gap:12px;padding:18px;border-radius:var(--radius);background:var(--well)}
