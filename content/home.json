@@ -19,11 +19,11 @@
     {
       "id": "make-instrumental-three-steps",
       "title": "The short answer: three steps from a song to an instrumental",
-      "body": "You use this site's tool on this page: it splits the song into instrumental and vocals in your browser, shows the vocal share, and downloads WAV or MP3. The full walkthrough is in [how a song becomes an instrumental](#how-it-works); when the singing is the only part you want gone, the same split is what [remove vocals](/vocal-remover/) does.",
+      "body": "The three steps below are the whole job; the [full walkthrough](#how-it-works) unpacks them one by one, and the [worked examples](#vocal-share-examples) show real readings beside the reference range. When the singing is the only part you want gone, the same split is what [remove vocals](/vocal-remover/) does.",
       "steps": [
         {
           "title": "Drop the song in",
-          "body": "Pick an MP3, WAV, M4A or OGG from your device. The split runs in your browser tab, so nothing uploads and no account is needed."
+          "body": "Pick a song from your device — drop it on the card or use the file picker. The split runs in your browser tab, so nothing uploads and no account is needed."
         },
         {
           "title": "Read the vocal share",
@@ -101,7 +101,7 @@
         },
         {
           "title": "Split time and vocal share",
-          "body": "How long the split took, and what share of the song's energy sits in the vocal stem."
+          "body": "Both are measured during your own split — seconds on the clock, a percentage for the vocal share — so they describe your song and your machine, not a database entry."
         },
         {
           "title": "A range to compare against",
@@ -173,11 +173,11 @@
     {
       "id": "how-it-works",
       "title": "How a song becomes an instrumental: the full process",
-      "body": "Making an instrumental from a song is four steps, and every one of them runs on this page in Instrumental Maker: pick the song, the browser splits it on the spot, you read the vocal-share number, then you download the WAV or MP3. The model doing the pulling apart is Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs), and it never sees your file — it runs inside your tab.",
+      "body": "The pulling apart is done by Demucs, [published by Meta's research team](https://github.com/facebookresearch/demucs) — a neural network trained on full music recordings rather than a frequency filter, which is why it can follow a lead vocal through a dense mix. The four steps below take one song through a split, with what you see at each point.",
       "steps": [
         {
           "title": "Pick the song",
-          "body": "Choose an MP3, WAV, M4A or OGG file from your device. Nothing uploads, so there is no account to make and nothing to sign."
+          "body": "A four-minute song is roughly a 9 MB MP3 at 320 kbps or a 42 MB WAV — the same audio in a heavier container, and either is read straight from your device's disk."
         },
         {
           "title": "The browser splits it on the spot",
@@ -185,11 +185,11 @@
         },
         {
           "title": "Read the vocal-share number",
-          "body": "When the split lands, the tool shows what share of the song's energy sat in the vocal stem, set against the same figure measured on reference songs."
+          "body": "When the split lands, the percentage sits beside the split time under the player; the worked examples above give readings to set it against, from a sparse mix near the bottom of the range to the site's 73.3% test track."
         },
         {
           "title": "Download the WAV or MP3 instrumental",
-          "body": "Play the instrumental back inside the page first, then take it as WAV for editing or MP3 for a lighter file."
+          "body": "Play the instrumental back inside the page first — closing or reloading the tab ends the split, so take the file before you move on."
         }
       ],
       "diagram": true
