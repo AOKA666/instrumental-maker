@@ -33,7 +33,8 @@
           "title": "Download the instrumental",
           "body": "Take the backing track as WAV for editing or MP3 for a lighter file, watermark-free."
         }
-      ]
+      ],
+      "diagram": true
     },
     {
       "id": "vocal-share-examples",
