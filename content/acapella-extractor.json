@@ -21,6 +21,29 @@
       "body": "A released song is one mixed file — the voice and the instruments are blended into a single waveform, so there is no vocal track to simply lift out. An acapella extractor runs a stem separation model over the mix that predicts the vocal and the accompaniment as two separate parts: the vocal stem becomes your acapella, and the accompaniment stem is the instrumental. They are two halves of the same split, not two different jobs — you get both from one run. If you want the full mechanics of how the model makes that estimate, [the guide to vocal separation](/how-vocal-separation-works/) covers it step by step."
     },
     {
+      "id": "vocal-remover-online",
+      "title": "Use it as a free vocal remover online",
+      "body": "Search \"vocal remover\" and you are asking for the same split from the other side: a vocal remover takes the vocal out and hands you the instrumental, while an acapella extractor hands you the vocal. This tool is both — one run gives you each half, so you can remove vocals from a song or keep them, whichever you came for. The steps below are the whole job, start to finish, and every one of them happens [in the vocal remover](/vocal-remover/) on this site.",
+      "steps": [
+        {
+          "title": "Open the vocal remover online",
+          "body": "Open [the vocal remover](/vocal-remover/) in your browser. There is nothing to install and no signup stands between you and the first split."
+        },
+        {
+          "title": "Load the song you want to remove vocals from",
+          "body": "Choose an MP3 or WAV from your device. Pick the cleanest studio version you have — the source mix decides the result."
+        },
+        {
+          "title": "Let the AI vocal remover split it in your browser",
+          "body": "The separation model runs on your device, so the file never leaves it. The free path handles songs up to 8 minutes."
+        },
+        {
+          "title": "Preview, then download the half you came for",
+          "body": "Solo the vocal and the instrumental, then save the acapella, the instrumental or both as WAV or MP3. Every step happens [in the vocal remover](/vocal-remover/) at the top of this page — open it and you are done in a couple of minutes."
+        }
+      ]
+    },
+    {
       "id": "how-to-extract",
       "title": "How you extract one on this site",
       "body": "The whole flow runs in your browser, from load to download. What the browser does inside that split is explained step by step in the guide to [how vocal separation works](/how-vocal-separation-works/).",
@@ -78,6 +101,18 @@
     }
   ],
   "faq": [
+    {
+      "question": "Is this an AI vocal remover?",
+      "answer": "Yes. The separation is done by a trained AI model that predicts which parts of a mix belong to the vocal and which to the instruments — the same approach behind the acapella extractor AI engines on the big services. This one is a free acapella extractor AI that runs entirely in your browser, so the song never leaves your device while the stems are being made. Hear the difference yourself: drop a song [into the vocal remover](/vocal-remover/) at the top of this page."
+    },
+    {
+      "question": "Is this acapella extractor AI free?",
+      "answer": "Yes — you can use this acapella extractor for free. The acapella extractor free online path is the browser path this page describes: no signup, no install, and the file stays on your device. A song up to 8 minutes runs at no cost on the free path; the paid plan exists for the cloud lane when you want longer songs and batches handled on a server. Everything you need to try it is [in the vocal remover](/vocal-remover/) at the top of this page."
+    },
+    {
+      "question": "Is a vocal remover online different from an acapella extractor?",
+      "answer": "No — they are two names for one separation. A vocal remover online tool removes vocals to give you the instrumental; an acapella extractor online tool keeps the vocal and drops the instruments. Because this tool returns both stems from a single split, whichever word you searched, the answer is the same page and the same [on-page extraction tool](/vocal-remover/) — the acapella extractor free AI runs there, whether you came for the vocal or the instrumental."
+    },
     {
       "question": "Is the extracted vocal the singer's original studio recording?",
       "answer": "No. The model estimates the vocal from the mix, so the result is a reconstruction — close on most songs, but never the untouched master take. Judge the vocal stem for the part you need rather than expecting the original."
