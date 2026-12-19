@@ -121,7 +121,7 @@
     {
       "id": "where-it-runs",
       "title": "Where the split happens",
-      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
+      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean. Either way, Instrumental Maker reports the same two measurements — split time and vocal share — so the free and cloud paths can be judged side by side.",
       "items": [
         {
           "title": "On your device",
@@ -145,7 +145,7 @@
     {
       "id": "who-it-is-for",
       "title": "Who splits songs here",
-      "body": "People who play, sing or edit music and want the version without vocals today.",
+      "body": "People who play, sing or edit music and want the version without vocals today. Instrumental Maker was built for exactly that list — one page that answers with a backing track in minutes, not an editing suite to learn on the way.",
       "items": [
         {
           "title": "Players",
