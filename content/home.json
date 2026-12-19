@@ -34,7 +34,15 @@
           "body": "Take the backing track as WAV for editing or MP3 for a lighter file, watermark-free."
         }
       ],
-      "diagram": true
+      "diagram": true,
+      "table": {
+        "head": ["Step", "What you give it", "What comes back"],
+        "rows": [
+          ["1 · Drop the song in", "A song picked from your device", "A split that runs in your browser tab — nothing uploads, no account needed."],
+          ["2 · Read the vocal share", "The finished split", "The share of the song's energy in the vocal stem, judged against the 18–34% reference range."],
+          ["3 · Download the instrumental", "The split's backing stem", "A watermark-free WAV for editing or MP3 for a lighter file."]
+        ]
+      }
     },
     {
       "id": "vocal-share-examples",
