@@ -23,7 +23,7 @@
     {
       "id": "how-to-extract",
       "title": "How you extract one on this site",
-      "body": "The whole flow runs in your browser, from load to download.",
+      "body": "The whole flow runs in your browser, from load to download. What the browser does inside that split is explained step by step in the guide to [how vocal separation works](/how-vocal-separation-works/).",
       "items": [
         {
           "title": "Open the tool and load your song",
