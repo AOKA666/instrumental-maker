@@ -22,7 +22,7 @@
     {
       "id": "how-it-works",
       "title": "Four steps, start to backing track",
-      "body": "There is no account step anywhere in this. You choose a song from your device, the page runs a two-stem split with the vocals on one side and the backing track on the other, you read the vocal-share number and listen to both stems, and you download the accompaniment. Everything happens in your browser — the audio never leaves your machine on the free path.",
+      "body": "There is no account step anywhere in this. You choose a song from your device, the page runs a two-stem split with the vocals on one side and the backing track on the other, you read the vocal-share number and listen to both stems, and you download the accompaniment. Everything happens in your browser — the audio never leaves your machine on the free path. For the mechanics behind that split, [how vocal separation works](/how-vocal-separation-works/) walks through the method.",
       "items": [
         {
           "title": "Pick a song",

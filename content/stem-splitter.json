@@ -52,7 +52,7 @@
     {
       "id": "how-to-split-a-song",
       "title": "How to separate a song",
-      "body": "The device workflow processes audio in your browser, keeps the song on your device and requires no account or app installation.",
+      "body": "The device workflow processes audio in your browser, keeps the song on your device and requires no account or app installation. If you want to know what the browser is actually estimating, the guide to [how vocal separation works](/how-vocal-separation-works/) explains the method behind the split.",
       "items": [
         {
           "title": "Open the homepage tool",
