@@ -141,6 +141,10 @@ export type SiteConfig = {
   title: string;
   description: string;
   brandName: string;
+  /** The real person who wrote the site's pages, supplied by the owner. When
+   * set, every page's JSON-LD names this Person as its author; the site itself
+   * stays the brand's Organization and is never dressed up as the author. */
+  author?: { name: string; url?: string };
   domain: string;
   language: string;
   /** Secondary languages under `/{code}/`; absent or [] renders the exact

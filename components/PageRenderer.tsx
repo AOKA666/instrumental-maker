@@ -153,7 +153,7 @@ function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
 
 function completeJsonLd(
   value: unknown,
-  ctx: { title: string; h1: string; url: string; date: string | null; author: string | null; homeUrl: string; pageType: "AboutPage" | "ContactPage" | "WebPage" | null },
+  ctx: { title: string; h1: string; url: string; date: string | null; author: string | null; personAuthor: { name: string; url: string | null } | null; homeUrl: string; pageType: "AboutPage" | "ContactPage" | "WebPage" | null },
 ): unknown {
   if (Array.isArray(value)) {
     // A HowTo beside the page's own Article describes the same page twice;
@@ -207,8 +207,16 @@ function completeJsonLd(
     });
   }
   const brandAuthor = ctx.author ? { "@type": "Organization", name: ctx.author, url: ctx.homeUrl } : null;
+  // The owner-supplied real author, when the config carries one, is the page's
+  // author; the brand Organization stays the site's identity, never a Person
+  // named after it.
+  const pageAuthor = ctx.personAuthor
+    ? ctx.personAuthor.url
+      ? { "@type": "Person", name: ctx.personAuthor.name, url: ctx.personAuthor.url }
+      : { "@type": "Person", name: ctx.personAuthor.name }
+    : brandAuthor;
   if (types.includes("Article") || types.includes("NewsArticle") || types.includes("BlogPosting")) {
-    if (!node.author && brandAuthor) node.author = brandAuthor;
+    if (!node.author && pageAuthor) node.author = pageAuthor;
     if (!node.datePublished && ctx.date) node.datePublished = ctx.date;
     if (!node.dateModified && ctx.date) node.dateModified = ctx.date;
     node.headline = ctx.h1;
@@ -220,8 +228,8 @@ function completeJsonLd(
         : types.map((type) => (type === "Article" || type === "NewsArticle" || type === "BlogPosting" ? "WebPage" : type));
     }
   }
-  if (types.includes("WebPage") && !node.author && brandAuthor) {
-    node.author = brandAuthor;
+  if (types.includes("WebPage") && !node.author && pageAuthor) {
+    node.author = pageAuthor;
   }
   if (types.includes("WebPage") && !node.dateModified && ctx.date) node.dateModified = ctx.date;
   for (const [key, child] of Object.entries(node)) {
@@ -352,6 +360,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     url: canonical,
     date: lastChecked,
     author: config.brandName || null,
+    personAuthor: config.author?.name ? { name: config.author.name, url: config.author.url || null } : null,
     homeUrl,
     pageType: routePageType(route),
   };
