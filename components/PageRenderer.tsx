@@ -211,7 +211,9 @@ function completeJsonLd(
   // author; the brand Organization stays the site's identity, never a Person
   // named after it.
   const pageAuthor = ctx.personAuthor
-    ? { "@type": "Person", name: ctx.personAuthor.name, url: ctx.personAuthor.url || ctx.homeUrl }
+    ? ctx.personAuthor.url
+      ? { "@type": "Person", name: ctx.personAuthor.name, url: ctx.personAuthor.url }
+      : { "@type": "Person", name: ctx.personAuthor.name }
     : brandAuthor;
   if (types.includes("Article") || types.includes("NewsArticle") || types.includes("BlogPosting")) {
     if (!node.author && pageAuthor) node.author = pageAuthor;
