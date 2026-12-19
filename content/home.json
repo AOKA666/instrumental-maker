@@ -19,7 +19,7 @@
     {
       "id": "make-instrumental-three-steps",
       "title": "The short answer: three steps from a song to an instrumental",
-      "body": "The three steps below are the whole job; the [full walkthrough](#how-it-works) unpacks them one by one, and the [worked examples](#vocal-share-examples) show real readings beside the reference range. When the singing is the only part you want gone, the same split is what [remove vocals](/vocal-remover/) does.",
+      "body": "The three steps below are the whole job; the [full walkthrough](#how-it-works) unpacks them one by one, and the [worked examples](#vocal-share-examples) show real readings beside the reference range. When the singing is the only part you want gone, the same split is what [remove vocals](/vocal-remover/) does. Instrumental Maker keeps all three steps on one page — no wizard to click through and no project to set up before the audio moves.",
       "steps": [
         {
           "title": "Drop the song in",
@@ -98,7 +98,7 @@
     {
       "id": "what-you-get",
       "title": "What comes out",
-      "body": "Every split returns stems you can play one by one and download, plus three measurements for that song.",
+      "body": "Every split returns stems you can play one by one and download, plus three measurements for that song. Instrumental Maker gives each stem its own player and its own download, so you can audition the backing before you take the file.",
       "items": [
         {
           "title": "Vocals and instrumental",
@@ -121,7 +121,7 @@
     {
       "id": "where-it-runs",
       "title": "Where the split happens",
-      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean.",
+      "body": "The free split runs inside your browser tab; a cloud split sends the song to our server and returns the stems faster. A separation model called Demucs does the pulling apart — [How vocal separation works](/how-vocal-separation-works/) explains what the model estimates and which mixes come out clean. Either way, Instrumental Maker reports the same two measurements — split time and vocal share — so the free and cloud paths can be judged side by side.",
       "items": [
         {
           "title": "On your device",
@@ -145,7 +145,7 @@
     {
       "id": "who-it-is-for",
       "title": "Who splits songs here",
-      "body": "People who play, sing or edit music and want the version without vocals today.",
+      "body": "People who play, sing or edit music and want the version without vocals today. Instrumental Maker was built for exactly that list — one page that answers with a backing track in minutes, not an editing suite to learn on the way.",
       "items": [
         {
           "title": "Players",
@@ -169,7 +169,7 @@
     {
       "id": "before-you-upload",
       "title": "Before you split a song you did not write",
-      "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders.",
+      "body": "Splitting a recording you own or are licensed to use is the safe case; a studio release belongs to its rights holders. Instrumental Maker does not police what you upload — the judgement in the table below is yours to make before you split.",
       "table": {
         "head": ["The use", "What applies"],
         "rows": [
@@ -206,7 +206,7 @@
     {
       "id": "two-or-four-stems",
       "title": "Just the instrumental: two stems or four",
-      "body": "Both stem counts give you the instrumental. The difference is how much say you have over what ends up in it.",
+      "body": "Both stem counts give you the instrumental. The difference is how much say you have over what ends up in it. Instrumental Maker offers both counts on the same upload, so the choice is about the mix, not about picking the right tool first.",
       "items": [
         {
           "title": "Two stems: vocals and instrumental",
