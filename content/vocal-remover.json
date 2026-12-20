@@ -86,7 +86,7 @@
     {
       "id": "clean-and-rough-songs",
       "title": "Songs that split cleanly, and songs that do not",
-      "body": "Separation quality depends on the recording, not on how famous the song is.",
+      "body": "Separation quality depends on the recording, not on how famous the song is. What the model does to get the voice out of the mix is explained in [how vocal separation works](/how-vocal-separation-works/).",
       "items": [
         {
           "title": "The model",
