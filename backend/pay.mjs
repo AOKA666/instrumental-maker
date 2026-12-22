@@ -283,6 +283,18 @@ export async function handlePayPlan(request, env) {
       tier = "free";
     }
   }
+  // A cookie-free visitor gets only the public free plan and the public
+  // limits (free tier plus the public pricing data): no buyer identity, no
+  // private grants, usage or account fields leave this route unauthenticated.
+  if (!session) {
+    return json({
+      plan: "free",
+      paid: false,
+      signedIn: false,
+      limits: { ...TIERS.free, cloud_runs_remaining: TIERS.free.cloud_runs_limit },
+      plans: TIERS,
+    });
+  }
   const limits = { ...TIERS[tier] };
   let used = 0;
   let resetsAt = null;
