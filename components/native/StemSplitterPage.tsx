@@ -1,7 +1,17 @@
-import content from "@/content/stem-splitter.json";
+import raw from "@/content/stem-splitter.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { Faq, Rich, Sections } from "./PageParts";
+import { Faq, Rich, Sections, type ContentSection } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
+
+const content = raw as {
+  title: string;
+  description: string;
+  h1: string;
+  heroText: string;
+  sections: ContentSection[];
+  faq: { question: string; answer: string }[];
+  ctas: { label: string; href: string; primary?: boolean }[];
+};
 
 export default function StemSplitterPage() {
   return (
