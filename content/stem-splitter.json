@@ -1,8 +1,8 @@
 {
   "title": "Stem Splitter Guide: Two Stems vs. Multitrack",
-  "description": "Learn how two-stem and multitrack separation differ, choose outputs for practice, and use Instrumental Maker to separate vocals and accompaniment.",
+  "description": "Learn how two-stem and four-stem separation differ, choose the right output for drum or bass practice, and use Instrumental Maker to separate vocals, drums, bass and other.",
   "h1": "Stem Splitter Guide: Vocals, Instrumentals and Multitrack",
-  "heroText": "Stem separation estimates separate audio parts from a finished song. It does not recover the original recording-session tracks. This guide helps you choose the output your practice needs, then takes you to the existing Instrumental Maker tool.",
+  "heroText": "Stem separation estimates separate audio parts from a finished song. It does not recover the original recording-session tracks. Instrumental Maker runs two-stem and four-stem splits in your browser; this guide helps you choose the output your practice needs.",
   "ctas": [
     {
       "label": "Open the separation tool",
@@ -14,15 +14,16 @@
     {
       "id": "two-stems-or-multitrack",
       "title": "Two stems or multitrack: what changes?",
-      "body": "The important difference is what you can listen to separately—not just how many files you get.",
+      "body": "The important difference is what you can listen to separately—not just how many files you get. Instrumental Maker offers both: two stems as the default, and a four-stem mode that also separates drums, bass and other.",
+      "diagram": "stems",
       "items": [
         {
           "title": "Two-stem separation",
-          "body": "Splits the mix into vocals and combined instrumental accompaniment. Instrumental Maker’s existing tool provides these outputs, not independent drum or bass tracks."
+          "body": "Splits the mix into vocals and one combined instrumental. Enough for karaoke, a practice backing or a cappella edits, and the lighter load on your device."
         },
         {
-          "title": "Multitrack separation",
-          "body": "Estimates more individual parts, such as vocals, drums and bass. Choose this kind of separation when your task depends on hearing an instrument without the rest of the band."
+          "title": "Four-stem separation",
+          "body": "Estimates vocals, drums, bass and other as separate files. Choose it when your task depends on hearing drums or bass without the rest of the band. It asks more of your device's memory, so on a phone keep the song short; a laptop handles full-length songs comfortably."
         }
       ]
     },
@@ -44,10 +45,15 @@
           "body": "Follow how the rhythm and chords support a verse. This is useful for rehearsing with the band’s combined sound rather than studying a solo instrument."
         },
         {
-          "title": "Study a drum or bass part alone → individual instrument output",
-          "body": "Choose a multitrack splitter that explicitly offers the instrument you need. Removing the singer is not the same as isolating the groove."
+          "title": "Study a drum or bass part alone → four-stem split",
+          "body": "Switch the tool to four stems and open the drums or bass file on its own. The result is an estimate of that instrument group, not the original session track, so expect a little of the rest of the band to remain underneath."
         }
       ]
+    },
+    {
+      "id": "drum-and-bass-practice",
+      "title": "Drum and bass practice with the four-stem split",
+      "body": "Pick a song whose groove you know, then [split it into four stems on Instrumental Maker](/). The drums and bass files work as practice tracks—something to follow, loop and play against—but they are estimates, not guarantees of perfectly isolated instruments, and anything outside the four groups stays grouped under “other”. Before you commit to the song, run one listening check: play the drums file and tap the kick pattern with it through the busiest fill. If your taps keep matching, the groove came through and the track is usable; where they drift, part of the drum ended up in another stem, so judge that passage on the full mix or pick a different song."
     },
     {
       "id": "how-to-split-a-song",
@@ -56,19 +62,23 @@
       "items": [
         {
           "title": "Open the homepage tool",
-          "body": "Go to [Instrumental Maker](/) and select the song you want to work with."
+          "body": "Open [Instrumental Maker's stem splitter](/) and select the song you want to work with."
+        },
+        {
+          "title": "Pick the stem count",
+          "body": "Two stems for vocals and instrumental; four stems when you also want drums, bass and other on their own."
         },
         {
           "title": "Run the separation",
-          "body": "Start vocal/instrumental separation and let the browser process the song."
+          "body": "Start the split and let the browser process the song on your device."
         },
         {
-          "title": "Audition both results",
-          "body": "Switch between the vocal and accompaniment. Compare the same passage so you can hear what was retained, removed or changed."
+          "title": "Audition each result",
+          "body": "Switch between the stems and compare the same passage so you can hear what was retained, removed or changed."
         },
         {
           "title": "Download what you need",
-          "body": "Save the output that fits your task. You can also start the processing workflow from the [vocal remover](/vocal-remover/)."
+          "body": "Save the outputs that fit your task. You can also start the processing workflow from the [vocal remover](/vocal-remover/)."
         }
       ]
     },
@@ -104,7 +114,11 @@
   "faq": [
     {
       "question": "Do two outputs count as stems?",
-      "answer": "Yes—in separation tools, “stems” commonly means the estimated parts produced from a mix. In recording and mixing, the word can also mean grouped session tracks. The label alone does not tell you how the files were made. The method behind the split — [how vocal separation works — how vocal isolation works](/how-vocal-separation-works/) — explains what the files are and how they are estimated."
+      "answer": "Yes—in separation tools, “stems” commonly means the estimated parts produced from a mix. In recording and mixing, the word can also mean grouped session tracks. The label alone does not tell you how the files were made. The method behind the split — [how vocal separation works](/how-vocal-separation-works/) — explains what the files are and how they are estimated."
+    },
+    {
+      "question": "Does the split give an isolated drum or bass track?",
+      "answer": "The four-stem mode gives you a drums file and a bass file: separate estimates of those instrument groups, which is usually enough for practice, but not a promise of the original session recordings. Instruments outside the four supported groups—guitar, keys, extra percussion—are not isolated on their own; they stay grouped in the “other” file."
     }
   ]
 }
