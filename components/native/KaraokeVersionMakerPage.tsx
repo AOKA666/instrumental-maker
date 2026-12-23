@@ -65,7 +65,7 @@ export default function KaraokeVersionMakerPage() {
           <div className="pd-wrap">
             <h2 id="karaoke-related-title">Related pages</h2>
             <p className="pd-lede">
-              The same split read from the other half: <a href="/vocal-remover/">the vocal remover</a> puts the tool on its first screen for the vocal-out job, and <a href="/acapella-extractor/">the acapella extractor</a> walks the vocal side of the split, step by step.
+              The same split read from the other half: <a href="/vocal-remover/">the vocal remover</a> puts the tool on its first screen for the vocal-out job, and <a href="/acapella-extractor/">the acapella extractor</a> walks the vocal side of the split, step by step. Need the drums and bass on their own too? The <a href="/stem-splitter/">stem splitter</a> guide covers what a four-stem split returns.
             </p>
           </div>
         </section>
