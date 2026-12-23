@@ -386,7 +386,7 @@
       "description": "Split a song into a clean vocal track and instrumental right in your browser. Learn how acapella extraction works, when to use it, then run it on your song.",
       "index": true,
       "navLabel": "Acapella extractor",
-      "lastModified": "2026-12-14",
+      "lastModified": "2026-12-23",
       "canonical": "/acapella-extractor/"
     },
     {

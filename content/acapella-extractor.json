@@ -21,6 +21,11 @@
       "body": "A released song is one mixed file — the voice and the instruments are blended into a single waveform, so there is no vocal track to simply lift out. An acapella extractor runs a stem separation model over the mix that predicts the vocal and the accompaniment as two separate parts: the vocal stem becomes your acapella, and the accompaniment stem is the instrumental. They are two halves of the same split, not two different jobs — you get both from one run. If you want the full mechanics of how the model makes that estimate, [the guide to vocal separation](/how-vocal-separation-works/) covers it step by step."
     },
     {
+      "id": "online-no-install",
+      "title": "Extracting vocals online, with nothing to install",
+      "body": "Plenty of pages rank for \"acapella extractor online\" and then hand you an upload form that ships your song to a server, a signup wall, or a watermarked preview. The extractor here is genuinely online and genuinely in-browser: you load the file from your device, the separation model runs on that device, and the finished vocal and instrumental download straight back — no account, no upload, no watermark. The same run also works as a [vocal remover](/vocal-remover/), since both stems come out of one split. If you want to see how the model separates the two halves before you try it, [the guide to vocal separation](/how-vocal-separation-works/) walks through it."
+    },
+    {
       "id": "vocal-remover-online",
       "title": "Use it as a free vocal remover online",
       "body": "Search \"vocal remover\" and you are asking for the same split from the other side: a vocal remover takes the vocal out and hands you the instrumental, while an acapella extractor hands you the vocal. This tool is both — one run gives you each half, so you can remove vocals from a song or keep them, whichever you came for. The steps below are the whole job, start to finish, and every one of them happens [in the vocal remover](/vocal-remover/) on this site.",
@@ -128,6 +133,14 @@
     {
       "question": "The vocal came out thin and watery — what went wrong?",
       "answer": "Nothing you did. Dense mixes, heavy processing and wide harmonies make the estimate harder, and the edges of lines suffer first. Try the cleanest version of the track you can find; if it still falls short, [the separation guide](/how-vocal-separation-works/) lists the mixes that split roughest."
+    },
+    {
+      "question": "Can I extract vocals from a song online without installing anything?",
+      "answer": "Yes. This acapella extractor online runs entirely in your browser — nothing to install, no account, and the song stays on your device while the stems are made. Open [the vocal remover](/vocal-remover/) at the top of this page, load an MP3 or WAV, and both halves come back in a couple of minutes."
+    },
+    {
+      "question": "How long can a song be for the free acapella extraction?",
+      "answer": "Yes. The free path handles songs up to 8 minutes at no cost — acapella and instrumental both. Longer songs and batch runs move to the paid cloud lane, [compared on the pricing page](/pricing/)."
     }
   ]
 }
