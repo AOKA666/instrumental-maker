@@ -238,7 +238,6 @@ export default function PricingPage() {
 
         <section className="pricing-plans" id="plans" aria-label={plansSection?.title ?? "Plans"}>
           <div className="pd-wrap">
-            <CheckoutRecovery />
             <p className="checkout-signin-note">Paid checkout uses Google sign-in first, then opens Waffo’s secure payment page.</p>
             <p className="pricing-footnote">
               New customers pay $4.50 for Maker’s first month, then $9 a month — the intro price is on the
@@ -271,6 +270,7 @@ export default function PricingPage() {
                 <PlanCard key={plan.id} plan={plan} />
               ))}
             </div>
+            <CheckoutRecovery />
             {/* The entry offer stands under the plan cards, outside the billing
                 switch, so it is the same clickable control in both billing
                 views — never only the footnote prose. */}
