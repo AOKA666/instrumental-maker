@@ -263,6 +263,10 @@
     {
       "question": "Is the instrumental exactly the song's own backing track?",
       "answer": "It is a separation, not the studio's own instrumental file. The model estimates what the vocal contributed and removes it, which comes out clean on most modern mixes; the vocal-share reading after each split tells you how yours turned out before you download."
+    },
+    {
+      "question": "How do I make an instrumental from a song?",
+      "answer": "To make instrumental from song files you already have, follow the three split steps above: drop the song in, read the vocal share, then download the instrumental as WAV or MP3 — all in your browser, no account needed. When the singing is the part you want gone rather than kept, the same split aimed at the vocal is the [vocal remover](/vocal-remover/)."
     }
   ],
   "schema": {
