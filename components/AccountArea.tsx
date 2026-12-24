@@ -119,11 +119,18 @@ export type AccountAreaLabels = {
   account: string;
   /** The plan line, e.g. (plan) => `Plan: ${plan}`; the plan id is mapped to its name by planName. */
   plan: (planName: string) => string;
+  /** The restore control: put a purchase paid under this Google identity back on the account. */
+  restore: string;
+  /** Shown in the menu when the restore found and re-activated the paid plan. */
+  restoreDone: string;
+  /** Shown in the menu when no paid order matches the signed-in identity. */
+  restoreNone: string;
 };
 
 const ENGLISH: AccountAreaLabels = {
   signIn: "Sign in", comingSoon: "Sign-in coming soon", signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
   account: "Account", plan: (name) => `Plan: ${name}`,
+  restore: "Restore purchase", restoreDone: "Purchase restored — {plan} is active again.", restoreNone: "No paid purchase found on this account.",
 };
 
 export type AccountAreaProps = {
@@ -138,10 +145,11 @@ export type AccountAreaProps = {
 };
 
 const look: Record<string, CSSProperties> = {
-  area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto" },
+  area: { position: "relative", display: "inline-flex", alignItems: "center", gap: "10px", marginInlineStart: "auto" },
   list: { display: "grid", gap: "8px", width: "100%" },
   signIn: { display: "inline-flex", alignItems: "center", minHeight: "40px", padding: "8px 16px", border: "1px solid var(--accent, currentColor)", borderRadius: "var(--radius-control, 10px)", background: "var(--accent, transparent)", color: "var(--on-accent, inherit)", font: "inherit", fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer" },
   disabled: { opacity: 0.6, cursor: "not-allowed" },
+  quiet: { display: "inline-flex", alignItems: "center", minHeight: "40px", padding: "8px 4px", background: "transparent", border: "none", color: "var(--text-muted, inherit)", font: "inherit", fontSize: "0.875rem", textDecoration: "underline", whiteSpace: "nowrap", cursor: "pointer" },
   trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "40px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", cursor: "pointer", maxWidth: "220px" },
   avatar: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "999px", overflow: "hidden", background: "var(--accent, CanvasText)", color: "var(--on-accent, Canvas)", fontWeight: 700, fontSize: "0.875rem" },
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -188,6 +196,24 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", escape); };
   }, [open]);
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
+  const [restoreNote, setRestoreNote] = useState("");
+  const bringBack = useCallback(async () => {
+    setRestoreNote("");
+    try {
+      const response = await fetch("/api/pay/restore", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } });
+      const body = await response.json().catch(() => null);
+      if (response.ok && body?.restored) {
+        const tier = String(body.tier ?? "");
+        const name = planName?.(tier) || (tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : "");
+        setRestoreNote(words.restoreDone.replace("{plan}", name || tier));
+        await refreshAccount();
+      } else {
+        setRestoreNote(words.restoreNone);
+      }
+    } catch {
+      setRestoreNote(words.restoreNone);
+    }
+  }, [words, planName]);
 
   if (account.status !== "signed-in") {
     // Until the account answers, the sign-in link is what the page ships: the
@@ -201,6 +227,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{label}</button>}
+        {ready
+          ? <a href={`/api/auth/google/start?next=${encodeURIComponent("/api/pay/restore")}`} data-shipsite-restore-purchase="true" style={look.quiet}>{words.restore}</a>
+          : null}
       </div>
     );
   }
@@ -213,6 +242,8 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       {subscription
         ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
+      <button type="button" data-shipsite-restore-purchase="true" onClick={bringBack} style={look.item}>{words.restore}</button>
+      {restoreNote ? <p style={look.meta}>{restoreNote}</p> : null}
       <button type="button" data-shipsite-sign-out="true" onClick={leave} style={look.item}>{words.signOut}</button>
     </>
   );

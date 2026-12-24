@@ -141,9 +141,27 @@ function plainMessage(error, fallback) {
 }
 
 /**
+ * A plan only sells when it is fully mapped: a finite price above zero and a
+ * product to charge. An entry with a missing or unset amount or product is
+ * not a sellable plan — resolving it would charge a guessed amount, so it is
+ * rejected the same way an unknown plan is (the offline checkout harness
+ * asserts exactly this rejection).
+ */
+export function sellablePlan(plan) {
+  return Boolean(
+    plan &&
+      Number.isFinite(Number(plan.amount_usd)) &&
+      Number(plan.amount_usd) > 0 &&
+      String(plan.product_id ?? "").trim(),
+  );
+}
+
+/**
  * A tier name with an optional billing period ("fast" + "annual",
  * "fast-annual", "studio_monthly") resolves to one catalog entry. The default
- * period is monthly: the pricing page opens on monthly.
+ * period is monthly: the pricing page opens on monthly. An unknown name, a
+ * bare period ("monthly"), a wrong period ("fast weekly") or an unsellable
+ * catalog entry (no price or product) resolves to null — rejected, never sold.
  */
 export function resolvePlan(name, billingPeriod, catalog = PLANS) {
   const clean = String(name ?? "")
@@ -152,26 +170,41 @@ export function resolvePlan(name, billingPeriod, catalog = PLANS) {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
   if (!clean) return null;
-  const contractId = CONTRACT_IDS[clean];
-  if (contractId && catalog[contractId]) return catalog[contractId];
-  if (catalog[clean]) return catalog[clean];
+  // The period the checkout link carries. A period the catalog doesn't sell
+  // (weekly, quarterly, …) is a rejection, never a silent fallback to monthly.
   const period = String(billingPeriod ?? "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z]/g, "");
   const wantsAnnual = period === "annual" || period === "yearly" || period === "year" || period === "annually";
+  const wantsMonthly = period === "" || period === "month" || period === "monthly";
+  if (period && !wantsAnnual && !wantsMonthly) return null;
+  const contractId = CONTRACT_IDS[clean];
+  // A bare tier id ("maker") honors an explicit period; an id that already
+  // carries its period ("maker_yearly", "maker_monthly") stays as it is.
+  if (wantsAnnual && (clean === "maker" || clean === "studio")) {
+    const entry = catalog[`${clean === "maker" ? "fast" : "studio"}_annual`];
+    return sellablePlan(entry) ? entry : null;
+  }
+  if (contractId && sellablePlan(catalog[contractId])) return catalog[contractId];
+  if (sellablePlan(catalog[clean])) return catalog[clean];
   if (clean === "fast" || clean === "studio") {
-    return catalog[`${clean}_${wantsAnnual ? "annual" : "monthly"}`] ?? null;
+    const entry = catalog[`${clean}_${wantsAnnual ? "annual" : "monthly"}`];
+    return sellablePlan(entry) ? entry : null;
   }
   if (clean === "monthly" || clean === "annual" || clean === "yearly") {
     return null;
   }
-  // "fast_yearly", "studio_annually", "fast_month"
+  // "fast_yearly", "studio_annually", "fast_month" — and a wrong embedded
+  // period ("fast_weekly") is rejected, not sold as monthly.
   if (clean.startsWith("fast_") || clean.startsWith("studio_")) {
     const tier = clean.split("_")[0];
     const rest = clean.slice(tier.length + 1);
     const annual = rest.startsWith("annual") || rest.startsWith("year");
-    return catalog[`${tier}_${annual ? "annual" : "monthly"}`] ?? null;
+    const monthly = rest === "month" || rest === "monthly";
+    if (!annual && !monthly) return null;
+    const entry = catalog[`${tier}_${annual ? "annual" : "monthly"}`];
+    return sellablePlan(entry) ? entry : null;
   }
   return null;
 }
@@ -201,7 +234,7 @@ async function recordEvent(env, request, name, props, visitor) {
 async function priorPurchase(env, session, email) {
   if (!env.DB) return null;
   const sub = session?.user_sub ?? null;
-  const mail = (email || session?.email || "").toString().trim().toLowerCase();
+  const mail = (email || session?.user_email || "").toString().trim().toLowerCase();
   if (!sub && !mail) return null;
   try {
     const row = await env.DB.prepare(
@@ -546,7 +579,7 @@ export async function handlePayCheckoutLink(request, env) {
           plan.billing_period,
           amount,
           session?.user_sub ? String(session.user_sub) : null,
-          session?.email ?? "",
+          session?.user_email ?? "",
           waffoMode(env) === "test" ? 1 : 0,
           JSON.stringify({ via: "pricing_link", plan: plan.id, period: plan.billing_period }).slice(0, 2000),
           nowIso(),
@@ -634,7 +667,7 @@ export async function handlePayCheckout(request, env) {
       metadata,
       orderRef: ref,
       withTrial: useIntro,
-      buyer: session ? { sub: session.user_sub, email: session.email ?? email } : email ? { email } : null,
+      buyer: session ? { sub: session.user_sub, email: session.user_email ?? email } : email ? { email } : null,
     });
   } catch (error) {
     console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
@@ -673,7 +706,7 @@ export async function handlePayCheckout(request, env) {
           plan.billing_period,
           amount,
           session?.user_sub ?? null,
-          session?.email ?? email ?? null,
+          session?.user_email ?? email ?? null,
           waffoMode(env) === "test" ? 1 : 0,
           JSON.stringify({ where, checkout_url: checkoutUrl }).slice(0, 4000),
           nowIso(),
@@ -843,8 +876,23 @@ export async function recordWaffoEvent(env, event) {
   if (!changed) return { recorded: false, reason: "duplicate", payment_id: paymentId };
 
   // The entitlement: a paid plan for the buyer we can name, revoked on a
-  // refund or a termination.
-  if (buyerSub && tier) {
+  // refund or a termination. A refund must also reach a plan a guest later
+  // restored onto an account by verified email match: when the event names no
+  // subject, the order row does — restore backfills buyer_sub on it.
+  let revokeSub = buyerSub ? String(buyerSub) : null;
+  if (!revokeSub && tier && kind !== "paid") {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT buyer_sub FROM shipsite_orders WHERE provider_payment_id = ? AND buyer_sub IS NOT NULL LIMIT 1",
+      )
+        .bind(paymentId)
+        .first();
+      revokeSub = row?.buyer_sub ? String(row.buyer_sub) : null;
+    } catch {
+      revokeSub = null;
+    }
+  }
+  if (revokeSub && tier) {
     try {
       if (kind === "paid") {
         await env.DB.prepare(
@@ -871,7 +919,7 @@ export async function recordWaffoEvent(env, event) {
           .run();
       } else {
         await env.DB.prepare("UPDATE shipsite_subscriptions SET status = ?, updated_at = ? WHERE user_sub = ?")
-          .bind(kind === "refunded" ? "refunded" : "canceled", now, String(buyerSub))
+          .bind(kind === "refunded" ? "refunded" : "canceled", now, revokeSub)
           .run();
       }
     } catch (error) {
@@ -976,5 +1024,130 @@ export async function handlePayPortal(request, env) {
     ok: true,
     url: `${base}/account/#manage-plan`,
     detail: "Manage or cancel a plan from the link in your Waffo receipt, or contact us and we will do it for you.",
+  });
+}
+
+/**
+ * /api/pay/restore — put a purchase this verified identity has already paid
+ * for back on the account. The newest shipsite_orders row with status 'paid'
+ * whose buyer subject or buyer email matches the signed-in Google session is
+ * re-granted with the same atomic upsert the webhook uses. Nothing here reads
+ * a checkout return URL and no success page is trusted: the grant is decided
+ * only by stored order rows the verified webhook wrote, and the session comes
+ * from the Google callback, never from a link parameter. Guest sales are
+ * covered because the match is on the order's buyer email: signing in with
+ * the address the purchase was paid under binds the order to the account
+ * (buyer_sub backfilled) and the plan returns — on any device, since the
+ * entitlement lives in shipsite_subscriptions keyed by the account subject,
+ * not in a browser cookie. Restore stays available even where new sales are
+ * closed: a buyer who already paid keeps their plan.
+ */
+export async function handlePayRestore(request, env) {
+  const wantsHtml = (request.headers.get("accept") || "").includes("text/html");
+  const base = siteBase(env, request);
+  let session = null;
+  try {
+    session = await withTimeout(sessionFor(request, env), 4000, "restore_session");
+  } catch {
+    session = null;
+  }
+  // A browser navigation without a session goes through sign-in first — the
+  // same graceful redirect checkout uses — and returns here signed in.
+  if (wantsHtml && !session) {
+    const start = new URL("/api/auth/google/start", base);
+    start.searchParams.set("next", "/api/pay/restore");
+    return Response.redirect(start.toString(), 302);
+  }
+  if (!session || !String(session.user_sub ?? "").trim()) {
+    return json(
+      { error: "not_signed_in", detail: "Sign in with Google to restore a purchase; the free tool needs no account." },
+      401,
+    );
+  }
+  if (!env.DB) {
+    return json({ error: "storage_unavailable", detail: "Purchases can't be looked up right now; try again shortly." }, 503);
+  }
+  const sub = String(session.user_sub).trim();
+  const email = String(session.user_email ?? "").trim().toLowerCase();
+  let order = null;
+  try {
+    order = await env.DB.prepare(
+      `SELECT tier, plan, billing_period, amount_usd, currency, provider_payment_id
+         FROM shipsite_orders
+        WHERE status = 'paid' AND (buyer_sub = ? OR lower(buyer_email) = ?)
+        ORDER BY COALESCE(paid_at, updated_at, created_at) DESC
+        LIMIT 1`,
+    )
+      .bind(sub, email)
+      .first();
+  } catch (error) {
+    console.warn(`pay-restore-lookup-failed:${sub}: ${error?.message ?? error}`);
+    order = null;
+  }
+  const tier = order?.tier && TIERS[String(order.tier)] ? String(order.tier) : null;
+  if (!tier) {
+    // Nothing matched: a plain, non-error answer. The free tool still works.
+    await recordEvent(env, request, "restore_none", { matched: false, email_known: Boolean(email) }, `sub:${sub}`);
+    if (wantsHtml) return Response.redirect(`${base}/account/#manage-plan`, 302);
+    return json({
+      ok: true,
+      restored: false,
+      tier: "free",
+      detail: "No paid purchase is recorded under this Google account or its email.",
+    });
+  }
+  // Bind a guest order bought under this email to this account, so later
+  // lookups (portal, refunds, support) find the buyer by subject alone.
+  try {
+    await env.DB.prepare(
+      "UPDATE shipsite_orders SET buyer_sub = ?, updated_at = ? WHERE buyer_sub IS NULL AND lower(buyer_email) = ? AND status = 'paid'",
+    )
+      .bind(sub, nowIso(), email)
+      .run();
+  } catch {
+    // The grant below does not depend on the backfill.
+  }
+  try {
+    await env.DB.prepare(
+      `INSERT INTO shipsite_subscriptions
+         (user_sub, tier, billing_period, status, provider, provider_customer_id, current_period_end, amount_usd, updated_at)
+       VALUES (?, ?, ?, 'active', 'waffo', ?, ?, ?, ?)
+       ON CONFLICT(user_sub) DO UPDATE SET
+         tier = excluded.tier, billing_period = excluded.billing_period, status = 'active',
+         provider = 'waffo',
+         provider_customer_id = COALESCE(excluded.provider_customer_id, shipsite_subscriptions.provider_customer_id),
+         current_period_end = COALESCE(excluded.current_period_end, shipsite_subscriptions.current_period_end),
+         amount_usd = COALESCE(excluded.amount_usd, shipsite_subscriptions.amount_usd),
+         updated_at = excluded.updated_at`,
+    )
+      .bind(sub, tier, order.billing_period ?? null, order.provider_payment_id ?? null, null, order.amount_usd ?? null, nowIso())
+      .run();
+  } catch (error) {
+    console.warn(`pay-restore-grant-failed:${sub}: ${error?.message ?? error}`);
+    return json(
+      { error: "restore_failed", detail: "The plan could not be re-activated just now; try again shortly." },
+      500,
+    );
+  }
+  await recordEvent(
+    env,
+    request,
+    "purchase_restored",
+    {
+      plan: order.plan ?? null,
+      tier,
+      billing_period: order.billing_period ?? null,
+      amount_usd: order.amount_usd ?? null,
+      provider: "waffo",
+    },
+    `sub:${sub}`,
+  );
+  if (wantsHtml) return Response.redirect(`${base}/account/#manage-plan`, 302);
+  return json({
+    ok: true,
+    restored: true,
+    tier,
+    plan: order.plan ?? null,
+    billing_period: order.billing_period ?? null,
   });
 }

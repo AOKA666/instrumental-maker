@@ -14,7 +14,8 @@
     "deploy": "opennextjs-cloudflare build && wrangler deploy",
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview",
-    "build-worker": "node scripts/build-worker.mjs"
+    "build-worker": "node scripts/build-worker.mjs",
+    "test:offline": "node scripts/offline-checkout.test.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
