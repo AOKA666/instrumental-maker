@@ -28,6 +28,7 @@ export default function HowVocalSeparationWorksPage() {
 
         <Sections sections={content.sections} />
         <Faq entries={content.faq} title="Frequently asked questions" />
+
         <Closing
           text="Hear it on one song you know: the free split runs on your own device."
           href={primary.href}

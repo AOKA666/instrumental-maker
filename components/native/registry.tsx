@@ -20,6 +20,7 @@ import VocalRemoverPage from "./VocalRemoverPage";
 import StemSplitterPage from "./StemSplitterPage";
 import AcapellaExtractorPage from "./AcapellaExtractorPage";
 import KaraokeVersionMakerPage from "./KaraokeVersionMakerPage";
+import MakeInstrumentalFromSongPage from "./MakeInstrumentalFromSongPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -48,5 +49,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/stem-splitter/": StemSplitterPage,
   "/acapella-extractor/": AcapellaExtractorPage,
   "/karaoke-version-maker/": KaraokeVersionMakerPage,
+  "/make-instrumental-from-song/": MakeInstrumentalFromSongPage,
 };
 

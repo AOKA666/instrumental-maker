@@ -31,6 +31,7 @@ export default function VocalRemoverPage() {
 
         <Sections sections={content.sections} />
         <Faq entries={content.faq} />
+
         <Closing text="Your song is on your device, not ours. Take the vocal out now." label="Remove vocals from a song" />
       </main>
       <SiteFooter config={siteConfig} />
