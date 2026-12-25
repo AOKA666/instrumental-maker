@@ -1,0 +1,93 @@
+{
+  "title": "Make an Instrumental from a Song Online – Strip Vocals",
+  "description": "Turn a song into an instrumental in your browser: strip the vocals, keep the backing track, download it as WAV or MP3. Step-by-step walkthrough, no sign-up.",
+  "h1": "How to Make an Instrumental from a Song",
+  "heroText": "Upload a song, and the vocal stem is removed right in your browser — the instrumental backing track is what remains. Preview it, then download it watermark-free as WAV or MP3. The tool on this page does the split itself; the walkthrough below takes you through each step and what to check before you save the file.",
+  "ctas": [
+    {
+      "label": "See plan limits",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool-embed",
+      "title": "Make an instrumental now",
+      "body": "The tool embedded here is the same engine that powers the whole site, set to the job this page is about: it takes your song, removes the vocal stem, and hands you the backing track. Drop a song in below — no sign-up stands in front of it. When the split finishes, the instrumental is what you can solo, preview and download. If you want the singing instead of the backing, that task has its own page at the [vocal remover](/vocal-remover/)."
+    },
+    {
+      "id": "steps",
+      "title": "How to strip the vocals, step by step",
+      "body": "Everything happens on this page, in the tab you are reading. Start by dropping your song onto the tool above — drag the file in, or click it to open the file picker and choose the track from your device. There is no registration step in front of the job: an anonymous visitor can run the whole thing from upload to download. The split runs inside your browser tab, on the machine you are using, so nothing uploads while you work. When the model finishes, the page reports a vocal share — the share of the song it assigned to the voice. Read that number first, because it is the quickest sign of how clean the backing came out; the section below explains how to judge it. Then give the instrumental a preview at its busiest passage. If the backing sounds whole, download it as WAV for editing or MP3 for sharing. On the free plan a song can run up to 8 minutes. If you are unsure whether you want just the backing or every part of the song separately, the [Stem Splitter Guide](/stem-splitter/) compares the two-stem split with the full multitrack split.",
+      "items": [
+        {
+          "title": "Drop the song in",
+          "body": "Drag the file onto the tool, or use the file picker to browse for it. A standard studio mix with a centered lead vocal is the easiest input for the model to work from."
+        },
+        {
+          "title": "Let the split run in the tab",
+          "body": "The separation works on your own machine, inside this browser tab. Nothing uploads, and no account is needed — you will see progress while the model works through the song."
+        },
+        {
+          "title": "Read the vocal share, then listen",
+          "body": "The vocal share the page reports is your first check on the result. Follow it with one careful listen at the first chorus or the densest verse, where any leftover voice shows itself first."
+        },
+        {
+          "title": "Download the backing track",
+          "body": "Save the instrumental as WAV or MP3 — watermark-free either way. WAV keeps full quality for a DAW or sampler; MP3 keeps the file small for players and sharing."
+        }
+      ]
+    },
+    {
+      "id": "vocals-still-audible",
+      "title": "If the vocal is still audible",
+      "body": "Sometimes the instrumental comes back with a breathy word or a faint hum of the melody still in it. Before touching the file again, work through these checks in order — the mix you feed in decides most of what you hear.",
+      "items": [
+        {
+          "title": "Read the vocal share against the reference range",
+          "body": "The tool reports a vocal share for every split, and on its reference songs the clean results land between 18 and 34 percent. A number well outside that range usually means the model struggled with the mix rather than that something went wrong mid-run."
+        },
+        {
+          "title": "Listen once at the busiest passage",
+          "body": "Judge the instrumental where the singing is densest — the first chorus or the busiest verse. That is where any residue is loudest, and one listen there tells you more than skimming the whole track."
+        },
+        {
+          "title": "Change the input, not the run count",
+          "body": "Re-running the same file produces the same result. If the check above flags a problem, switch to four-stem mode or use a WAV source instead of a heavily compressed file. Why the mix decides this is explained in [how vocal separation works](/how-vocal-separation-works/)."
+        }
+      ]
+    },
+    {
+      "id": "copyright",
+      "title": "What an instrumental does and does not give you",
+      "body": "An instrumental you separate from a copyrighted song is still that song. Splitting it does not transfer any rights: the composition and the recording remain the property of their rights holders, and publishing, monetizing or distributing your instrumental can require their permission. For private practice, rehearsal and singing along at home this rarely matters in day-to-day terms; the moment the backing track leaves your room — a public video, a stream, a commercial release — the usual licensing questions apply. This page and this tool are for the separation itself. The site's [terms of use](/terms/) draw the boundary the service operates within, and everything beyond it stays between you and the rights holder."
+    },
+    {
+      "id": "make-one-now",
+      "title": "Make your instrumental",
+      "body": "Everything on this page comes down to one action: drop a song into the tool at the top and make your instrumental — preview the backing at its busiest passage, and save it when it sounds right. If the singing turns out to be the half you wanted after all, the [karaoke version maker](/karaoke-version-maker/) takes a finished backing track the rest of the way and turns it into a version you can sing along with. Working from the other side of the same split — a vocal you want gone — the [vocal remover](/vocal-remover/) does that job on its first screen, and [how vocal separation works](/how-vocal-separation-works/) explains what the separation is actually doing to your song."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What exactly is an instrumental?",
+      "answer": "It is the backing track of a song with the singing removed — the drums, bass, chords and every other part, but no vocal. People make them to practise an instrument without the singer covering the line, to sing or rap over, or to sample the backing in a production."
+    },
+    {
+      "question": "Does my song leave my device?",
+      "answer": "Not on the free tier: the split runs in your browser tab, on your own machine, so the file never uploads and no account is involved. The paid cloud fast lane is the deliberate exception — there the file is processed on cloud servers, which is where its speed comes from."
+    },
+    {
+      "question": "Should I download WAV or MP3?",
+      "answer": "Choose by what happens next. WAV is the pick when the instrumental goes into a DAW, a sampler or any further editing, because nothing is lost. MP3 is the pick for listening, backing up many songs, or sending the file to someone, because it is far smaller."
+    },
+    {
+      "question": "Does running the same file through the tool again improve the result?",
+      "answer": "No. The split follows from the file you give it, so a repeat run repeats the outcome. If the first result was not clean, the fixes that actually change something are in the section above: check the vocal share, listen at the busiest passage, and change the input rather than the run count."
+    },
+    {
+      "question": "When is the paid cloud fast lane worth it?",
+      "answer": "Three situations: you want the result back in seconds instead of the length of an in-browser run, the song is longer than what the free on-device path handles, or you have a stack of files to get through and want batch processing. The plan comparison on the [pricing page](/pricing/) lists what each tier includes."
+    }
+  ]
+}
