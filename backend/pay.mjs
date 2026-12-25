@@ -34,6 +34,29 @@ import {
 } from "./util.mjs";
 import { createWaffoCheckout, liveCredentials, verifyWaffoWebhook, waffoMode, waffoReady } from "./waffo.mjs";
 
+const CHECKOUT_RETRY_DELAY_MS = 800;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * A single transient failure of the provider's create-checkout call must not
+ * cost the buyer their checkout (chg_ux_7347175e495d2ce8: the plan resolved,
+ * the keys were live, yet one failed Waffo call turned into checkout_failed).
+ * Try once; on any error wait briefly and try once more. The second failure
+ * falls through to the caller's existing checkoutFailed / 502 path — same
+ * events, same redirects, same plan resolution as before.
+ */
+async function createWaffoCheckoutWithRetry(env, payload) {
+  try {
+    return await createWaffoCheckout(env, payload);
+  } catch (first) {
+    console.warn(
+      `waffo-checkout-retry:${payload?.productId ?? "plan"}: first attempt failed, retrying once: ${first?.message ?? first}`,
+    );
+    await sleep(CHECKOUT_RETRY_DELAY_MS);
+    return createWaffoCheckout(env, payload);
+  }
+}
+
 /** The approved price catalog, one Waffo product per entry. */
 export const PLANS = {
   fast_monthly: {
@@ -537,7 +560,7 @@ export async function handlePayCheckoutLink(request, env) {
 
   let checkout;
   try {
-    checkout = await createWaffoCheckout(env, {
+    checkout = await createWaffoCheckoutWithRetry(env, {
       productId: plan.product_id,
       successUrl: `${back}?checkout=success&ref=${ref}`,
       cancelUrl: `${back}?checkout=cancel&ref=${ref}`,
@@ -660,7 +683,7 @@ export async function handlePayCheckout(request, env) {
 
   let checkout;
   try {
-    checkout = await createWaffoCheckout(env, {
+    checkout = await createWaffoCheckoutWithRetry(env, {
       productId: plan.product_id,
       successUrl: `${base}/pricing/?checkout=success&ref=${ref}`,
       cancelUrl: `${base}/pricing/?checkout=cancel&ref=${ref}`,
