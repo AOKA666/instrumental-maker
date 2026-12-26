@@ -403,7 +403,7 @@ export async function handlePayPlan(request, env) {
  */
 export async function handlePayCheckoutLink(request, env) {
   const url = new URL(request.url);
-  const plan = resolvePlan(url.searchParams.get("plan"), url.searchParams.get("period"));
+  const plan = resolvePlan(url.searchParams.get("plan"), url.searchParams.get("period"), catalogFor(env));
   const base = siteBase(env, request);
   const back = `${base}/pricing/`;
   // The address the visitor came from holds the plan as the page spelled it
@@ -515,7 +515,7 @@ export async function handlePayCheckoutLink(request, env) {
     return Response.redirect(backWith("unavailable"), 302);
   }
 
-  const prior = await priorPurchase(env, session, session.email ?? "");
+  const prior = await priorPurchase(env, session, session.user_email ?? "");
   const useIntro = plan.intro_amount_usd !== null && prior !== true;
   const amount = useIntro ? plan.intro_amount_usd : plan.amount_usd;
   const ref = `cs_${randomHex(10)}`;
@@ -574,7 +574,7 @@ export async function handlePayCheckoutLink(request, env) {
       },
       orderRef: ref,
       withTrial: useIntro,
-      buyer: { sub: session.user_sub, email: session.email ?? "" },
+      buyer: { sub: session.user_sub, email: session.user_email ?? "" },
     });
   } catch (error) {
     console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
