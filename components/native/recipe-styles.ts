@@ -311,6 +311,10 @@ img{max-width:100%}
 .st-download:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .st-download button,.st-download.is-working{font:inherit;font-size:.875rem;font-weight:650}
 .st-download.is-working{background:var(--surface);color:var(--muted);border-color:#B9AEB0;cursor:progress}
+/* Brief in-flight state while the browser prepares the file: subdued but still
+   wine-accented (never disabled-looking), cleared when the timeout ends. */
+.st-download.is-downloading{opacity:.62;cursor:progress}
+.st-download.is-downloading:hover{background:var(--surface);color:var(--accent)}
 .st-size{font-size:.75rem;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
 .st-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 0}
 .st-measure{margin:0;background:var(--surface);border-radius:var(--radius-control);padding:12px 14px;display:grid;gap:2px}

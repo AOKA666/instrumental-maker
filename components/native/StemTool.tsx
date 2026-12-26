@@ -133,6 +133,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const [dragging, setDragging] = useState(false);
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleError, setSampleError] = useState(false);
+  // The download key ("wav:vocals", "mp3:instrumental") whose file the browser
+  // is preparing right now: repeat clicks are ignored and the anchor shows the
+  // in-flight label so the visitor does not click again.
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const stopRef = useRef(false);
@@ -141,6 +145,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const mp3Jobs = useRef<Set<string>>(new Set());
   const mp3Pending = useRef<Set<string>>(new Set());
   const toolRef = useRef<HTMLDivElement | null>(null);
+  const downloadTimer = useRef<number | null>(null);
 
   const working = phase === "reading" || phase === "working" || phase === "encoding";
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -163,6 +168,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
   useEffect(() => {
     return () => {
       for (const url of urls.current) URL.revokeObjectURL(url);
+      if (downloadTimer.current !== null) window.clearTimeout(downloadTimer.current);
+      downloadTimer.current = null;
+      setDownloading(null);
     };
   }, []);
 
@@ -175,7 +183,36 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setPositions({});
     setNotice(null);
     setError(null);
+    if (downloadTimer.current !== null) {
+      window.clearTimeout(downloadTimer.current);
+      downloadTimer.current = null;
+    }
+    setDownloading(null);
   }, []);
+
+  // Shared handler for the WAV and MP3 download anchors: the first click
+  // reports the export and starts a brief in-flight state (the browser is
+  // preparing the blob/file), a click on that same anchor while it is in
+  // flight is swallowed with preventDefault so it cannot re-trigger or pile
+  // up dead downloads. The anchor stays a real <a download> the whole time
+  // and returns to its normal look when the timeout clears the state.
+  const handleDownloadClick = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>, format: "wav" | "mp3", key: string) => {
+      const downloadKey = `${format}:${key}`;
+      if (downloading === downloadKey) {
+        event.preventDefault();
+        return;
+      }
+      reportExport({ format, stem: key });
+      setDownloading(downloadKey);
+      if (downloadTimer.current !== null) window.clearTimeout(downloadTimer.current);
+      downloadTimer.current = window.setTimeout(() => {
+        downloadTimer.current = null;
+        setDownloading(null);
+      }, 1600);
+    },
+    [downloading],
+  );
 
   const pickFile = useCallback(
     (next: File | null) => {
@@ -762,24 +799,30 @@ export default function StemTool({ t }: { t: UiStrings }) {
                     </div>
                     <div className="st-downloads">
                       <a
-                        className="st-download"
+                        className={`st-download${downloading === `wav:${lane.key}` ? " is-downloading" : ""}`}
                         href={lane.wavUrl}
                         download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.wav`}
                         data-download="wav"
-                        onClick={() => reportExport({ format: "wav", stem: lane.key })}
+                        aria-busy={downloading === `wav:${lane.key}` || undefined}
+                        onClick={(event) => handleDownloadClick(event, "wav", lane.key)}
                       >
-                        {formatMessage(t.toolDownloadWav, { stem: stemLabel(lane.key) })}
+                        {downloading === `wav:${lane.key}`
+                          ? formatMessage(t.toolDownloadingWav, { stem: stemLabel(lane.key) })
+                          : formatMessage(t.toolDownloadWav, { stem: stemLabel(lane.key) })}
                         <span className="st-size">{Math.max(1, Math.round(lane.wav.size / 1048576))} MB</span>
                       </a>
                       {lane.mp3Url ? (
                         <a
-                          className="st-download"
+                          className={`st-download${downloading === `mp3:${lane.key}` ? " is-downloading" : ""}`}
                           href={lane.mp3Url}
                           download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.mp3`}
                           data-download="mp3"
-                          onClick={() => reportExport({ format: "mp3", stem: lane.key })}
+                          aria-busy={downloading === `mp3:${lane.key}` || undefined}
+                          onClick={(event) => handleDownloadClick(event, "mp3", lane.key)}
                         >
-                          {formatMessage(t.toolDownloadMp3, { stem: stemLabel(lane.key) })}
+                          {downloading === `mp3:${lane.key}`
+                            ? formatMessage(t.toolDownloadingMp3, { stem: stemLabel(lane.key) })
+                            : formatMessage(t.toolDownloadMp3, { stem: stemLabel(lane.key) })}
                           <span className="st-size">{Math.max(1, Math.round((lane.mp3?.size ?? 0) / 1048576))} MB</span>
                         </a>
                       ) : (
