@@ -92,6 +92,10 @@
         {
           "title": "Understand what the numbers mean",
           "body": "[How vocal separation works](/how-vocal-separation-works/) shows the model's own measurements on a real song, with the full split table to check your own reading against."
+        },
+        {
+          "title": "Keep the vocal half",
+          "body": "When the acapella is the part you wanted, the [acapella extractor](/acapella-extractor/) guide takes the same split from the vocal's side and shows how to save it."
         }
       ]
     },

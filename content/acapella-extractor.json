@@ -1,8 +1,8 @@
 {
   "title": "Acapella Extractor – Extract Vocals from Any Song",
-  "description": "Split a song into a clean vocal track and instrumental right in your browser. Learn how acapella extraction works, when to use it, then run it on your song.",
+  "description": "A free vocal remover and acapella extractor in one: split a song in your browser and download the vocal and instrumental tracks as WAV or MP3 — two stems or four, no signup, no watermark.",
   "h1": "Acapella Extractor: Pull the Vocals Out of Any Song",
-  "heroText": "An acapella extractor splits a finished song into two halves: the lead vocal on its own, and everything else. This page explains what the tool actually does, walks you through the steps on this site, shows when the vocal track is the half you need, and how to judge the result before you save it.",
+  "heroText": "Yes, this is a vocal remover — and it keeps the vocal too. One free split in your browser returns two tracks: the instrumental with the singing removed, and the acapella on its own, each downloadable as WAV or MP3. This page explains what the tool actually does, walks you through the steps, shows what two tracks and four stems each give you, and how to judge the result before you save it.",
   "ctas": [
     {
       "label": "Extract an acapella now",
@@ -15,6 +15,35 @@
     }
   ],
   "sections": [
+    {
+      "id": "vocal-remover-answer",
+      "title": "Looking for a vocal remover? Here is the answer",
+      "body": "A vocal remover takes the singing out of a finished song and hands back the backing track. This tool is that, plus the other half: load a song, choose two stems, and one free browser run returns the vocal on its own and the instrumental with the vocal removed — two tracks you can download as WAV or MP3, with no signup, no install and no watermark. The steps are four: open [the vocal remover](/vocal-remover/) on this site, drop in an MP3 or WAV, let the split run on your own device, then preview and download the track you came for — or both. The rest of this page walks through each step, shows what four stems add, and how to judge a result before you keep it."
+    },
+    {
+      "id": "what-you-get-back",
+      "title": "Two tracks or four: what one split returns",
+      "body": "The stem count is the only setting that changes what you get back. Two stems, the default, split the song into a vocal track and an instrumental track — the acapella and the vocal-free backing, both from the same run. Four stems keeps those two and adds drums, bass and a remainder stem, each as its own file, which helps when you want the rhythm section alone or a dense mix needs a finer split. Every stem plays back on the page and downloads free as WAV or MP3, no watermark and no account.",
+      "diagram": "stems",
+      "items": [
+        {
+          "title": "Vocal track — the acapella",
+          "body": "The lead voice on its own, estimated out of the mix. Save it as WAV or MP3 for a sample, a practice line or a remix."
+        },
+        {
+          "title": "Instrumental track — the vocal removed",
+          "body": "The same song with the vocal taken out — the half a vocal remover is asked for, ready to sing over."
+        },
+        {
+          "title": "Four stems when you need them",
+          "body": "Vocals, drums, bass and other, each with its own player and download — switch the stem selector in the tool before you split."
+        },
+        {
+          "title": "Free WAV and MP3 downloads",
+          "body": "Every stem saves at no cost; songs up to 8 minutes run entirely on the free path, in your browser."
+        }
+      ]
+    },
     {
       "id": "what-it-does",
       "title": "What an acapella extractor actually does",
