@@ -1,6 +1,6 @@
 import acapellaContent from "@/content/acapella-extractor.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { Faq, Rich, Sections } from "./PageParts";
+import { Faq, Rich, Sections, type ContentSection } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
 
 export default function AcapellaExtractorPage() {
@@ -16,7 +16,7 @@ export default function AcapellaExtractorPage() {
             <p className="hero-note"><Rich text={acapellaContent.heroText} /></p>
           </div>
         </section>
-        <Sections sections={acapellaContent.sections} />
+        <Sections sections={acapellaContent.sections as ContentSection[]} />
         <Faq entries={acapellaContent.faq} />
         <section className="pd-section" aria-labelledby="karaoke-related-title">
           <div className="pd-wrap">
