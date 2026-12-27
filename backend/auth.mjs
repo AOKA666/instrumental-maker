@@ -52,7 +52,7 @@ export async function handleAuthMe(request, env) {
   } catch {
     return json({ error: "auth_unavailable", detail: "The session store didn't answer in time; try again shortly." }, 503);
   }
-  if (!session) return json({ authenticated: false, error: "not_signed_in" }, 401);
+  if (!session?.user_sub || !session.user_email) return json({ authenticated: false, error: "not_signed_in" }, 401);
   let tier = "free";
   try {
     tier = await withTimeout(tierFor(env, session.user_sub), 5000, "tier_lookup");
@@ -95,6 +95,10 @@ export async function handleAuthStart(request, env) {
   authorize.searchParams.set("redirect_uri", `${publicOrigin(env, url)}/api/auth/google/callback`);
   authorize.searchParams.set("response_type", "code");
   authorize.searchParams.set("scope", "openid email profile");
+  // Make the billing identity explicit even with a saved Google login.
+  if (safeNext.split("?")[0] === "/api/pay/checkout") {
+    authorize.searchParams.set("prompt", "select_account");
+  }
   authorize.searchParams.set("state", state);
   return new Response(null, { status: 302, headers: { location: authorize.toString(), "cache-control": "no-store" } });
 }

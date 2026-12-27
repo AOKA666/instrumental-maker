@@ -13,8 +13,8 @@
 //     Upgrade (/pricing/) on the free plan, and Sign out (POST /api/auth/logout with X-Requested-With: fetch,
 //     data-shipsite-sign-out — a button that fetches, never a bare link to the API).
 //   - The state is read from GET /api/auth/me on every page load and on pageshow (a page restored by Back), so the page
-//     the Google sign-in returns to shows the account at once, with no manual refresh. /api/auth/me is asked only
-//     while the readable shipsite_session_hint cookie says a session is stored: a signed-out visit logs no 401.
+//     the Google sign-in returns to shows the account at once, with no manual refresh. The session is HttpOnly.
+
 //
 // The Worker's side (read_plan("owner-accounts.md"), sign-in): GET /api/auth/me answers
 // {"signedIn": true, "user": {"email", "name", "picture"}, "plan": "<tier id>"|"free", "subscription": true|false}
@@ -30,20 +30,10 @@ export type Account =
   | { status: "signed-out"; signInReady: boolean }
   | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean };
 
-const HINT_COOKIE = "shipsite_session_hint";
-
 let current: Account = { status: "loading" };
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: Account) => { current = next; listeners.forEach((listener) => listener()); };
-
-function hasSessionHint(): boolean {
-  return typeof document !== "undefined" && document.cookie.split(";").some((part) => part.trim().startsWith(`${HINT_COOKIE}=`));
-}
-
-function clearSessionHint(): void {
-  try { document.cookie = `${HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`; } catch { /* no cookie access */ }
-}
 
 /** The signed-in user in an account answer, whatever its envelope ({data: …}, signedIn or authenticated). */
 export function accountOf(body: unknown): { user: AccountUser; plan: string; subscription: boolean } | null {
@@ -64,13 +54,13 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
 async function readAccount(): Promise<void> {
   const readiness = fetch("/api/auth/config", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" })
     .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
-  if (hasSessionHint()) {
-    try {
-      const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
-      const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
-      if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
-      if (response.status === 401) clearSessionHint();
-    } catch { /* read as signed out */ }
+  try {
+    const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
+    const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
+    if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
+    if (response.status !== 401 && current.status === "signed-in") return;
+  } catch {
+    if (current.status === "signed-in") return;
   }
   publish({ status: "signed-out", signInReady: await readiness });
 }
@@ -86,11 +76,11 @@ export function refreshAccount(): Promise<void> {
   return pending;
 }
 
-/** Ends the session: the Worker clears its cookies, the header shows Sign in again at once. The fetch marker keeps the JSON answer — this is a button that fetches, never a bare link to the API. */
+/** Confirm logout with the server before changing the displayed identity. */
 export async function signOut(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } }).then((response) => response.body?.cancel()).catch(() => undefined);
-  clearSessionHint();
-  publish({ status: "signed-out", signInReady: true });
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } }).catch(() => undefined);
+  await pending;
+  await refreshAccount();
 }
 
 /** The visitor's account, read once per page load and shared by every caller (the header, the phone menu, a paywall). */
@@ -104,7 +94,12 @@ export function useAccount(): Account {
     if (current.status === "loading") void refreshAccount();
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void refreshAccount(); };
     window.addEventListener("pageshow", restored);
-    return () => window.removeEventListener("pageshow", restored);
+    const focused = () => { void refreshAccount(); };
+    window.addEventListener("focus", focused);
+    return () => {
+      window.removeEventListener("pageshow", restored);
+      window.removeEventListener("focus", focused);
+    };
   }, []);
   return account;
 }

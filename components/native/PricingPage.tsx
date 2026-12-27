@@ -238,11 +238,7 @@ export default function PricingPage() {
 
         <section className="pricing-plans" id="plans" aria-label={plansSection?.title ?? "Plans"}>
           <div className="pd-wrap">
-            <p className="checkout-signin-note">Paid checkout uses Google sign-in first, then opens Waffo’s secure payment page.</p>
-            <p className="pricing-footnote">
-              New customers pay $4.50 for Maker’s first month, then $9 a month — the intro price is on the
-              monthly plan. Studio has no intro month: $19 a month, or $15.83 a month billed $190 a year.
-            </p>
+            <p className="checkout-signin-note">Sign in with Google to check out securely with Waffo.</p>
             <BillingToggle
               monthlyLabel={t.pricingMonthly}
               yearlyLabel={t.pricingYearly}
@@ -263,7 +259,7 @@ export default function PricingPage() {
               }
             />
             {/* The Free plan is the same on both periods ("$0 always"), so it is
-                shown once, above the switch, instead of once in each panel: the
+                shown once, below the switch, instead of once in each panel: the
                 page said the same sentences twice. */}
             <div className="plan-grid plan-grid-free">
               {free.map((plan) => (
@@ -293,7 +289,7 @@ export default function PricingPage() {
                 Get Maker — $4.50 first month, then $9/month
               </a>
               <p className="entry-offer-terms">then $9/month</p>
-              <p className="entry-offer-note">Or pick the yearly Maker below at $7.50 a month</p>
+              <p className="entry-offer-note">Or pick the yearly Maker above at $7.50 a month</p>
             </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel

@@ -46,7 +46,7 @@ export default function BillingToggle({
           {monthlyLabel}
         </button>
       </div>
-      {note ? <p className="plan-switch-note">{note}</p> : null}
+      {note && period === "yearly" ? <p className="plan-switch-note">{note}</p> : null}
       <div id={`${id}-panels`} className="plan-panels" data-period={period}>
         <div className="plan-panel" data-period="monthly">
           {monthly}

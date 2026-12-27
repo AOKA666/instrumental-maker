@@ -459,7 +459,7 @@ export async function handlePayCheckoutLink(request, env) {
     },
     session?.user_sub ? `sub:${session.user_sub}` : undefined,
   );
-  if (!session) {
+  if (!session?.user_sub || !session.user_email) {
     // Sign-in itself is a step: a press that ends at Google is where the
     // friction shows, and it is counted before the visitor leaves the site.
     await recordEvent(env, request, "signin_required", {
@@ -614,7 +614,7 @@ export async function handlePayCheckoutLink(request, env) {
     // The order row must never cost the visitor their checkout.
     console.warn(`pay-order-pending-failed:${plan.id}: ${error?.message ?? error}`);
   }
-  return Response.redirect(checkoutUrl, 302);
+  return new Response(null, { status: 302, headers: { location: checkoutUrl, "cache-control": "private, no-store" } });
 }
 
 export async function handlePayCheckout(request, env) {
@@ -632,7 +632,7 @@ export async function handlePayCheckout(request, env) {
   } catch {
     session = null;
   }
-  if (!session) {
+  if (!session?.user_sub || !session.user_email) {
     return json(
       { error: "sign_in_required", detail: "Sign in with Google before checking out — payment needs an account." },
       401,
