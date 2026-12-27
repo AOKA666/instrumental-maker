@@ -32,7 +32,7 @@ const primary = {
   toolDropTitle: "Drop a song here",
   toolDropOr: "or",
   toolChooseFile: "Choose file",
-  toolDropHint: "Free: split an MP3, WAV, M4A or OGG up to 8 minutes on this device. Paid plans add cloud splits of songs up to 20–30 minutes.",
+  toolDropHint: "Choose an MP3, WAV, M4A or OGG up to 8 minutes long.",
   toolFileRemove: "Remove",
   toolFileOnDevice: "on this device",
   toolStemsLabel: "Stems",

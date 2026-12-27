@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } from "@/lib/split/engine";
+import { separateAI } from "@/lib/split/ai";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { reportExport, reportTaskComplete, reportTaskStart } from "./native-events";
@@ -122,6 +123,7 @@ function energyOf(channels: Float32Array[]): number {
 export default function StemTool({ t }: { t: UiStrings }) {
   const [file, setFile] = useState<File | null>(null);
   const [fileSeconds, setFileSeconds] = useState(0);
+  const [ai, setAI] = useState(true);
   const [stems, setStems] = useState<"2" | "4">("2");
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<ProgressInfo | null>(null);
@@ -353,7 +355,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setPhase("working");
     let result;
     try {
-      result = await separate(left, right, {
+      result = ai ? await separateAI(left, right, stems, () => stopRef.current, setProgress) : await separate(left, right, {
         stems,
         shouldStop: () => stopRef.current,
         onProgress: (p) => setProgress(p),
@@ -365,7 +367,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
         setNotice(t.toolStopped);
         return;
       }
-      fail(t.toolErrorGeneric);
+      fail(ai ? "AI separation failed. Check your connection or select Quick mode and retry." : t.toolErrorGeneric);
       return;
     }
     const seconds = (performance.now() - started) / 1000;
@@ -436,7 +438,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
     for (const lane of primary) startMp3(lane.key, lane.channels, result.sampleRate);
-  }, [fail, file, resetResult, startMp3, stems, t]);
+  }, [ai, fail, file, resetResult, startMp3, stems, t]);
 
   // A press on a stem whose MP3 is still encoding must still end in a file:
   // the stem is queued and its download starts the moment the bytes exist.
@@ -522,7 +524,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
         : formatMessage(t.toolEta, { seconds: etaSeconds })
     : barFrac >= 1 || phase === "encoding"
       ? t.toolEtaFinishing
-      : t.toolEtaPending;
+      : ai ? "Keep this tab open while AI runs on your device." : t.toolEtaPending;
 
   const stemLabel = (key: string) => {
     switch (key) {
@@ -614,6 +616,20 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
         <div className="st-row">
           <div className="st-field">
+            <label htmlFor="split-mode" className="st-label">Separation mode</label>
+            <select id="split-mode" value={ai ? "ai" : "quick"} disabled={working}
+              onChange={e => { setAI(e.target.value === "ai"); resetResult(); setPhase("idle"); }}>
+              <option value="ai">AI (HTDemucs)</option>
+              <option value="quick">Quick (basic)</option>
+            </select>
+          </div>
+        </div>
+        <p style={{fontSize:14,lineHeight:1.5,margin:0}}>
+          {ai ? "First use downloads about 200 MB. Your song stays on this device. Processing may take several minutes."
+            : "Faster separation without a model download. Some vocals and instruments may overlap."}
+        </p>
+        <div className="st-row">
+          <div className="st-field">
             <span className="st-label" id="stems-label">
               {t.toolStemsLabel}
             </span>
@@ -679,7 +695,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       <div className="st-output" data-tool-output aria-live="polite">
         {working ? (
           <div className="st-working">
-            <p className="st-stage">{stageText}</p>
+            <p className="st-stage">{ai && phase === "working" ? (barFrac < .2 ? "Loading HTDemucs..." : "Separating with HTDemucs...") : stageText}</p>
             <div
               className="st-bar"
               role="progressbar"

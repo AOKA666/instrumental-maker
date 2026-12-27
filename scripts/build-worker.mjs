@@ -22,3 +22,5 @@ await build({
 
 const { size } = await stat(outfile);
 console.log(`build-worker: ${outfile} (${(size / 1024).toFixed(1)} kB)`);
+
+await import("./build-ai.mjs");

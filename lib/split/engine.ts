@@ -335,42 +335,62 @@ export async function separate(
     await yieldToUi();
   }
 
-  // ---- pass 2a: repeating period from a band-grouped beat spectrum -------
+  // ---- pass 2a: repeating period from log+z beat spectrum ----------------
+  // Log-compression + per-band z-normalization prevents a loud sweeping vocal
+  // from dominating the autocorrelation (which previously locked onto vocal
+  // vibrato/FM instead of the backing beat). Sub-harmonic selection picks the
+  // shortest strong repeating period so the median averages over more repeats,
+  // and parabolic interpolation refines it to a fractional frame period.
   const FPS = SR / HOP;
-  let period: number;
+  let periodF: number;
   {
+    const kMin = 2;
+    const kMax = Math.min(NFB - 1, 1500);
     const edges = new Int32Array(NFB);
-    for (let k = 2; k < NFB && k < 1500; k++) {
-      const b = Math.min(NBAND - 1, Math.floor((NBAND * Math.log(k / 2)) / Math.log(750)));
+    const bandCnt = new Float32Array(NBAND);
+    for (let k = kMin; k <= kMax; k++) {
+      const b = Math.min(NBAND - 1, Math.floor((NBAND * Math.log(k / kMin)) / Math.log(kMax / kMin)));
       edges[k] = b;
+      bandCnt[b] += 1;
     }
     const bandMag = new Float32Array(frames * NBAND);
-    const bandCnt = new Float32Array(NBAND);
+    let totalMean = 0;
     for (let f = 0; f < frames; f++) {
       const row = f * NFB;
       const brow = f * NBAND;
-      for (let k = 2; k < NFB && k < 1500; k++) {
-        const b = edges[k];
-        bandMag[brow + b] += M[row + k];
-        bandCnt[b] += 1;
+      for (let k = kMin; k <= kMax; k++) {
+        bandMag[brow + edges[k]] += M[row + k];
+      }
+      for (let b = 0; b < NBAND; b++) {
+        if (bandCnt[b] > 0) bandMag[brow + b] /= bandCnt[b];
+        totalMean += bandMag[brow + b];
       }
     }
-    for (let b = 0; b < NBAND; b++) {
-      if (bandCnt[b] > 0) {
-        for (let f = 0; f < frames; f++) bandMag[f * NBAND + b] /= bandCnt[b];
-      }
+    totalMean /= Math.max(1, frames * NBAND);
+    const logScale = 10 / (totalMean + 1e-12);
+    for (let i = 0; i < bandMag.length; i++) {
+      bandMag[i] = Math.log1p(bandMag[i] * logScale);
     }
-    // beat spectrum = sum over bands of the series' autocorrelation
+
+    // beat spectrum = sum over active bands of z-normalized autocorrelation
     const fftSize = 1 << Math.ceil(Math.log2(Math.max(4, 2 * frames)));
     const bre = new Float32Array(fftSize);
     const bim = new Float32Array(fftSize);
     const beat = new Float32Array(fftSize >> 1);
+    let activeBands = 0;
     for (let b = 0; b < NBAND; b++) {
       let mean = 0;
       for (let f = 0; f < frames; f++) mean += bandMag[f * NBAND + b];
       mean /= frames;
+      let varB = 0;
       for (let f = 0; f < frames; f++) {
-        bre[f] = bandMag[f * NBAND + b] - mean;
+        const d = bandMag[f * NBAND + b] - mean;
+        varB += d * d;
+      }
+      if (varB < 1e-9) continue;
+      const invStd = 1 / Math.sqrt(varB);
+      for (let f = 0; f < frames; f++) {
+        bre[f] = (bandMag[f * NBAND + b] - mean) * invStd;
         bim[f] = 0;
       }
       for (let f = frames; f < fftSize; f++) {
@@ -384,50 +404,122 @@ export async function separate(
       }
       fft(bre, bim, true);
       for (let l = 0; l < beat.length; l++) beat[l] += bre[l];
+      activeBands += 1;
     }
-    let lagMin = Math.round(0.8 * FPS);
+
+    let lagMin = Math.round(0.75 * FPS);
     let lagMax = Math.min(Math.round(8 * FPS), Math.floor(frames / 3));
     if (lagMax < lagMin + 4) {
       lagMin = Math.max(2, Math.floor(frames / 6));
       lagMax = Math.floor(frames / 3);
     }
-    if (lagMax <= lagMin) {
-      period = Math.max(1, Math.floor(frames / 3));
+    if (activeBands < 1 || lagMax <= lagMin) {
+      periodF = Math.max(1, Math.floor(frames / 3));
     } else {
+      const ac = new Float32Array(lagMax + 1);
       let best = lagMin;
-      let bestV = Infinity;
-      let sum = 0;
+      let bestV = 0;
       for (let l = lagMin; l <= lagMax; l++) {
-        const v = beat[l];
-        if (v < bestV) {
+        const v = (beat[l] * frames) / (Math.max(1, frames - l) * activeBands);
+        ac[l] = v;
+        if (v > bestV) {
           bestV = v;
           best = l;
         }
-        sum += v;
       }
-      const meanV = sum / (lagMax - lagMin + 1);
-      // a real repetition shows as a clear valley in the beat spectrum
-      period = bestV < 0.82 * meanV ? best : Math.max(lagMin, Math.round(4 * FPS));
-      if (period > Math.floor(frames / 3)) period = Math.max(1, Math.floor(frames / 3));
+      if (bestV > 0.15) {
+        let chosen = best;
+        for (const div of [4, 3, 2]) {
+          const sub = Math.round(best / div);
+          if (sub < lagMin) continue;
+          let localBest = sub;
+          let localV = -1;
+          for (let d = -2; d <= 2; d++) {
+            const l = sub + d;
+            if (l >= lagMin && l <= lagMax && ac[l] > localV) {
+              localV = ac[l];
+              localBest = l;
+            }
+          }
+          if (localV >= 0.6 * bestV && localV >= 0.25) {
+            chosen = localBest;
+            break;
+          }
+        }
+        periodF = chosen;
+        if (chosen > lagMin && chosen < lagMax) {
+          const a = ac[chosen - 1];
+          const bb = ac[chosen];
+          const c = ac[chosen + 1];
+          const den = a - 2 * bb + c;
+          if (Math.abs(den) > 1e-9) {
+            periodF = chosen + Math.max(-0.5, Math.min(0.5, (0.5 * (a - c)) / den));
+          }
+        }
+      } else {
+        periodF = Math.max(lagMin, Math.round(4 * FPS));
+      }
+      const maxP = Math.max(1, Math.floor(frames / 3));
+      if (periodF > maxP) periodF = maxP;
     }
   }
+  const period = Math.max(1, Math.min(Math.floor(frames / 3), Math.round(periodF)));
 
-  // ---- pass 2b: repeating-background median per period phase -------------
+  // ---- pass 2b: repeating-background median + steady-state median --------
+  // Measure temporal change across interior frames so a purely static stereo
+  // mix (e.g. steady test tones) still relies on stereo centre extraction.
+  let totalMag = 0;
+  let totalDiff = 0;
+  const fStart = Math.min(4, Math.max(1, frames - 1));
+  const fEnd = Math.max(fStart, frames - 4);
+  for (let f = fStart; f < fEnd; f++) {
+    const r0 = f * NFB;
+    const r1 = (f - 1) * NFB;
+    for (let k = 2; k < 1000 && k < NFB; k++) {
+      totalMag += M[r0 + k];
+      totalDiff += Math.abs(M[r0 + k] - M[r1 + k]);
+    }
+  }
+  const relChange = totalDiff / (totalMag + 1e-18);
+  const dynActivity = Math.min(1, Math.max(0, (relChange - 0.01) / 0.05));
+
   B = new Float32Array(frames * NFB);
   {
-    const kmax = Math.ceil(frames / period);
+    const kmax = Math.ceil(frames / periodF) + 2;
     const scratch = new Float32Array(kmax);
+    const gStride = Math.max(1, Math.ceil(frames / 256));
+    const gCount = Math.ceil(frames / gStride);
+    const gScratch = new Float32Array(gCount);
     for (let bin = 0; bin < NFB; bin++) {
       if (bin % 64 === 0) {
         if (stopped()) throw new StopError();
         report(0.12 + 0.28 * (bin / NFB));
         await yieldToUi();
       }
+      // periodic phase median (fractional-period aligned)
       for (let r = 0; r < period; r++) {
         let n = 0;
-        for (let f = r; f < frames; f += period) scratch[n++] = M[f * NFB + bin];
-        const med = medianOf(scratch, n);
-        for (let f = r; f < frames; f += period) B[f * NFB + bin] = med;
+        for (let m = 0; ; m++) {
+          const f = Math.round(r + m * periodF);
+          if (f >= frames) break;
+          scratch[n++] = M[f * NFB + bin];
+        }
+        const med = n > 0 ? medianOf(scratch, n) : 0;
+        for (let m = 0; ; m++) {
+          const f = Math.round(r + m * periodF);
+          if (f >= frames) break;
+          const idx = f * NFB + bin;
+          B[idx] = Math.min(M[idx], med);
+        }
+      }
+      // steady-state median (catches sustained chords/drones across the track)
+      let gn = 0;
+      for (let f = 0; f < frames; f += gStride) gScratch[gn++] = M[f * NFB + bin];
+      const gMed = gn > 0 ? medianOf(gScratch, gn) : 0;
+      for (let f = 0; f < frames; f++) {
+        const idx = f * NFB + bin;
+        const steady = Math.min(M[idx], gMed);
+        if (steady > B[idx]) B[idx] = steady;
       }
     }
   }
@@ -438,7 +530,7 @@ export async function separate(
   }
   F = M;
 
-  // ---- pass 3: soft masks over the stereo spectra, iSTFT per stem --------
+  // ---- pass 3a: build & lightly smooth the vocal soft mask ---------------
   const wVoc = new Float32Array(NFB);
   const wLow = new Float32Array(NFB);
   for (let k = 0; k < NFB; k++) {
@@ -446,6 +538,68 @@ export async function separate(
     wVoc[k] = sigmoid((hz - 110) / 35) * sigmoid((10500 - hz) / 1800);
     wLow[k] = sigmoid((160 - hz) / 45);
   }
+  const mvGrid = new Float32Array(frames * NFB);
+  for (let f0 = 0; f0 < frames; f0 += CHUNK) {
+    if (stopped()) throw new StopError();
+    const nF = Math.min(CHUNK, frames - f0);
+    stftChunk(left, right, f0, nF, re, im);
+    for (let i = 0; i < nF; i++) {
+      const row = (f0 + i) * NFB;
+      const li = i * NFB;
+      const ri0 = nF * NFB + li;
+      for (let k = 0; k < NFB; k++) {
+        const lr = re[li + k];
+        const lin = im[li + k];
+        const rr = re[ri0 + k];
+        const rin = im[ri0 + k];
+        // Signed stereo centre similarity (penalizes phase differences & panning)
+        const power = lr * lr + lin * lin + rr * rr + rin * rin;
+        const center = Math.max(0, (2 * (lr * rr + lin * rin)) / (power + 1e-18));
+        const mCenter = Math.min(1, center * center * CENTER_GAIN);
+        // REPET + steady-state Wiener foreground mask
+        const fg = F[row + k];
+        const bg = B[row + k];
+        const fp = fg * fg;
+        const mRep = fp / (fp + 0.85 * bg * bg + 1e-18);
+        const mTime = 1 - dynActivity * (1 - mRep);
+        let mv = wVoc[k] * mCenter * mTime;
+        if (mv > 0.95) mv = 0.95;
+        if (mv < 0) mv = 0;
+        mvGrid[row + k] = mv;
+      }
+    }
+    report(0.4 + 0.25 * ((f0 + nF) / frames));
+    await yieldToUi();
+  }
+
+  // Light 2D separable [0.2, 0.6, 0.2] smoothing suppresses isolated musical
+  // noise while preserving exact add-back (accompaniment always uses 1 - mv).
+  {
+    const rowBuf = new Float32Array(NFB);
+    for (let f = 0; f < frames; f++) {
+      const row = f * NFB;
+      rowBuf[0] = mvGrid[row];
+      rowBuf[NFB - 1] = mvGrid[row + NFB - 1];
+      for (let k = 1; k < NFB - 1; k++) {
+        rowBuf[k] = 0.2 * mvGrid[row + k - 1] + 0.6 * mvGrid[row + k] + 0.2 * mvGrid[row + k + 1];
+      }
+      mvGrid.set(rowBuf, row);
+    }
+    const prevRow = new Float32Array(NFB);
+    const curRow = new Float32Array(NFB);
+    prevRow.set(mvGrid.subarray(0, NFB));
+    for (let f = 0; f < frames; f++) {
+      const row = f * NFB;
+      curRow.set(mvGrid.subarray(row, row + NFB));
+      const nextOff = f < frames - 1 ? row + NFB : row;
+      for (let k = 0; k < NFB; k++) {
+        mvGrid[row + k] = 0.2 * prevRow[k] + 0.6 * curRow[k] + 0.2 * mvGrid[nextOff + k];
+      }
+      prevRow.set(curRow);
+    }
+  }
+
+  // ---- pass 3b: apply soft masks over the stereo spectra, iSTFT per stem -
   const accs: Float32Array[] = [];
   for (let l = 0; l < nOut * 2; l++) accs.push(new Float32Array(total));
   const env = envelopeFor(total, frames);
@@ -468,28 +622,8 @@ export async function separate(
       const row = (f0 + i) * NFB;
       if (nOut === 4) percussiveRow(row, percScratch, percWin);
       const li = i * NFB;
-      const ri0 = nF * NFB + li;
       for (let k = 0; k < NFB; k++) {
-        const lr = re[li + k];
-        const lin = im[li + k];
-        const rr = re[ri0 + k];
-        const rin = im[ri0 + k];
-        // Complex coherence of the two channels at this bin: 1 when the same
-        // signal sits in both channels in phase (mono/centre content — the lead
-        // vocal in a normal mix), 0 when the channels carry unrelated material
-        // (a hard-panned guitar, a wide synth pad). This is what removes the
-        // vocal: the old mid-minus-background estimate left a sustained centre
-        // vocal in the instrumental (measured: 2-5 dB of suppression, i.e. the
-        // result still sounded like the original), while a centre-coherence
-        // mask of the same shape takes the centre voice out of the mix.
-        const al = Math.sqrt(lr * lr + lin * lin);
-        const ar = Math.sqrt(rr * rr + rin * rin);
-        const dot = lr * rr + lin * rin;
-        const crs = lin * rr - lr * rin;
-        const coh = Math.sqrt(dot * dot + crs * crs) / (al * ar + 1e-18);
-        let mv = wVoc[k] * coh * coh * CENTER_GAIN;
-        if (mv > 0.95) mv = 0.95;
-        if (mv < 0) mv = 0;
+        const mv = mvGrid[row + k];
         if (nOut === 2) {
           maskRows[0][li + k] = 1 - mv; // instrumental
           maskRows[1][li + k] = mv; // vocals
@@ -528,8 +662,8 @@ export async function separate(
     }
     const p = (f0 + nF) / frames;
     const elapsedC = (Date.now() - tC) / 1000;
-    const eta = p > 0.15 ? elapsedC * (1 - p) / p : undefined;
-    report(0.4 + 0.6 * p, eta);
+    const eta = p > 0.15 ? (elapsedC * (1 - p)) / p : undefined;
+    report(0.65 + 0.35 * p, eta);
     await yieldToUi();
   }
 
