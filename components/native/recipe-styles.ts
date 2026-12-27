@@ -21,8 +21,8 @@ p,li{text-wrap:pretty}
 a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
 
 /* shell */
-.ss-header{background:var(--field);color:var(--field-ink);padding-block:14px 12px}
-.ss-header-row{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.ss-header{background:var(--field);color:var(--field-ink);padding-block:0}
+.ss-header-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ss-brand{display:inline-flex;align-items:center;gap:10px;color:var(--field-ink);text-decoration:none;font-family:var(--font-display);font-weight:600;font-size:1rem;letter-spacing:-.01em}
 .ss-brand svg{width:30px;height:30px;display:block}
 .ss-nav{display:flex;gap:22px;flex-wrap:wrap}
@@ -166,7 +166,7 @@ img{max-width:100%}
 .ss-skip{position:absolute;left:12px;top:-64px;z-index:80;background:var(--surface);color:var(--text);padding:10px 16px;border-radius:var(--radius-control);font-weight:600}
 .ss-skip:focus{top:10px}
 .ss-header{background:var(--field);color:var(--field-ink);position:sticky;top:0;z-index:50}
-.ss-header-row{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:12px 24px;min-height:64px;position:relative}
+.ss-header-row{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 24px;min-height:64px;position:relative}
 .ss-brand{display:inline-flex;align-items:center;gap:10px;color:var(--field-ink);text-decoration:none;font-family:var(--font-display);font-weight:600;font-size:1.0625rem;letter-spacing:-.01em}
 .ss-brand-mark{display:inline-flex}
 .ss-brand-name{white-space:nowrap}
@@ -189,9 +189,30 @@ img{max-width:100%}
 .ss-menu-panel a{display:block;padding:11px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:550}
 .ss-menu-panel a:hover{background:var(--well)}
 .ss-menu-panel a[aria-current="page"]{background:var(--well);color:var(--accent)}
-@media (max-width:900px){
+.ss-header-account [data-shipsite-account] > button[aria-expanded]{
+  --text:#fff;--line:rgba(255,255,255,.45);--accent:rgba(255,255,255,.14)
+}
+.ss-header-account button[aria-expanded] > span:last-child{color:#fff;font-weight:600}
+.ss-header-account button[aria-expanded]:hover{background-color:rgba(255,255,255,.08)!important}
+@media(min-width:640px){
+  .ss-header-row,.ss-header-row .ss-nav{flex-wrap:nowrap}
+  .ss-header-row .ss-nav a{white-space:nowrap;padding-inline:9px}
+}
+@media(max-width:1399px){
   .ss-nav{display:none}
   .ss-menu{display:block}
+}
+@media(max-width:639px){
+  .ss-header .ss-header-row{justify-content:center;gap:6px;padding-inline:8px}
+  .ss-header-right{margin-inline:auto;max-width:100%;gap:6px;flex-wrap:wrap;justify-content:center}
+  .ss-menu-button{padding-inline:8px}
+}
+@media(max-width:360px){
+  .ss-header-account button[aria-expanded]{max-width:180px!important}
+  .ss-header-account [data-shipsite-google-login]{padding-inline:8px!important}
+  .ss-header-account [data-shipsite-restore-purchase]{font-size:.8rem!important}
+}
+@media (max-width:900px){
   .ss-header-row{gap:14px;padding:10px 18px}
   .ss-brand-name{font-size:1rem}
   .ss-header-cta{display:none}
@@ -458,17 +479,6 @@ img{max-width:100%}
 .plan-switch-wrap,.plan-panels{grid-template-columns:minmax(0,1fr)}
 .plan-panels{margin-top:10px}
 .plan-switch-note{text-align:center}
-body:has(.pricing-head) .ss-header{padding-block:0}
-body:has(.pricing-head) .ss-header-row{max-width:1440px;gap:12px}
-@media(max-width:1399px){
-  body:has(.pricing-head) .ss-nav{display:none}
-  body:has(.pricing-head) .ss-menu{display:block}
-}
-@media(max-width:620px){
-  body:has(.pricing-head) .ss-header-row{justify-content:center;gap:6px;padding-inline:8px}
-  body:has(.pricing-head) .ss-header-right{margin-inline:auto;max-width:100%;gap:6px;flex-wrap:wrap;justify-content:center}
-  body:has(.pricing-head) .ss-menu-button{padding-inline:8px}
-}
 .plan-switch-wrap{display:grid;gap:8px;justify-items:center;margin-bottom:clamp(20px,3vw,30px)}
 .plan-switch{display:inline-flex;gap:4px;padding:4px;background:#EFEEE9;border:2px solid #D9D5CE;border-radius:999px}
 .plan-switch-btn{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:#3A3336;font:inherit;font-weight:600;font-size:.9375rem;cursor:pointer;transition:background-color .18s var(--ease),color .18s var(--ease)}
