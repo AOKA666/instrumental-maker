@@ -342,6 +342,14 @@ img{max-width:100%}
 .st-measure dd{margin:0;order:-1;font-family:var(--font-display);font-size:1.1875rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st-measure dt{font-size:.8125rem;color:var(--muted);line-height:1.35}
 .st-result-foot{display:flex;justify-content:flex-start;gap:10px}
+.st-mode-hint{font-size:.875rem;line-height:1.5;color:var(--muted);margin:0}
+.st-paywall-slot{display:grid;gap:10px}
+.st-batch-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st-batch-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-control);background:var(--well);font-size:.875rem}
+.st-batch-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.st-batch-status{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-batch-item.is-done .st-batch-status{color:#254B2C;font-weight:600}
+.st-batch-item.is-error .st-batch-status{color:#7B1B2E;font-weight:600}
 .st-more{border-top:1px solid #E2DED8;padding-top:10px}
 .st-more summary{cursor:pointer;font-size:.9063rem;font-weight:600;color:var(--muted);min-height:32px;display:flex;align-items:center}
 .st-more summary:hover{color:var(--text)}

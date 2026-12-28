@@ -55,7 +55,7 @@
         },
         {
           "title": "Wait while the split runs",
-          "body": "Step chips tick off as the job moves through reading the file, analysing the repeated background, building masks, separating and writing WAV and MP3, under one progress bar with a time estimate for this device. The song never leaves your browser."
+          "body": "Step chips tick off as the job moves through loading the HTDemucs model (or running Quick mode with no download), separating the stems and writing WAV and MP3, under one progress bar. The song never leaves your browser."
         },
         {
           "title": "Play the instrumental back",
@@ -69,17 +69,15 @@
     },
     {
       "id": "one-song-tested",
-      "title": "One song, tested end to end",
-      "body": "To write this section honestly, we assembled one test song — 2:38 long, a centre lead vocal over a repeating band backing — ran it through the same engine this page runs in your browser, and measured the run:",
+      "title": "AI (HTDemucs) vs Quick mode, honestly",
+      "body": "The tool defaults to HTDemucs (Demucs v4) running in your browser via ONNX Runtime Web, and also keeps a lightweight Quick mode when you do not want to download the model:",
       "table": {
-        "head": ["Measured on the test song", "Result"],
+        "head": ["Mode", "What to expect"],
         "rows": [
-          ["The song", "2:38, 44.1 kHz stereo: lead vocal centred over drums, bass and a chord pad"],
-          ["Split time, two stems", "6 seconds"],
-          ["Stems add back to the mix", "To within −139 dB — nothing invented, nothing dropped"],
-          ["Vocal gone from the instrumental", "At the melody's own frequencies the vocal stem sits 25.6 dB above the instrumental"],
-          ["Clipping", "None: peaks at −3.5 dBFS (vocals) and −5.5 dBFS (instrumental)"],
-          ["Upload or account", "None — the file never left the machine that ran the check"]
+          ["AI (HTDemucs, default)", "Downloads about 200 MB once (cached in your browser). Separates vocals, drums, bass and other on your device with WebGPU or CPU fallback; processing time depends on your hardware."],
+          ["Quick (basic)", "No model download and runs in seconds, using lightweight stereo/spectral separation. Best for quick checks on well-panned stereo mixes; dense or mono songs can leave bleed."],
+          ["Cloud (Maker / Studio)", "Runs HTDemucs on our servers — skips the 200 MB download, handles songs up to 20–30 minutes and batches of 5–10 songs."],
+          ["Upload or account (free modes)", "None — both AI (HTDemucs) and Quick keep your audio on this device."]
         ]
       }
     },
