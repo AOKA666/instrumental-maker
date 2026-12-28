@@ -127,6 +127,18 @@ const PLANS: Plan[] = [
   },
 ];
 
+// What CheckoutRecovery needs to rebuild a failed checkout's offer on this
+// page: the same slug and printed numbers each card's own button carries.
+const CHECKOUT_PLANS = PLANS.filter((plan) => Boolean(plan.checkout)).map((plan) => ({
+  plan: plan.checkout as string,
+  name: plan.name,
+  period: (plan.period === "yearly" ? "yearly" : "monthly") as "yearly" | "monthly",
+  amount: plan.amount,
+  per: plan.per,
+  terms: plan.terms,
+  cta: plan.cta,
+}));
+
 function PlanCard({ plan }: { plan: Plan }) {
   return (
     <article className="plan-card" data-plan={plan.id} data-featured={plan.featured ? "true" : "false"}>
@@ -266,7 +278,7 @@ export default function PricingPage() {
                 <PlanCard key={plan.id} plan={plan} />
               ))}
             </div>
-            <CheckoutRecovery />
+            <CheckoutRecovery plans={CHECKOUT_PLANS} />
             {/* The entry offer stands under the plan cards, outside the billing
                 switch, so it is the same clickable control in both billing
                 views — never only the footnote prose. */}

@@ -105,6 +105,10 @@ const primary = {
   pricingPerMonth: "{price} a month",
   pricingPerYear: "{price} a year",
   planRegularPrice: "Regular price",
+  // A failed checkout or sign-in came back to /pricing; the retry re-opens
+  // the same plan's checkout from the page that says why it failed.
+  checkoutRetryCta: "Try again — {label}",
+  checkoutRetryGeneric: "Try the checkout again",
 
   // ---- contact form -------------------------------------------------------
   contactFormTitle: "Send a message",
