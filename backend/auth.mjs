@@ -74,6 +74,53 @@ function wantsHtml(request) {
   return accept.includes("text/html") && !accept.includes("application/json");
 }
 
+/** Decode the return path from a state this Worker signed at /start. */
+async function readState(state, secret) {
+  const dot = state.lastIndexOf(".");
+  const payload = dot > 0 ? state.slice(0, dot) : "";
+  const signature = dot > 0 ? state.slice(dot + 1) : "";
+  const [expRaw, nonce = "", nextB64 = ""] = payload.split(".");
+  let nextPath = "";
+  if (nextB64) {
+    try {
+      const pad = nextB64.length % 4 ? "=".repeat(4 - (nextB64.length % 4)) : "";
+      const decoded = atob(nextB64 + pad);
+      nextPath = decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : "";
+    } catch {
+      nextPath = "";
+    }
+  }
+  const exp = Number(expRaw);
+  const expected = await hmacHex(secret, payload);
+  const valid = Boolean(exp) && exp >= Date.now() && Boolean(nonce) && signature === expected;
+  return { nextPath, valid };
+}
+
+/**
+ * Where a failed or abandoned sign-in sends a browser: if the sign-in was
+ * started for a checkout (the state this Worker signed says so), back to the
+ * plans page with the failure spelled out on the URL — the page shows it and
+ * the plan's button is right there to retry, never a silent drop. Sign-ins
+ * for other destinations keep the account page; scripts keep their JSON.
+ */
+async function failedSignInRedirect(request, url, env) {
+  if (!wantsHtml(request)) return null;
+  const origin = publicOrigin(env, url);
+  const { nextPath, valid } = await readState(url.searchParams.get("state") ?? "", env.GOOGLE_CLIENT_SECRET);
+  if (!valid || nextPath.split("?")[0] !== "/api/pay/checkout") {
+    return Response.redirect(`${origin}/account/?error=sign_in_failed`, 302);
+  }
+  const target = new URL("/pricing/", origin);
+  const resume = new URLSearchParams(nextPath.split("?")[1] ?? "");
+  target.searchParams.set("checkout", "unavailable");
+  target.searchParams.set("reason", "sign_in_failed");
+  const plan = (resume.get("plan") ?? "").trim().slice(0, 60);
+  if (plan) target.searchParams.set("plan", plan);
+  const period = (resume.get("period") ?? "").trim();
+  if (period) target.searchParams.set("period", period);
+  return Response.redirect(target.toString(), 302);
+}
+
 export async function handleAuthStart(request, env) {
   if (!googleConfigured(env)) {
     if (!wantsHtml(request)) {
@@ -109,28 +156,17 @@ export async function handleAuthCallback(request, env) {
   }
   const url = new URL(request.url);
   if (url.searchParams.get("error")) {
-    return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+    // Google was refused or the visitor stopped: a checkout sign-in returns
+    // to the plans page with the reason on the URL, ready to retry — never a
+    // silent drop back to the pricing grid.
+    return (await failedSignInRedirect(request, url, env)) ??
+      Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
   }
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state") ?? "";
   if (!code || !state) return json({ error: "invalid_callback" }, 400);
-  const dot = state.lastIndexOf(".");
-  const payload = dot > 0 ? state.slice(0, dot) : "";
-  const signature = dot > 0 ? state.slice(dot + 1) : "";
-  const [expRaw, nonce = "", nextB64 = ""] = payload.split(".");
-  let nextPath = "";
-  if (nextB64) {
-    try {
-      const pad = nextB64.length % 4 ? "=".repeat(4 - (nextB64.length % 4)) : "";
-      const decoded = atob(nextB64 + pad);
-      nextPath = decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : "";
-    } catch {
-      nextPath = "";
-    }
-  }
-  const exp = Number(expRaw);
-  const expected = await hmacHex(env.GOOGLE_CLIENT_SECRET, payload);
-  if (!exp || exp < Date.now() || !nonce || signature !== expected) {
+  const { nextPath, valid } = await readState(state, env.GOOGLE_CLIENT_SECRET);
+  if (!valid) {
     return json({ error: "invalid_state" }, 400);
   }
   // The upstream call keeps the exact shape the owner-key API catalog gives
@@ -155,6 +191,10 @@ export async function handleAuthCallback(request, env) {
     tokenResponse = null;
   }
   if (!tokenResponse || !tokenResponse.ok) {
+    // A browser in the middle of checking out gets a page that says why and
+    // lets them retry; scripts keep the structured answer.
+    const back = await failedSignInRedirect(request, url, env);
+    if (back) return back;
     return json(
       {
         error: "auth_upstream_failed",
@@ -166,17 +206,25 @@ export async function handleAuthCallback(request, env) {
   }
   const tokens = await tokenResponse.json().catch(() => null);
   const idToken = tokens?.id_token;
-  if (!idToken) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  if (!idToken) {
+    return (await failedSignInRedirect(request, url, env)) ??
+      Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  }
   let claims;
   try {
     const claimJson = atob(idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
     claims = JSON.parse(claimJson);
   } catch {
+    const back = await failedSignInRedirect(request, url, env);
+    if (back) return back;
     return json({ error: "auth_upstream_invalid", detail: "The identity token could not be read; sign-in did not complete." }, 502);
   }
   const userSub = String(claims.sub ?? "");
   const userEmail = String(claims.email ?? "");
-  if (!userSub || !userEmail) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  if (!userSub || !userEmail) {
+    return (await failedSignInRedirect(request, url, env)) ??
+      Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  }
   const token = randomHex(32);
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 3_600_000).toISOString();
   try {
@@ -189,6 +237,8 @@ export async function handleAuthCallback(request, env) {
       "session_insert",
     );
   } catch {
+    const back = await failedSignInRedirect(request, url, env);
+    if (back) return back;
     return json({ error: "auth_storage_failed", detail: "The session could not be stored; sign-in did not complete." }, 503);
   }
   const headers = new Headers({

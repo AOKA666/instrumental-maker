@@ -414,10 +414,12 @@ export async function handlePayCheckoutLink(request, env) {
   // plans page is told what was asked for and the funnel keeps the step.
   const planSlug = requestedPlan || (plan ? plan.id : "unknown");
   const periodParam = url.searchParams.get("period");
-  /** The plans page with a notice the page shows, never a redirect with nothing on it. */
-  const backWith = (code) => {
+  /** The plans page with a notice the page shows, never a redirect with nothing on it.
+   *  `reason` carries the exact failure code beside the display code the page already knows. */
+  const backWith = (code, reason) => {
     const target = new URL(back);
     target.searchParams.set("checkout", code);
+    if (reason && reason !== code) target.searchParams.set("reason", reason);
     target.searchParams.set("plan", planSlug);
     if (periodParam) target.searchParams.set("period", periodParam);
     return target.toString();
@@ -436,10 +438,14 @@ export async function handlePayCheckoutLink(request, env) {
   }
 
   let session = null;
+  let sessionLookupFailed = false;
   try {
     session = await withTimeout(sessionFor(request, env), 4000, "checkout_session");
   } catch {
+    // The session store not answering is not the same as signed out — see the
+    // guard inside the sign-in branch below.
     session = null;
+    sessionLookupFailed = true;
   }
   // Every press of a plan's call to action that reaches this route is one
   // "opened checkout" step — signed in or not — so the drop between the press
@@ -460,6 +466,22 @@ export async function handlePayCheckoutLink(request, env) {
     session?.user_sub ? `sub:${session.user_sub}` : undefined,
   );
   if (!session?.user_sub || !session.user_email) {
+    // The session store didn't answer: this is not "signed out". Sending the
+    // visitor into sign-in anyway bounces them through Google and straight
+    // back here for as long as the store stays wedged — the silent drop the
+    // pricing funnel kept recording. Say why and let them retry instead.
+    if (sessionLookupFailed) {
+      await recordEvent(env, request, "checkout_error", {
+        plan: plan.id,
+        tier: plan.tier,
+        billing_period: plan.billing_period,
+        reason: "session_unavailable",
+        provider: "waffo",
+        where: "pricing_link",
+        signed_in: false,
+      });
+      return Response.redirect(backWith("unavailable", "session_unavailable"), 302);
+    }
     // Sign-in itself is a step: a press that ends at Google is where the
     // friction shows, and it is counted before the visitor leaves the site.
     await recordEvent(env, request, "signin_required", {
@@ -512,7 +534,7 @@ export async function handlePayCheckoutLink(request, env) {
       },
       session?.user_sub ? `sub:${session.user_sub}` : undefined,
     );
-    return Response.redirect(backWith("unavailable"), 302);
+    return Response.redirect(backWith("unavailable", "payment_not_connected"), 302);
   }
 
   const prior = await priorPurchase(env, session, session.user_email ?? "");
@@ -555,7 +577,7 @@ export async function handlePayCheckoutLink(request, env) {
       },
       session?.user_sub ? `sub:${session.user_sub}` : undefined,
     );
-    return Response.redirect(backWith("unavailable"), 302);
+    return Response.redirect(backWith("unavailable", reason), 302);
   };
 
   let checkout;
