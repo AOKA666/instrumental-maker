@@ -60,7 +60,7 @@ const PLANS: Plan[] = [
     terms: "$4.50 charged today, then $9 a month · 60 cloud splits a month · new customers · cancel anytime",
     feats: [
       "60 cloud splits a month",
-      "Cleaner stems from the stronger cloud model",
+      "No 200 MB model download — runs on our servers",
       "Songs up to 20 minutes",
       "5 songs in one batch",
       "WAV and MP3 downloads",
@@ -98,7 +98,7 @@ const PLANS: Plan[] = [
     terms: "$90 charged today, then $90 a year ($7.50 a month) · 60 cloud splits a month · cancel anytime",
     feats: [
       "60 cloud splits a month",
-      "Cleaner stems from the stronger cloud model",
+      "No 200 MB model download — runs on our servers",
       "Songs up to 20 minutes",
       "5 songs in one batch",
       "WAV and MP3 downloads",
@@ -286,10 +286,10 @@ export default function PricingPage() {
                 data-shipsite-offer="maker-intro"
                 data-product="maker"
               >
-                Get Maker — $4.50 first month, then $9/month
+                Prefer monthly? Try Maker — $4.50 first month, then $9/month
               </a>
-              <p className="entry-offer-terms">then $9/month</p>
-              <p className="entry-offer-note">Or pick the yearly Maker above at $7.50 a month</p>
+              <p className="entry-offer-terms">New customers · billed $4.50 today, then $9/month · cancel anytime</p>
+              <p className="entry-offer-note">Yearly Maker above is $7.50 a month ($90 billed annually)</p>
             </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel

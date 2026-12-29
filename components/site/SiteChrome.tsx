@@ -86,7 +86,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
   const brand = config.brandName || "Instrumental Maker";
   const note =
     config.footerNote ||
-    "Splitting a song on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are madee.";
+    "Splitting a song on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are made.";
   return (
     <footer className="ss-footer">
       <div className="ss-footer-inner">

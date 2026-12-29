@@ -466,7 +466,7 @@ export async function handleSplitCreate(request, env, ctx) {
     const res = await fetch(`https://api.replicate.com/v1/models/${replicateModel(env)}/predictions`, {
       method: "POST",
       headers: { authorization: `Bearer ${env[TOKEN_BINDING]}`, "content-type": "application/json" },
-      body: JSON.stringify({ input: predictionInput(`${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}`, stems) }),
+      body: JSON.stringify({ input: predictionInput(`${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}`) }),
     });
     upstreamStatus = res.status;
     if (res.ok) {
