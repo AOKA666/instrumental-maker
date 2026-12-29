@@ -1,6 +1,6 @@
 {
   "title": "Instrumental Maker pricing – cloud stem separation plans",
-  "description": "Maker and Studio plans for Instrumental Maker: cloud splits made on a stronger model than the on-device split, billed monthly or yearly, cancel any time.",
+  "description": "Maker and Studio plans for Instrumental Maker: cloud HTDemucs splits with no model download, longer songs and batches, billed monthly or yearly, cancel any time.",
   "h1": "Instrumental Maker pricing",
   "heroText": "Split songs on your device for free, or choose a cloud plan for larger batches.",
   "ctas": [
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "A card per plan, and under them one table where they differ. Every plan takes one song at a time through stem separation and ends with WAV and MP3 downloads; paid plans add the stronger cloud model for longer songs and batches.",
+      "body": "A card per plan, and under them one table where they differ. Every plan takes a song through stem separation and ends with WAV and MP3 downloads; paid plans move the work to our cloud servers with no 200 MB download, longer songs and batches.",
       "items": [
         {
           "title": "Free · $0",
@@ -22,7 +22,7 @@
         },
         {
           "title": "Maker · $9 a month",
-          "body": "$4.50 your first month as a new customer, then $9 a month. 60 cloud splits a month on the stronger model, for someone building a backing track for a whole set list or a lesson plan each week."
+          "body": "$4.50 your first month as a new customer, then $9 a month. 60 cloud splits a month on our servers (no 200 MB download, songs up to 20 min, batches of 5), for someone building backing tracks for a whole set list or lesson plan each week."
         },
         {
           "title": "Maker (yearly) · $7.50 a month",

@@ -43,7 +43,7 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
   const raw = data.user && typeof data.user === "object" ? data.user as Record<string, unknown> : null;
   const email = String(raw?.email ?? data.email ?? "").trim();
   if (!email && !raw?.name) return null;
-  const plan = String(data.plan ?? raw?.plan ?? "free").trim() || "free";
+  const plan = String(data.plan ?? data.tier ?? raw?.plan ?? raw?.tier ?? "free").trim() || "free";
   return {
     user: { email, name: raw?.name ? String(raw.name) : null, picture: typeof raw?.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : null },
     plan,
@@ -199,7 +199,8 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       const body = await response.json().catch(() => null);
       if (response.ok && body?.restored) {
         const tier = String(body.tier ?? "");
-        const name = planName?.(tier) || (tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : "");
+        const fallback = tier === "fast" ? "Maker" : tier === "studio" ? "Studio" : tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : "";
+        const name = planName?.(tier) || fallback;
         setRestoreNote(words.restoreDone.replace("{plan}", name || tier));
         await refreshAccount();
       } else {
@@ -230,7 +231,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   }
 
   const { user, plan, subscription } = account;
-  const shownPlan = planName?.(plan) ?? (plan === "free" ? "Free" : plan.charAt(0).toUpperCase() + plan.slice(1));
+  const defaultPlanName = (id: string) =>
+    id === "fast" ? "Maker" : id === "studio" ? "Studio" : id === "free" ? "Free" : id.charAt(0).toUpperCase() + id.slice(1);
+  const shownPlan = planName?.(plan) ?? defaultPlanName(plan);
   const items = (
     <>
       <p style={look.meta}>{user.email}<br />{words.plan(shownPlan)}</p>

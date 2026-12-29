@@ -133,7 +133,7 @@
         },
         {
           "title": "On our server",
-          "body": "The stronger model returns about half a minute and takes the songs a browser split cannot, with batch sizes and caps in [what each plan includes](/pricing/)."
+          "body": "Cloud HTDemucs skips the 200 MB browser download, runs faster than most laptops and handles longer songs and batches — see [what each plan includes](/pricing/)."
         }
       ],
       "table": {
@@ -262,7 +262,7 @@
     },
     {
       "question": "Can I make an instrumental online without uploading the song?",
-      "answer": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server for the stronger model to process."
+      "answer": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server so you skip the 200 MB download and get faster processing, longer songs and batches."
     },
     {
       "question": "Is the instrumental exactly the song's own backing track?",
@@ -329,7 +329,7 @@
             "name": "Is my song uploaded anywhere?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Not for the free split: the audio stays on your device and is never sent to us. A cloud split is different, because the song has to reach our server for the stronger model to process it."
+              "text": "Not for the free split: the audio stays on your device and is never sent to us. A cloud split is different, because the song has to reach our server for cloud processing (skipping the 200 MB browser download)."
             }
           },
           {
@@ -345,7 +345,7 @@
             "name": "Can I make an instrumental online without uploading the song?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server for the stronger model to process."
+              "text": "Yes, on the free browser path. The split runs on your own device with no account, so the song never leaves it while you make the instrumental online. A cloud split on a paid plan is different: the song is uploaded to our server so you skip the 200 MB download and get faster processing, longer songs and batches."
             }
           },
           {

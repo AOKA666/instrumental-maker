@@ -538,7 +538,7 @@ export async function handlePayCheckoutLink(request, env) {
     session?.user_sub ? `sub:${session.user_sub}` : undefined,
   );
 
-  const checkoutFailed = async (reason) => {
+  const checkoutFailed = async (reason, extra = {}) => {
     await recordEvent(
       env,
       request,
@@ -552,6 +552,7 @@ export async function handlePayCheckoutLink(request, env) {
         where: "pricing_link",
         signed_in: true,
         checkout_ref: ref,
+        ...extra,
       },
       session?.user_sub ? `sub:${session.user_sub}` : undefined,
     );
@@ -577,8 +578,10 @@ export async function handlePayCheckoutLink(request, env) {
       buyer: { sub: session.user_sub, email: session.user_email ?? "" },
     });
   } catch (error) {
-    console.warn(`waffo-checkout-failed:${plan.id}: ${error?.message ?? error}`);
-    return checkoutFailed("checkout_failed");
+    const errorDetail = plainMessage(error, "unknown_error");
+    const errorStatus = typeof error?.status === "number" ? error.status : null;
+    console.warn(`waffo-checkout-failed:${plan.id}: status=${errorStatus ?? "none"} ${errorDetail}`);
+    return checkoutFailed("checkout_failed", { error_detail: errorDetail, error_status: errorStatus });
   }
   const checkoutUrl = checkout?.checkoutUrl ?? checkout?.url ?? checkout?.redirectUrl;
   if (!checkoutUrl) return checkoutFailed("no_checkout_url");

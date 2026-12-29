@@ -1,8 +1,8 @@
 "use client";
 
-// The site's tool: split a song into stems on the visitor's own device.
-// Engine: lib/split/engine.ts (REPET background + HPSS, Wiener masks that sum
-// to 1, so the stems add back to the mix exactly). Nothing is uploaded.
+// The site's tool: split a song into stems on the visitor's own device (default
+// HTDemucs AI or Quick DSP) or, on Maker/Studio plans, in the cloud via
+// /api/split/cloud with longer durations and batch queues.
 //
 // DOM contract (QA drives the tool through it):
 //   [data-tool-input="song"]  the file input
@@ -15,12 +15,31 @@ import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } fr
 import { separateAI } from "@/lib/split/ai";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+import { useAccount } from "@/components/AccountArea";
+import { LimitCard, OfferCard, PaywallMoments, type PaywallOffer } from "@/components/Paywall";
 import { reportExport, reportTaskComplete, reportTaskStart } from "./native-events";
 
 const FREE_LIMIT_SECONDS = 8 * 60;
 const MAX_MP3_STEMS = 2; // the two primary lanes get an MP3 with the result
+const CLOUD_POLL_MS = 2500;
+const CLOUD_MAX_WAIT_MS = 8 * 60 * 1000;
 
+type SplitMode = "ai" | "quick" | "cloud";
 type Phase = "idle" | "reading" | "working" | "encoding" | "done" | "error";
+
+type PlanLimits = {
+  cloud_runs_limit: number;
+  cloud_runs_remaining: number;
+  max_file_minutes: number;
+  max_batch_files: number;
+  stems_options: number[];
+};
+
+type CloudStatus = {
+  loaded: boolean;
+  storageReady: boolean;
+  modelConnected: boolean;
+};
 
 type Lane = {
   /** lowercase key used on data-stem */
@@ -37,10 +56,21 @@ type Lane = {
 };
 
 type SplitOutcome = {
+  fileName: string;
   lanes: Lane[];
   seconds: number;
   sampleRate: number;
+  duration: number;
   share: number;
+  source: "device" | "cloud";
+};
+
+type BatchItem = {
+  id: string;
+  file: File;
+  status: "waiting" | "running" | "done" | "error";
+  error?: string;
+  outcome?: SplitOutcome;
 };
 
 function formatClock(seconds: number): string {
@@ -52,6 +82,43 @@ function formatClock(seconds: number): string {
 
 function slug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+function inferAudioMime(file: File): string {
+  if (file.type && file.type.startsWith("audio/")) return file.type;
+  const ext = (file.name.split(".").pop() ?? "").toLowerCase();
+  const map: Record<string, string> = {
+    mp3: "audio/mpeg",
+    wav: "audio/wav",
+    m4a: "audio/mp4",
+    aac: "audio/aac",
+    ogg: "audio/ogg",
+    flac: "audio/flac",
+  };
+  return map[ext] ?? "audio/mpeg";
+}
+
+function readWavDuration(buffer: ArrayBuffer): number | null {
+  if (buffer.byteLength < 44) return null;
+  const view = new DataView(buffer);
+  const tag = (at: number) =>
+    String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3));
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
+  let byteRate = 0;
+  let dataSize = 0;
+  let at = 12;
+  while (at + 8 <= view.byteLength) {
+    const id = tag(at);
+    const len = view.getUint32(at + 4, true);
+    if (id === "fmt " && at + 20 <= view.byteLength) {
+      byteRate = view.getUint32(at + 16, true);
+    } else if (id === "data") {
+      dataSize = Math.min(len, view.byteLength - at - 8);
+      break;
+    }
+    at += 8 + len + (len % 2);
+  }
+  return byteRate > 0 && dataSize > 0 ? dataSize / byteRate : null;
 }
 
 /** 16-bit PCM WAV, interleaved, in the browser. */
@@ -93,7 +160,7 @@ function encodeWav(channels: Float32Array[], sampleRate: number): Blob {
 /** Downsampled peak envelope for the lane's waveform. */
 function peaksOf(channels: Float32Array[], buckets = 96): number[] {
   const first = channels[0];
-  if (!first || first.length === 0) return new Array(buckets).fill(0);
+  if (!first || first.length === 0) return new Array(buckets).fill(0.18);
   const step = Math.max(1, Math.floor(first.length / buckets));
   const peaks: number[] = [];
   for (let b = 0; b < buckets; b++) {
@@ -120,25 +187,74 @@ function energyOf(channels: Float32Array[]): number {
   return sum;
 }
 
+async function decodeCloudStem(blob: Blob): Promise<{ channels: Float32Array[]; sampleRate: number; duration: number } | null> {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    const buffer = await blob.arrayBuffer();
+    const ctx = new AudioCtx();
+    try {
+      const decoded = await ctx.decodeAudioData(buffer.slice(0));
+      const left = decoded.getChannelData(0).slice();
+      const right = decoded.numberOfChannels > 1 ? decoded.getChannelData(1).slice() : left.slice();
+      return { channels: [left, right], sampleRate: decoded.sampleRate, duration: decoded.duration };
+    } finally {
+      await ctx.close().catch(() => {});
+    }
+  } catch {
+    return null;
+  }
+}
+
 export default function StemTool({ t }: { t: UiStrings }) {
-  const [file, setFile] = useState<File | null>(null);
+  const account = useAccount();
+  const isPaid =
+    account.status === "signed-in" &&
+    (account.plan === "fast" || account.plan === "studio");
+
+  const [planLimits, setPlanLimits] = useState<PlanLimits | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<CloudStatus>({
+    loaded: false,
+    storageReady: false,
+    modelConnected: false,
+  });
+
+  const [files, setFiles] = useState<File[]>([]);
   const [fileSeconds, setFileSeconds] = useState(0);
-  const [ai, setAI] = useState(true);
+  const [mode, setMode] = useState<SplitMode>("ai");
   const [stems, setStems] = useState<"2" | "4">("2");
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<ProgressInfo | null>(null);
+  const [cloudStageLabel, setCloudStageLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [limitMinutes, setLimitMinutes] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<SplitOutcome | null>(null);
+  const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
   const [playing, setPlaying] = useState<string | null>(null);
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [dragging, setDragging] = useState(false);
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleError, setSampleError] = useState(false);
-  // The download key ("wav:vocals", "mp3:instrumental") whose file the browser
-  // is preparing right now: repeat clicks are ignored and the anchor shows the
-  // in-flight label so the visitor does not click again.
   const [downloading, setDownloading] = useState<string | null>(null);
+
+  const file = files[0] ?? null;
+  const ai = mode === "ai";
+  const cloud = mode === "cloud";
+  const cloudReady = isPaid && cloudStatus.storageReady && cloudStatus.modelConnected;
+  const maxBatch = cloud && isPaid ? (planLimits?.max_batch_files ?? (account.status === "signed-in" && account.plan === "studio" ? 10 : 5)) : 1;
+  const maxFileMinutes = cloud && isPaid ? (planLimits?.max_file_minutes ?? (account.status === "signed-in" && account.plan === "studio" ? 30 : 20)) : 8;
+
+  const makerOffer: PaywallOffer = useMemo(
+    () => ({
+      id: "maker-intro",
+      tierId: "maker",
+      button: t.toolPaywallCloudBtn,
+      terms: t.toolPaywallCloudTerms,
+      href: "/api/pay/checkout?plan=maker&offer=maker-intro",
+    }),
+    [t.toolPaywallCloudBtn, t.toolPaywallCloudTerms],
+  );
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const stopRef = useRef(false);
@@ -152,8 +268,48 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const working = phase === "reading" || phase === "working" || phase === "encoding";
   const [elapsedSec, setElapsedSec] = useState(0);
 
-  // Seconds since this split started, ticked about once a second. Leaving the
-  // working phases (stop, error, done, a new file, unmount) clears the timer.
+  const refreshPlanAndCloud = useCallback(async () => {
+    try {
+      const [planRes, statusRes] = await Promise.all([
+        fetch("/api/pay/plan", { credentials: "same-origin", cache: "no-store" }),
+        fetch("/api/split/cloud/status", { credentials: "same-origin", cache: "no-store" }),
+      ]);
+      if (planRes.ok) {
+        const data = await planRes.json().catch(() => null);
+        if (data?.limits) {
+          setPlanLimits({
+            cloud_runs_limit: Number(data.limits.cloud_runs_limit ?? 0),
+            cloud_runs_remaining: Number(data.limits.cloud_runs_remaining ?? 0),
+            max_file_minutes: Number(data.limits.max_file_minutes ?? 8),
+            max_batch_files: Number(data.limits.max_batch_files ?? 1),
+            stems_options: Array.isArray(data.limits.stems_options) ? data.limits.stems_options : [2, 4],
+          });
+        }
+      }
+      if (statusRes.ok) {
+        const st = await statusRes.json().catch(() => null);
+        setCloudStatus({
+          loaded: true,
+          storageReady: Boolean(st?.storage_ready),
+          modelConnected: Boolean(st?.model_connected),
+        });
+      } else {
+        setCloudStatus({ loaded: true, storageReady: false, modelConnected: false });
+      }
+    } catch {
+      setCloudStatus({ loaded: true, storageReady: false, modelConnected: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isPaid) {
+      setPlanLimits(null);
+      setCloudStatus({ loaded: false, storageReady: false, modelConnected: false });
+      return;
+    }
+    void refreshPlanAndCloud();
+  }, [isPaid, refreshPlanAndCloud]);
+
   useEffect(() => {
     if (!working) return;
     const started = performance.now();
@@ -181,10 +337,13 @@ export default function StemTool({ t }: { t: UiStrings }) {
     urls.current = [];
     audioRefs.current = {};
     setOutcome(null);
+    setBatchItems([]);
     setPlaying(null);
     setPositions({});
     setNotice(null);
     setError(null);
+    setLimitMinutes(null);
+    setCloudStageLabel(null);
     if (downloadTimer.current !== null) {
       window.clearTimeout(downloadTimer.current);
       downloadTimer.current = null;
@@ -192,12 +351,6 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setDownloading(null);
   }, []);
 
-  // Shared handler for the WAV and MP3 download anchors: the first click
-  // reports the export and starts a brief in-flight state (the browser is
-  // preparing the blob/file), a click on that same anchor while it is in
-  // flight is swallowed with preventDefault so it cannot re-trigger or pile
-  // up dead downloads. The anchor stays a real <a download> the whole time
-  // and returns to its normal look when the timeout clears the state.
   const handleDownloadClick = useCallback(
     (event: React.MouseEvent<HTMLAnchorElement>, format: "wav" | "mp3", key: string) => {
       const downloadKey = `${format}:${key}`;
@@ -216,22 +369,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
     [downloading],
   );
 
-  const pickFile = useCallback(
-    (next: File | null) => {
-      resetResult();
-      setProgress(null);
-      setPhase("idle");
-      setFile(next);
-      setFileSeconds(0);
-      if (next) {
-        showDuration(next);
-      }
-    },
-    [resetResult],
-  );
-
   const showDuration = useCallback((next: File) => {
-    // The duration read is best-effort: the engine's decode is the real one.
     const url = URL.createObjectURL(next);
     const probe = new Audio();
     probe.preload = "metadata";
@@ -243,8 +381,24 @@ export default function StemTool({ t }: { t: UiStrings }) {
     probe.addEventListener("error", () => URL.revokeObjectURL(url));
   }, []);
 
-  // The bundled sample takes the exact same path as an upload: it becomes a
-  // File and goes through pickFile, so nothing about the tool changes.
+  const pickFiles = useCallback(
+    (list: File[]) => {
+      resetResult();
+      setProgress(null);
+      setPhase("idle");
+      const trimmed = list.slice(0, Math.max(1, maxBatch));
+      setFiles(trimmed);
+      setFileSeconds(0);
+      if (trimmed[0]) {
+        showDuration(trimmed[0]);
+      }
+      if (list.length > trimmed.length) {
+        setNotice(formatMessage(t.toolBatchHint, { max: trimmed.length }));
+      }
+    },
+    [maxBatch, resetResult, showDuration, t.toolBatchHint],
+  );
+
   const loadSample = useCallback(async () => {
     setSampleError(false);
     setSampleLoading(true);
@@ -252,24 +406,23 @@ export default function StemTool({ t }: { t: UiStrings }) {
       const response = await fetch("/samples/karaoke-sample.mp3");
       if (!response.ok) throw new Error(`sample ${response.status}`);
       const blob = await response.blob();
-      pickFile(new File([blob], "karaoke-sample.mp3", { type: "audio/mpeg" }));
+      pickFiles([new File([blob], "karaoke-sample.mp3", { type: "audio/mpeg" })]);
     } catch {
       setSampleError(true);
     } finally {
       setSampleLoading(false);
     }
-  }, [pickFile]);
+  }, [pickFiles]);
 
   const fail = useCallback((message: string) => {
     setError(message);
     setPhase("error");
     setProgress(null);
+    setCloudStageLabel(null);
   }, []);
 
-  // One encode per stem, whoever asked for it: the result encodes the two
-  // primary stems at once, and a press on any other waits for its own.
   const startMp3 = useCallback((key: string, channels: Float32Array[], sampleRate: number) => {
-    if (mp3Jobs.current.has(key)) return;
+    if (!channels[0]?.length || mp3Jobs.current.has(key)) return;
     mp3Jobs.current.add(key);
     setOutcome((prev) =>
       prev
@@ -299,25 +452,211 @@ export default function StemTool({ t }: { t: UiStrings }) {
     })();
   }, []);
 
+  const runCloudSingle = useCallback(
+    async (targetFile: File, onFrac: (frac: number, label: string) => void): Promise<SplitOutcome> => {
+      const started = performance.now();
+      onFrac(0.08, t.toolStageCloudUpload);
+      const mime = inferAudioMime(targetFile);
+      const uploadFile = targetFile.type === mime ? targetFile : new File([targetFile], targetFile.name, { type: mime });
+      const form = new FormData();
+      form.append("file", uploadFile);
+      form.append("stems", stems);
+      const idemKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const createRes = await fetch("/api/split/cloud", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "idempotency-key": idemKey },
+        body: form,
+      });
+      const createBody = await createRes.json().catch(() => null);
+      if (!createRes.ok) {
+        const code = String(createBody?.error ?? "");
+        if (createRes.status === 401 || code === "not_signed_in") throw new Error(t.toolErrorCloudSignIn);
+        if (createRes.status === 403 || code === "upgrade_required") throw new Error(t.toolErrorCloudSignIn);
+        if (createRes.status === 429 || code === "allowance_exhausted") throw new Error(t.toolErrorCloudAllowance);
+        if (createRes.status === 503 || code === "replicate_not_connected" || code === "cloud_not_connected") {
+          throw new Error(t.toolErrorCloudUnavailable);
+        }
+        throw new Error(createBody?.detail || t.toolErrorCloudFailed);
+      }
+      const jobId = String(createBody?.job?.id ?? "");
+      if (!jobId) throw new Error(t.toolErrorCloudFailed);
+
+      const pollStart = Date.now();
+      let job = createBody.job;
+      let pollTick = 0;
+      while (job.status === "queued" || job.status === "running") {
+        if (stopRef.current) throw new StopError();
+        if (Date.now() - pollStart > CLOUD_MAX_WAIT_MS) throw new Error(t.toolErrorCloudFailed);
+        pollTick += 1;
+        onFrac(Math.min(0.82, 0.2 + pollTick * 0.04), t.toolStageCloudRunning);
+        await new Promise((resolve) => setTimeout(resolve, CLOUD_POLL_MS));
+        if (stopRef.current) throw new StopError();
+        const pollRes = await fetch(`/api/split/cloud/${encodeURIComponent(jobId)}`, {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        const pollBody = await pollRes.json().catch(() => null);
+        if (!pollRes.ok || !pollBody?.job) throw new Error(t.toolErrorCloudFailed);
+        job = pollBody.job;
+      }
+      if (job.status !== "done" || !Array.isArray(job.urls) || job.urls.length === 0) {
+        throw new Error(t.toolErrorCloudFailed);
+      }
+
+      onFrac(0.88, t.toolStageWrite);
+      const stemUrls = job.urls as { label: string; url: string }[];
+      const lanes: Lane[] = [];
+      let sampleRate = 44100;
+      let duration = 0;
+      let totalEnergy = 0;
+      let vocalEnergy = 0;
+
+      for (const entry of stemUrls) {
+        if (stopRef.current) throw new StopError();
+        const res = await fetch(entry.url, { credentials: "same-origin" });
+        if (!res.ok) throw new Error(t.toolErrorCloudFailed);
+        const wavBlob = await res.blob();
+        const wavUrl = URL.createObjectURL(wavBlob);
+        urls.current.push(wavUrl);
+        const decoded = await decodeCloudStem(wavBlob);
+        const channels = decoded?.channels ?? [];
+        const laneEnergy = energyOf(channels);
+        totalEnergy += laneEnergy;
+        const key = slug(entry.label);
+        if (key === "vocals") vocalEnergy = laneEnergy;
+        if (decoded) {
+          sampleRate = decoded.sampleRate;
+          if (decoded.duration > duration) duration = decoded.duration;
+        } else if (duration === 0) {
+          const headerDur = readWavDuration(await wavBlob.arrayBuffer().catch(() => new ArrayBuffer(0)));
+          if (headerDur) duration = headerDur;
+        }
+        lanes.push({
+          key,
+          name: entry.label,
+          channels,
+          peaks: peaksOf(channels),
+          energy: laneEnergy,
+          wav: wavBlob,
+          wavUrl,
+          mp3: null,
+          mp3Url: null,
+          mp3Working: false,
+        });
+      }
+
+      const seconds = (performance.now() - started) / 1000;
+      const share = totalEnergy > 0 ? (vocalEnergy / totalEnergy) * 100 : 0;
+      return {
+        fileName: targetFile.name,
+        lanes,
+        seconds,
+        sampleRate,
+        duration,
+        share,
+        source: "cloud",
+      };
+    },
+    [stems, t],
+  );
+
   const runSplit = useCallback(async () => {
     if (!file) {
       setError(t.toolErrorNotReady);
       inputRef.current?.focus();
       return;
     }
+    if (cloud && !cloudReady) {
+      setError(isPaid ? t.toolErrorCloudUnavailable : t.toolErrorCloudSignIn);
+      return;
+    }
+
     resetResult();
     stopRef.current = false;
-    reportTaskStart({ stems, source: "device" });
+    reportTaskStart({ stems, source: cloud ? "cloud" : "device" });
     setPhase("reading");
     setProgress({ stage: "separating", frac: 0.02 });
     toolRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+    if (cloud) {
+      setPhase("working");
+      const queue: BatchItem[] = files.map((f, idx) => ({
+        id: `${idx}-${f.name}`,
+        file: f,
+        status: "waiting",
+      }));
+      setBatchItems(queue);
+      let lastOutcome: SplitOutcome | null = null;
+      let anyError: string | null = null;
+
+      for (let i = 0; i < queue.length; i++) {
+        if (stopRef.current) {
+          setPhase("idle");
+          setProgress(null);
+          setCloudStageLabel(null);
+          setNotice(t.toolStopped);
+          return;
+        }
+        const item = queue[i];
+        setBatchItems((prev) =>
+          prev.map((row, idx) => (idx === i ? { ...row, status: "running" } : row)),
+        );
+        try {
+          const result = await runCloudSingle(item.file, (frac, label) => {
+            const overall = (i + frac) / queue.length;
+            setProgress({ stage: "separating", frac: overall });
+            setCloudStageLabel(queue.length > 1 ? `${label} (${i + 1}/${queue.length})` : label);
+          });
+          lastOutcome = result;
+          setOutcome(result);
+          setBatchItems((prev) =>
+            prev.map((row, idx) => (idx === i ? { ...row, status: "done", outcome: result } : row)),
+          );
+          reportTaskComplete({ stems, seconds: Math.round(result.seconds), source: "cloud" });
+          const primary = ["instrumental", "vocals"]
+            .map((key) => result.lanes.find((lane) => lane.key === key))
+            .filter((lane): lane is Lane => Boolean(lane && lane.channels[0]?.length))
+            .slice(0, MAX_MP3_STEMS);
+          for (const lane of primary) startMp3(lane.key, lane.channels, result.sampleRate);
+        } catch (err) {
+          if (err instanceof StopError) {
+            setPhase("idle");
+            setProgress(null);
+            setCloudStageLabel(null);
+            setNotice(t.toolStopped);
+            return;
+          }
+          const msg = err instanceof Error ? err.message : t.toolErrorCloudFailed;
+          anyError = msg;
+          setBatchItems((prev) =>
+            prev.map((row, idx) => (idx === i ? { ...row, status: "error", error: msg } : row)),
+          );
+        }
+      }
+
+      void refreshPlanAndCloud();
+      setCloudStageLabel(null);
+      if (lastOutcome) {
+        setProgress({ stage: "finishing", frac: 1 });
+        setPhase("done");
+        setPositions({});
+        if (anyError) setNotice(anyError);
+      } else {
+        fail(anyError ?? t.toolErrorCloudFailed);
+      }
+      return;
+    }
+
     const started = performance.now();
     let left: Float32Array;
     let right: Float32Array;
     try {
       const decoded = await decodeAudio(file);
       if (decoded.duration > FREE_LIMIT_SECONDS + 1) {
-        fail(formatMessage(t.toolErrorTooLong, { minutes: Math.round(decoded.duration / 60) }));
+        const mins = Math.max(9, Math.round(decoded.duration / 60));
+        setLimitMinutes(mins);
+        fail(formatMessage(t.toolErrorTooLong, { minutes: mins }));
         return;
       }
       left = decoded.left;
@@ -326,14 +665,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
       if (err instanceof NotAudioError) {
         const message = err.message.replace(/^not_audio:\s*/, "");
         if (/no audible audio/i.test(message)) {
-          // A file with no audible samples: split a short silent bed so the
-          // visitor still gets empty stems and honest figures, not a dead end.
           const frames = 44100;
           left = new Float32Array(frames);
           right = new Float32Array(frames);
         } else if (/took too long/i.test(message)) {
-          // The engine's 20-second decode deadline: the device could not keep
-          // up, so the message points at retrying rather than at the file.
           fail(t.toolErrorDecodeSlow);
           return;
         } else {
@@ -346,7 +681,6 @@ export default function StemTool({ t }: { t: UiStrings }) {
       }
     }
     if (stopRef.current) {
-      // Stop is honoured, but the visitor sees why the tool went quiet.
       setPhase("idle");
       setProgress(null);
       setNotice(t.toolStopped);
@@ -355,11 +689,13 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setPhase("working");
     let result;
     try {
-      result = ai ? await separateAI(left, right, stems, () => stopRef.current, setProgress) : await separate(left, right, {
-        stems,
-        shouldStop: () => stopRef.current,
-        onProgress: (p) => setProgress(p),
-      });
+      result = ai
+        ? await separateAI(left, right, stems, () => stopRef.current, setProgress)
+        : await separate(left, right, {
+            stems,
+            shouldStop: () => stopRef.current,
+            onProgress: (p) => setProgress(p),
+          });
     } catch (err) {
       if (err instanceof StopError) {
         setPhase("idle");
@@ -367,7 +703,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
         setNotice(t.toolStopped);
         return;
       }
-      fail(ai ? "AI separation failed. Check your connection or select Quick mode and retry." : t.toolErrorGeneric);
+      fail(ai ? t.toolErrorAi : t.toolErrorGeneric);
       return;
     }
     const seconds = (performance.now() - started) / 1000;
@@ -381,7 +717,6 @@ export default function StemTool({ t }: { t: UiStrings }) {
       channels: [result.channels[lane * 2], result.channels[lane * 2 + 1]],
     }));
 
-    // The instrumental of a four-stem split is the sum of everything but vocals.
     if (!laneChannels.some((lane) => lane.key === "instrumental")) {
       const rest = laneChannels.filter((lane) => lane.key !== "vocals");
       const base = result.channels[0];
@@ -425,27 +760,32 @@ export default function StemTool({ t }: { t: UiStrings }) {
       };
     });
 
-    setOutcome({ lanes: built, seconds, sampleRate: result.sampleRate, share });
+    const duration = built[0]?.channels[0]?.length ? built[0].channels[0].length / result.sampleRate : 0;
+    setOutcome({
+      fileName: file.name,
+      lanes: built,
+      seconds,
+      sampleRate: result.sampleRate,
+      duration,
+      share,
+      source: "device",
+    });
     setProgress({ stage: "finishing", frac: 1 });
     setPhase("done");
     reportTaskComplete({ stems, seconds: Math.round(seconds), source: "device" });
     setPositions({});
 
-    // MP3s for the two primary lanes travel with the result; the rest encode
-    // when the visitor asks (the button says so while it works).
     const primary = ["instrumental", "vocals"]
       .map((key) => built.find((lane) => lane.key === key))
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
     for (const lane of primary) startMp3(lane.key, lane.channels, result.sampleRate);
-  }, [ai, fail, file, resetResult, startMp3, stems, t]);
+  }, [ai, cloud, cloudReady, fail, file, files, isPaid, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, t]);
 
-  // A press on a stem whose MP3 is still encoding must still end in a file:
-  // the stem is queued and its download starts the moment the bytes exist.
   const requestMp3 = useCallback(
     (key: string) => {
       const lane = outcome?.lanes.find((item) => item.key === key);
-      if (!lane || lane.mp3Url) return;
+      if (!lane || lane.mp3Url || !lane.channels[0]?.length) return;
       mp3Pending.current.add(key);
       startMp3(key, lane.channels, outcome?.sampleRate ?? 44100);
     },
@@ -459,8 +799,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
       mp3Pending.current.delete(lane.key);
       const anchor = document.createElement("a");
       anchor.href = lane.mp3Url;
-      anchor.download = `${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.mp3`;
-                      reportExport({ format: "mp3", stem: lane.key });
+      const baseName = outcome?.fileName || file?.name || "song";
+      anchor.download = `${baseName.replace(/\.[^.]+$/, "")} - ${lane.name}.mp3`;
+      reportExport({ format: "mp3", stem: lane.key });
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -492,30 +833,31 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setPositions((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  const duration = useMemo(() => {
-    if (!outcome || outcome.lanes.length === 0) return 0;
-    return outcome.lanes[0].channels[0]?.length ? outcome.lanes[0].channels[0].length / 44100 : 0;
-  }, [outcome]);
+  const duration = outcome?.duration ?? 0;
+  const overFreeLimit = !cloud && !isPaid && fileSeconds > FREE_LIMIT_SECONDS + 1;
+  const activeLimitMinutes = limitMinutes ?? (overFreeLimit ? Math.max(9, Math.round(fileSeconds / 60)) : null);
 
-  // The engine measures what is left only while it separates. Until its first
-  // estimate the line says what is usual, and once the bar is full it says the
-  // files are being written: never a number the engine does not have.
   const etaSeconds = progress?.etaSec && progress.etaSec > 0 ? Math.max(1, Math.round(progress.etaSec)) : null;
   const barFrac = Math.max(0, Math.min(1, progress?.frac ?? 0));
   const chips = [t.toolStepRead, t.toolStepAnalyse, t.toolStepMasks, t.toolStepSeparate, t.toolStepWrite];
   const chipNow =
     phase === "reading" ? 0 : phase === "encoding" ? 4 : barFrac < 0.13 ? 1 : barFrac < 0.55 ? 2 : 3;
-  // The headline says the stage that is running now, in the same order as the chips.
   const stageText =
     phase === "reading"
       ? t.toolStageRead
       : phase === "encoding"
         ? t.toolStageWrite
-        : chipNow === 1
-          ? t.toolStageAnalyse
-          : chipNow === 2
-            ? t.toolStageMasks
-            : t.toolWorkingStage;
+        : cloud && cloudStageLabel
+          ? cloudStageLabel
+          : ai && phase === "working"
+            ? barFrac < 0.2
+              ? t.toolStageAiLoading
+              : t.toolStageAiSeparating
+            : chipNow === 1
+              ? t.toolStageAnalyse
+              : chipNow === 2
+                ? t.toolStageMasks
+                : t.toolWorkingStage;
   const etaText = etaSeconds
     ? etaSeconds >= 90
       ? formatMessage(t.toolEtaMinutes, { minutes: Math.round(etaSeconds / 60) })
@@ -524,7 +866,26 @@ export default function StemTool({ t }: { t: UiStrings }) {
         : formatMessage(t.toolEta, { seconds: etaSeconds })
     : barFrac >= 1 || phase === "encoding"
       ? t.toolEtaFinishing
-      : ai ? "Keep this tab open while AI runs on your device." : t.toolEtaPending;
+      : cloud
+        ? t.toolEtaCloud
+        : ai
+          ? t.toolEtaAi
+          : t.toolEtaPending;
+
+  const modeHint = cloud
+    ? isPaid
+      ? cloudStatus.loaded && !cloudReady
+        ? t.toolHintCloudUnavailable
+        : `${t.toolHintCloud}${maxBatch > 1 ? ` ${formatMessage(t.toolBatchHint, { max: maxBatch })}` : ""}`
+      : t.toolHintCloudUpgrade
+    : ai
+      ? t.toolHintAi
+      : t.toolHintQuick;
+
+  const cloudOptionLabel =
+    isPaid && planLimits
+      ? formatMessage(t.toolModeCloudReady, { remaining: planLimits.cloud_runs_remaining })
+      : t.toolModeCloud;
 
   const stemLabel = (key: string) => {
     switch (key) {
@@ -541,364 +902,472 @@ export default function StemTool({ t }: { t: UiStrings }) {
     }
   };
 
+  const baseDownloadName = (outcome?.fileName || file?.name || "song").replace(/\.[^.]+$/, "");
+
   return (
-    <div
-      className="st-card"
-      ref={toolRef}
-      data-state={phase}
-      data-capability="stem-separation"
-      data-operation="stem-separation"
-    >
-      <div className="st-inner" data-capability="split-measurement" data-operation="split-measurement">
-      <div className="st-input">
-        <label
-          className={`st-drop${dragging ? " is-dragging" : ""}${file ? " has-file" : ""}`}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            const dropped = event.dataTransfer.files?.[0];
-            if (dropped) pickFile(dropped);
-          }}
-        >
-          <input
-            ref={inputRef}
-            className="st-file-input"
-            type="file"
-            accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"
-            data-tool-input="song"
-            onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
-          />
-          {file ? (
-            <span className="st-file-row">
-              <span className="st-file-name">{file.name}</span>
-              <span className="st-file-meta">
-                {fileSeconds > 0 ? `${formatClock(fileSeconds)} · ` : ""}
-                {t.toolFileOnDevice}
-              </span>
-            </span>
-          ) : (
-            <>
-              <span className="st-drop-icon" aria-hidden="true">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 16V4" />
-                  <path d="m6 10 6-6 6 6" />
-                  <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
-                </svg>
-              </span>
-              <span className="st-drop-title">{t.toolDropTitle}</span>
-              <span className="st-drop-hint">{t.toolDropHint}</span>
-            </>
-          )}
-          <span className="st-choose">{file ? t.toolChooseFile.replace("Choose", "Replace") : t.toolChooseFile}</span>
-        </label>
-
-        <div className="st-sample" data-product-demo="public-sample">
-          <button
-            type="button"
-            className="st-quiet st-sample-btn"
-            data-demo-sample
-            onClick={() => void loadSample()}
-            disabled={working || sampleLoading}
-          >
-            {sampleLoading ? t.toolSampleLoading : t.toolTrySample}
-          </button>
-          {sampleError ? (
-            <p className="st-error" role="alert">
-              {t.toolSampleError}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="st-row">
-          <div className="st-field">
-            <label htmlFor="split-mode" className="st-label">Separation mode</label>
-            <select id="split-mode" value={ai ? "ai" : "quick"} disabled={working}
-              onChange={e => { setAI(e.target.value === "ai"); resetResult(); setPhase("idle"); }}>
-              <option value="ai">AI (HTDemucs)</option>
-              <option value="quick">Quick (basic)</option>
-            </select>
-          </div>
-        </div>
-        <p style={{fontSize:14,lineHeight:1.5,margin:0}}>
-          {ai ? "First use downloads about 200 MB. Your song stays on this device. Processing may take several minutes."
-            : "Faster separation without a model download. Some vocals and instruments may overlap."}
-        </p>
-        <div className="st-row">
-          <div className="st-field">
-            <span className="st-label" id="stems-label">
-              {t.toolStemsLabel}
-            </span>
-            <select
-              id="stems"
-              name="stems"
-              aria-label={t.toolStemsLabel}
-              data-tool-input="stems"
-              value={stems}
-              disabled={working}
-              onChange={(event) => {
-                const next = event.target.value === "4" ? "4" : "2";
-                setStems(next);
-                if (outcome) resetResult();
+    <PaywallMoments>
+      <div
+        className="st-card"
+        ref={toolRef}
+        data-state={phase}
+        data-capability="stem-separation"
+        data-operation="stem-separation"
+      >
+        <div className="st-inner" data-capability="split-measurement" data-operation="split-measurement">
+          <div className="st-input">
+            <label
+              className={`st-drop${dragging ? " is-dragging" : ""}${file ? " has-file" : ""}`}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                const dropped = Array.from(event.dataTransfer.files ?? []);
+                if (dropped.length) pickFiles(dropped);
               }}
             >
-              <option value="2">{t.toolStems2}</option>
-              <option value="4">{t.toolStems4}</option>
-            </select>
-          </div>
-          {file ? (
-            <button type="button" className="st-quiet" onClick={() => pickFile(null)} disabled={working}>
-              {t.toolFileRemove}
-            </button>
-          ) : null}
-        </div>
-
-        <button
-          type="button"
-          data-tool-start
-          data-tool-primary
-          data-jtbd-action
-          className={`st-primary${file ? " is-ready" : " is-idle"}`}
-          aria-disabled={!file}
-          aria-busy={working || undefined}
-          onClick={() => {
-            if (working) return;
-            void runSplit();
-          }}
-        >
-          {working ? t.toolStartWorking : file ? t.toolStartReady : t.toolStartIdle}
-        </button>
-
-        {notice ? (
-          <p className="st-notice" role="status">
-            {notice}
-          </p>
-        ) : null}
-        {error ? (
-          <div className="st-error-row">
-            <p className="st-error" role="alert">
-              {error}
-            </p>
-            {file ? (
-              <button type="button" className="st-secondary" data-tool-retry onClick={() => void runSplit()}>
-                {t.toolTryAgain}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="st-output" data-tool-output aria-live="polite">
-        {working ? (
-          <div className="st-working">
-            <p className="st-stage">{ai && phase === "working" ? (barFrac < .2 ? "Loading HTDemucs..." : "Separating with HTDemucs...") : stageText}</p>
-            <div
-              className="st-bar"
-              role="progressbar"
-              aria-label={t.toolProgressLabel}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(barFrac * 100)}
-            >
-              <span style={{ width: `${Math.max(4, barFrac * 100)}%` }} />
-            </div>
-            <div className="st-working-foot">
-              {/* The numbers tick every second: kept out of the polite live region so a screen reader hears the stage, not a clock. */}
-              <span className="st-wait" aria-live="off">
-                <span className="st-eta">{etaText}</span>
-                <span className="st-elapsed">{formatMessage(t.toolElapsed, { time: formatClock(elapsedSec) })}</span>
-              </span>
-              <button type="button" className="st-secondary" onClick={stop}>
-                {t.toolCancel}
-              </button>
-            </div>
-            <ol className="st-chips">
-              {chips.map((chip, index) => (
-                <li
-                  key={chip}
-                  className={index < chipNow ? "is-done" : index === chipNow ? "is-now" : ""}
-                >
-                  {chip}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-
-        {!working && outcome ? (
-          <div className="st-result">
-            <h3 className="st-result-title">{t.toolResultTitle}</h3>
-            <div className="st-lanes">
-              {outcome.lanes.map((lane) => {
-                const isPlaying = playing === lane.key;
-                const position = positions[lane.key] ?? 0;
-                const played = duration > 0 ? Math.min(1, position / duration) : 0;
-                return (
-                  <article className="st-lane" data-stem={lane.key} key={lane.key}>
-                    <div className="st-lane-head">
-                      <span className="st-lane-name">{stemLabel(lane.key)}</span>
-                      <span className="st-tags">
-                        <span className="st-tag">WAV</span>
-                        <span className="st-tag">{lane.mp3Url ? "MP3" : lane.mp3Working ? "MP3…" : "MP3"}</span>
-                      </span>
-                    </div>
-                    <svg className="st-wave" viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true">
-                      {lane.peaks.map((peak, index) => {
-                        const h = Math.max(1.5, peak * 30);
-                        return (
-                          <rect
-                            key={index}
-                            x={index + 0.15}
-                            y={(32 - h) / 2}
-                            width={0.7}
-                            height={h}
-                            rx={0.35}
-                            fill={index / lane.peaks.length <= played ? "var(--accent)" : "#B7B0B2"}
-                          />
-                        );
-                      })}
+              <input
+                ref={inputRef}
+                className="st-file-input"
+                type="file"
+                multiple={maxBatch > 1}
+                accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"
+                data-tool-input="song"
+                onChange={(event) => {
+                  const picked = Array.from(event.target.files ?? []);
+                  pickFiles(picked);
+                }}
+              />
+              {file ? (
+                <span className="st-file-row">
+                  <span className="st-file-name">
+                    {files.length > 1 ? `${files.length} files · ${file.name}…` : file.name}
+                  </span>
+                  <span className="st-file-meta">
+                    {fileSeconds > 0 ? `${formatClock(fileSeconds)} · ` : ""}
+                    {cloud ? `cloud (up to ${maxFileMinutes} min)` : t.toolFileOnDevice}
+                  </span>
+                </span>
+              ) : (
+                <>
+                  <span className="st-drop-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 16V4" />
+                      <path d="m6 10 6-6 6 6" />
+                      <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
                     </svg>
-                    <audio
-                      ref={(el) => {
-                        audioRefs.current[lane.key] = el;
-                      }}
-                      src={lane.wavUrl}
-                      preload="metadata"
-                      onTimeUpdate={(event) => {
-                        const time = event.currentTarget.currentTime;
-                        setPositions((prev) => ({ ...prev, [lane.key]: time }));
-                      }}
-                      onEnded={() => {
-                        setPlaying((current) => (current === lane.key ? null : current));
-                        setPositions((prev) => ({ ...prev, [lane.key]: 0 }));
-                      }}
-                      onPause={() => setPlaying((current) => (current === lane.key ? null : current))}
-                      onPlay={() => setPlaying(lane.key)}
-                    />
-                    <div className="st-transport">
-                      <button
-                        type="button"
-                        className="st-play"
-                        data-play={lane.key}
-                        aria-label={formatMessage(isPlaying ? t.toolPause : t.toolPlay, { stem: stemLabel(lane.key) })}
-                        aria-pressed={isPlaying}
-                        onClick={() => togglePlay(lane.key)}
-                      >
-                        {isPlaying ? (
-                          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                            <rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
-                            <rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
-                          </svg>
-                        ) : (
-                          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.4-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6Z" fill="currentColor" />
-                          </svg>
-                        )}
-                      </button>
-                      <input
-                        className="st-seek"
-                        type="range"
-                        min={0}
-                        max={duration || 0}
-                        step={0.1}
-                        value={Math.min(position, duration || 0)}
-                        aria-label={formatMessage(t.toolSeek, { stem: stemLabel(lane.key) })}
-                        onChange={(event) => onSeek(lane.key, Number(event.target.value))}
-                      />
-                      <output className="st-time" data-time={lane.key}>
-                        {formatClock(position)} / {formatClock(duration)}
-                      </output>
-                    </div>
-                    <div className="st-downloads">
-                      <a
-                        className={`st-download${downloading === `wav:${lane.key}` ? " is-downloading" : ""}`}
-                        href={lane.wavUrl}
-                        download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.wav`}
-                        data-download="wav"
-                        aria-busy={downloading === `wav:${lane.key}` || undefined}
-                        onClick={(event) => handleDownloadClick(event, "wav", lane.key)}
-                      >
-                        {downloading === `wav:${lane.key}`
-                          ? formatMessage(t.toolDownloadingWav, { stem: stemLabel(lane.key) })
-                          : formatMessage(t.toolDownloadWav, { stem: stemLabel(lane.key) })}
-                        <span className="st-size">{Math.max(1, Math.round(lane.wav.size / 1048576))} MB</span>
-                      </a>
-                      {lane.mp3Url ? (
-                        <a
-                          className={`st-download${downloading === `mp3:${lane.key}` ? " is-downloading" : ""}`}
-                          href={lane.mp3Url}
-                          download={`${file ? file.name.replace(/\.[^.]+$/, "") : "song"} - ${lane.name}.mp3`}
-                          data-download="mp3"
-                          aria-busy={downloading === `mp3:${lane.key}` || undefined}
-                          onClick={(event) => handleDownloadClick(event, "mp3", lane.key)}
-                        >
-                          {downloading === `mp3:${lane.key}`
-                            ? formatMessage(t.toolDownloadingMp3, { stem: stemLabel(lane.key) })
-                            : formatMessage(t.toolDownloadMp3, { stem: stemLabel(lane.key) })}
-                          <span className="st-size">{Math.max(1, Math.round((lane.mp3?.size ?? 0) / 1048576))} MB</span>
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          className="st-download is-working"
-                          aria-busy={lane.mp3Working || undefined}
-                          onClick={() => requestMp3(lane.key)}
-                        >
-                          {formatMessage(lane.mp3Working ? t.toolMp3Working : t.toolDownloadMp3, {
-                            stem: stemLabel(lane.key),
-                          })}
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            <dl className="st-measures">
-              <div className="st-measure">
-                <dd data-measurement="split-time">{formatMessage(t.toolSeconds, { value: Math.round(outcome.seconds) })}</dd>
-                <dt>{t.toolMeasureSplit}</dt>
-              </div>
-              <div className="st-measure">
-                <dd data-measurement="vocal-share">{formatMessage(t.toolPercent, { value: outcome.share.toFixed(1) })}</dd>
-                <dt>{t.toolMeasureShare}</dt>
-              </div>
-              <div className="st-measure">
-                <dd data-measurement="vocal-range">18–34 %</dd>
-                <dt>{t.toolMeasureRange}</dt>
-              </div>
-            </dl>
-            <div className="st-result-foot">
+                  </span>
+                  <span className="st-drop-title">{t.toolDropTitle}</span>
+                  <span className="st-drop-hint">
+                    {cloud && isPaid
+                      ? `MP3, WAV, M4A or OGG up to ${maxFileMinutes} minutes (batch up to ${maxBatch}).`
+                      : t.toolDropHint}
+                  </span>
+                </>
+              )}
+              <span className="st-choose">{file ? t.toolChooseFile.replace("Choose", "Replace") : t.toolChooseFile}</span>
+            </label>
+
+            <div className="st-sample" data-product-demo="public-sample">
               <button
                 type="button"
-                className="st-secondary"
-                onClick={() => {
-                  pickFile(null);
-                  inputRef.current?.focus();
-                }}
+                className="st-quiet st-sample-btn"
+                data-demo-sample
+                onClick={() => void loadSample()}
+                disabled={working || sampleLoading}
               >
-                {t.toolAgain}
+                {sampleLoading ? t.toolSampleLoading : t.toolTrySample}
               </button>
-              <p className="st-invite">
-                {t.toolFeedbackInvite}{" "}
-                <a className="st-invite-link" href="/contact/">
-                  {t.toolFeedbackCta}
-                </a>
-              </p>
+              {sampleError ? (
+                <p className="st-error" role="alert">
+                  {t.toolSampleError}
+                </p>
+              ) : null}
             </div>
-          </div>
-        ) : null}
-      </div>
 
-      <details className="st-more">
-        <summary>{t.toolMoreOptions}</summary>
-        <p>{t.toolMoreHint}</p>
-      </details>
+            <div className="st-row">
+              <div className="st-field">
+                <label htmlFor="split-mode" className="st-label">{t.toolModeLabel}</label>
+                <select
+                  id="split-mode"
+                  value={mode}
+                  disabled={working}
+                  onChange={(e) => {
+                    const next = e.target.value as SplitMode;
+                    setMode(next);
+                    if (next !== "cloud" && files.length > 1) setFiles(files.slice(0, 1));
+                    resetResult();
+                    setPhase("idle");
+                  }}
+                >
+                  <option value="ai">{t.toolModeAi}</option>
+                  <option value="quick">{t.toolModeQuick}</option>
+                  <option value="cloud">{cloudOptionLabel}</option>
+                </select>
+              </div>
+              <div className="st-field">
+                <span className="st-label" id="stems-label">
+                  {t.toolStemsLabel}
+                </span>
+                <select
+                  id="stems"
+                  name="stems"
+                  aria-label={t.toolStemsLabel}
+                  data-tool-input="stems"
+                  value={stems}
+                  disabled={working}
+                  onChange={(event) => {
+                    const next = event.target.value === "4" ? "4" : "2";
+                    setStems(next);
+                    if (outcome) resetResult();
+                  }}
+                >
+                  <option value="2">{t.toolStems2}</option>
+                  <option value="4">{t.toolStems4}</option>
+                </select>
+              </div>
+              {file ? (
+                <button type="button" className="st-quiet" onClick={() => pickFiles([])} disabled={working}>
+                  {t.toolFileRemove}
+                </button>
+              ) : null}
+            </div>
+            <p className="st-mode-hint">{modeHint}</p>
+
+            {cloud && !isPaid ? (
+              <div className="st-paywall-slot">
+                <OfferCard
+                  moment="return"
+                  offer={makerOffer}
+                  title={t.toolPaywallCloudTitle}
+                  bullets={[t.toolPaywallBullet1, t.toolPaywallBullet2, t.toolPaywallBullet3]}
+                  workaround={t.toolPaywallWorkaround}
+                />
+                <button
+                  type="button"
+                  className="st-secondary"
+                  onClick={() => {
+                    setMode("ai");
+                    resetResult();
+                    setPhase("idle");
+                  }}
+                >
+                  {t.toolPaywallSwitchLocal}
+                </button>
+              </div>
+            ) : null}
+
+            {activeLimitMinutes !== null && !isPaid && !cloud ? (
+              <div className="st-paywall-slot">
+                <LimitCard
+                  offer={makerOffer}
+                  title={formatMessage(t.toolPaywallLimitTitle, { minutes: activeLimitMinutes })}
+                  limit={{ free: 8, paid: 20, unit: "minute" }}
+                  freeLabel={t.toolFreeLabel}
+                  paidLabel={t.toolPaidLabel}
+                  workaround={t.toolPaywallLimitWorkaround}
+                />
+              </div>
+            ) : null}
+
+            <button
+              type="button"
+              data-tool-start
+              data-tool-primary
+              data-jtbd-action
+              className={`st-primary${file ? " is-ready" : " is-idle"}`}
+              aria-disabled={!file}
+              aria-busy={working || undefined}
+              onClick={() => {
+                if (working) return;
+                void runSplit();
+              }}
+            >
+              {working
+                ? t.toolStartWorking
+                : file
+                  ? cloud
+                    ? files.length > 1
+                      ? formatMessage(t.toolStartCloudBatch, { count: files.length })
+                      : t.toolStartCloud
+                    : t.toolStartReady
+                  : t.toolStartIdle}
+            </button>
+
+            {notice ? (
+              <p className="st-notice" role="status">
+                {notice}
+              </p>
+            ) : null}
+            {error ? (
+              <div className="st-error-row">
+                <p className="st-error" role="alert">
+                  {error}
+                </p>
+                {file ? (
+                  <button type="button" className="st-secondary" data-tool-retry onClick={() => void runSplit()}>
+                    {t.toolTryAgain}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="st-output" data-tool-output aria-live="polite">
+            {working ? (
+              <div className="st-working">
+                <p className="st-stage">{stageText}</p>
+                <div
+                  className="st-bar"
+                  role="progressbar"
+                  aria-label={t.toolProgressLabel}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(barFrac * 100)}
+                >
+                  <span style={{ width: `${Math.max(4, barFrac * 100)}%` }} />
+                </div>
+                <div className="st-working-foot">
+                  <span className="st-wait" aria-live="off">
+                    <span className="st-eta">{etaText}</span>
+                    <span className="st-elapsed">{formatMessage(t.toolElapsed, { time: formatClock(elapsedSec) })}</span>
+                  </span>
+                  <button type="button" className="st-secondary" onClick={stop}>
+                    {t.toolCancel}
+                  </button>
+                </div>
+                {!cloud ? (
+                  <ol className="st-chips">
+                    {chips.map((chip, index) => (
+                      <li
+                        key={chip}
+                        className={index < chipNow ? "is-done" : index === chipNow ? "is-now" : ""}
+                      >
+                        {chip}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </div>
+            ) : null}
+
+            {batchItems.length > 1 ? (
+              <ul className="st-batch-list">
+                {batchItems.map((item) => (
+                  <li key={item.id} className={`st-batch-item is-${item.status}`}>
+                    <span className="st-batch-name">{item.file.name}</span>
+                    <span className="st-batch-status">
+                      {item.status === "waiting"
+                        ? t.toolBatchStatusWaiting
+                        : item.status === "running"
+                          ? t.toolBatchStatusRunning
+                          : item.status === "done"
+                            ? t.toolBatchStatusDone
+                            : t.toolBatchStatusError}
+                    </span>
+                    {item.status === "done" && item.outcome ? (
+                      <button
+                        type="button"
+                        className="st-quiet"
+                        onClick={() => {
+                          setPlaying(null);
+                          setPositions({});
+                          setOutcome(item.outcome!);
+                        }}
+                      >
+                        {t.toolBatchViewResult}
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {!working && outcome ? (
+              <div className="st-result">
+                <h3 className="st-result-title">
+                  {batchItems.length > 1 ? `${t.toolResultTitle} · ${outcome.fileName}` : t.toolResultTitle}
+                </h3>
+                <div className="st-lanes">
+                  {outcome.lanes.map((lane) => {
+                    const isPlaying = playing === lane.key;
+                    const position = positions[lane.key] ?? 0;
+                    const played = duration > 0 ? Math.min(1, position / duration) : 0;
+                    return (
+                      <article className="st-lane" data-stem={lane.key} key={lane.key}>
+                        <div className="st-lane-head">
+                          <span className="st-lane-name">{stemLabel(lane.key)}</span>
+                          <span className="st-tags">
+                            <span className="st-tag">WAV</span>
+                            <span className="st-tag">{lane.mp3Url ? "MP3" : lane.mp3Working ? "MP3…" : "MP3"}</span>
+                          </span>
+                        </div>
+                        <svg className="st-wave" viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true">
+                          {lane.peaks.map((peak, index) => {
+                            const h = Math.max(1.5, peak * 30);
+                            return (
+                              <rect
+                                key={index}
+                                x={index + 0.15}
+                                y={(32 - h) / 2}
+                                width={0.7}
+                                height={h}
+                                rx={0.35}
+                                fill={index / lane.peaks.length <= played ? "var(--accent)" : "#B7B0B2"}
+                              />
+                            );
+                          })}
+                        </svg>
+                        <audio
+                          ref={(el) => {
+                            audioRefs.current[lane.key] = el;
+                          }}
+                          src={lane.wavUrl}
+                          preload="metadata"
+                          onTimeUpdate={(event) => {
+                            const time = event.currentTarget.currentTime;
+                            setPositions((prev) => ({ ...prev, [lane.key]: time }));
+                          }}
+                          onEnded={() => {
+                            setPlaying((current) => (current === lane.key ? null : current));
+                            setPositions((prev) => ({ ...prev, [lane.key]: 0 }));
+                          }}
+                          onPause={() => setPlaying((current) => (current === lane.key ? null : current))}
+                          onPlay={() => setPlaying(lane.key)}
+                        />
+                        <div className="st-transport">
+                          <button
+                            type="button"
+                            className="st-play"
+                            data-play={lane.key}
+                            aria-label={formatMessage(isPlaying ? t.toolPause : t.toolPlay, { stem: stemLabel(lane.key) })}
+                            aria-pressed={isPlaying}
+                            onClick={() => togglePlay(lane.key)}
+                          >
+                            {isPlaying ? (
+                              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                                <rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                                <rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                              </svg>
+                            ) : (
+                              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.4-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6Z" fill="currentColor" />
+                              </svg>
+                            )}
+                          </button>
+                          <input
+                            className="st-seek"
+                            type="range"
+                            min={0}
+                            max={duration || 0}
+                            step={0.1}
+                            value={Math.min(position, duration || 0)}
+                            aria-label={formatMessage(t.toolSeek, { stem: stemLabel(lane.key) })}
+                            onChange={(event) => onSeek(lane.key, Number(event.target.value))}
+                          />
+                          <output className="st-time" data-time={lane.key}>
+                            {formatClock(position)} / {formatClock(duration)}
+                          </output>
+                        </div>
+                        <div className="st-downloads">
+                          <a
+                            className={`st-download${downloading === `wav:${lane.key}` ? " is-downloading" : ""}`}
+                            href={lane.wavUrl}
+                            download={`${baseDownloadName} - ${lane.name}.wav`}
+                            data-download="wav"
+                            aria-busy={downloading === `wav:${lane.key}` || undefined}
+                            onClick={(event) => handleDownloadClick(event, "wav", lane.key)}
+                          >
+                            {downloading === `wav:${lane.key}`
+                              ? formatMessage(t.toolDownloadingWav, { stem: stemLabel(lane.key) })
+                              : formatMessage(t.toolDownloadWav, { stem: stemLabel(lane.key) })}
+                            <span className="st-size">{Math.max(1, Math.round(lane.wav.size / 1048576))} MB</span>
+                          </a>
+                          {lane.mp3Url ? (
+                            <a
+                              className={`st-download${downloading === `mp3:${lane.key}` ? " is-downloading" : ""}`}
+                              href={lane.mp3Url}
+                              download={`${baseDownloadName} - ${lane.name}.mp3`}
+                              data-download="mp3"
+                              aria-busy={downloading === `mp3:${lane.key}` || undefined}
+                              onClick={(event) => handleDownloadClick(event, "mp3", lane.key)}
+                            >
+                              {downloading === `mp3:${lane.key}`
+                                ? formatMessage(t.toolDownloadingMp3, { stem: stemLabel(lane.key) })
+                                : formatMessage(t.toolDownloadMp3, { stem: stemLabel(lane.key) })}
+                              <span className="st-size">{Math.max(1, Math.round((lane.mp3?.size ?? 0) / 1048576))} MB</span>
+                            </a>
+                          ) : lane.channels[0]?.length ? (
+                            <button
+                              type="button"
+                              className="st-download is-working"
+                              aria-busy={lane.mp3Working || undefined}
+                              onClick={() => requestMp3(lane.key)}
+                            >
+                              {formatMessage(lane.mp3Working ? t.toolMp3Working : t.toolDownloadMp3, {
+                                stem: stemLabel(lane.key),
+                              })}
+                            </button>
+                          ) : null}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                <dl className="st-measures">
+                  <div className="st-measure">
+                    <dd data-measurement="split-time">{formatMessage(t.toolSeconds, { value: Math.round(outcome.seconds) })}</dd>
+                    <dt>{outcome.source === "cloud" ? "Split time in the cloud" : t.toolMeasureSplit}</dt>
+                  </div>
+                  <div className="st-measure">
+                    <dd data-measurement="vocal-share">{formatMessage(t.toolPercent, { value: outcome.share.toFixed(1) })}</dd>
+                    <dt>{t.toolMeasureShare}</dt>
+                  </div>
+                  <div className="st-measure">
+                    <dd data-measurement="vocal-range">18–34 %</dd>
+                    <dt>{t.toolMeasureRange}</dt>
+                  </div>
+                </dl>
+                {!isPaid ? (
+                  <OfferCard
+                    moment="result"
+                    offer={makerOffer}
+                    title={t.toolPaywallResultTitle}
+                    bullets={[t.toolPaywallBullet1, t.toolPaywallBullet2, t.toolPaywallBullet3]}
+                    workaround={t.toolPaywallWorkaround}
+                  />
+                ) : null}
+                <div className="st-result-foot">
+                  <button
+                    type="button"
+                    className="st-secondary"
+                    onClick={() => {
+                      pickFiles([]);
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    {t.toolAgain}
+                  </button>
+                  <p className="st-invite">
+                    {t.toolFeedbackInvite}{" "}
+                    <a className="st-invite-link" href="/contact/">
+                      {t.toolFeedbackCta}
+                    </a>
+                  </p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <details className="st-more">
+            <summary>{t.toolMoreOptions}</summary>
+            <p>{t.toolMoreHint}</p>
+          </details>
+        </div>
       </div>
-    </div>
+    </PaywallMoments>
   );
 }

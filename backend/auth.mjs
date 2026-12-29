@@ -59,7 +59,14 @@ export async function handleAuthMe(request, env) {
   } catch {
     // display-only value: the signed-in answer stands with the free tier
   }
-  return json({ authenticated: true, user: { sub: session.user_sub, email: session.user_email }, tier });
+  return json({
+    authenticated: true,
+    signedIn: true,
+    user: { sub: session.user_sub, email: session.user_email },
+    tier,
+    plan: tier,
+    subscription: tier !== "free",
+  });
 }
 
 // A script asks whether sign-in can run before it shows a control; a browser

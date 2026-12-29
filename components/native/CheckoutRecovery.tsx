@@ -44,15 +44,21 @@ const NOTES: Record<string, Note> = {
   },
 };
 
+const RETRY_PLANS = new Set(["maker", "maker-annual", "studio", "studio-annual", "fast_monthly", "fast_annual", "studio_monthly", "studio_annual"]);
+
 export default function CheckoutRecovery() {
   const [note, setNote] = useState<Note | null>(null);
+  const [retryPlan, setRetryPlan] = useState<string | null>(null);
   const [intent, setIntent] = useState<CheckoutIntent | null>(null);
   const [askConsent, setAskConsent] = useState(false);
 
   useEffect(() => {
     let code = "";
+    let planParam = "";
     try {
-      code = new URLSearchParams(window.location.search).get("checkout") ?? "";
+      const params = new URLSearchParams(window.location.search);
+      code = params.get("checkout") ?? "";
+      planParam = (params.get("plan") ?? "").trim();
     } catch {
       code = "";
     }
@@ -79,7 +85,12 @@ export default function CheckoutRecovery() {
       }
     }
     const found = NOTES[code];
-    if (found) setNote(found);
+    if (found) {
+      setNote(found);
+      if (code === "unavailable" && RETRY_PLANS.has(planParam)) {
+        setRetryPlan(planParam);
+      }
+    }
   }, []);
 
   if (!note && !intent && !askConsent) return null;
@@ -123,9 +134,14 @@ export default function CheckoutRecovery() {
           <p className="checkout-note-title">{note.title}</p>
           <p className="checkout-note-body">{note.body}</p>
           {note.help ? (
-            <p className="checkout-note-body">
-              <a href="/contact/">Send a message</a>
-            </p>
+            <div className="checkout-note-actions">
+              {retryPlan ? (
+                <a className="checkout-note-cta" href={`/api/pay/checkout?plan=${encodeURIComponent(retryPlan)}`}>
+                  Try again
+                </a>
+              ) : null}
+              <a className="checkout-note-dismiss" href="/contact/">Send a message</a>
+            </div>
           ) : null}
         </div>
       ) : null}
