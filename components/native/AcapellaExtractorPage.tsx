@@ -1,17 +1,24 @@
 import acapellaContent from "@/content/acapella-extractor.json";
+import { uiStringsFor } from "@/lib/ui-strings";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import StemTool from "./StemTool";
 import { Faq, Rich, Sections, type ContentSection } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
+
+const t = uiStringsFor("en");
 
 export default function AcapellaExtractorPage() {
   return (
     <>
       <SiteHeader config={siteConfig} />
       <main id="main">
-        <section className="hero hero-tight">
+        <section className="hero" id="split">
           <div className="hero-inner">
             <div className="hero-head">
               <h1>{acapellaContent.h1}</h1>
+            </div>
+            <div className="hero-tool">
+              <StemTool t={t} />
             </div>
             <p className="hero-note"><Rich text={acapellaContent.heroText} /></p>
           </div>

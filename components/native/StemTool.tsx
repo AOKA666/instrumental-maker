@@ -12,7 +12,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } from "@/lib/split/engine";
-import { separateAI } from "@/lib/split/ai";
+import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
+import { disposeAIWorker, prewarmAI, separateAI } from "@/lib/split/ai";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { useAccount } from "@/components/AccountArea";
@@ -21,7 +22,8 @@ import { reportExport, reportTaskComplete, reportTaskStart } from "./native-even
 
 const FREE_LIMIT_SECONDS = 8 * 60;
 const MAX_MP3_STEMS = 2; // the two primary lanes get an MP3 with the result
-const CLOUD_POLL_MS = 2500;
+const CLOUD_POLL_START_MS = 1000;
+const CLOUD_POLL_MAX_MS = 2000;
 const CLOUD_MAX_WAIT_MS = 8 * 60 * 1000;
 
 type SplitMode = "ai" | "quick" | "cloud";
@@ -56,6 +58,7 @@ type Lane = {
 };
 
 type SplitOutcome = {
+  runId: number;
   fileName: string;
   lanes: Lane[];
   seconds: number;
@@ -258,10 +261,12 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const stopRef = useRef(false);
+  const quickStopRef = useRef<(() => void) | null>(null);
   const audioRefs = useRef<Record<string, HTMLAudioElement | null>>({});
   const urls = useRef<string[]>([]);
   const mp3Jobs = useRef<Set<string>>(new Set());
   const mp3Pending = useRef<Set<string>>(new Set());
+  const runIdRef = useRef(0);
   const toolRef = useRef<HTMLDivElement | null>(null);
   const downloadTimer = useRef<number | null>(null);
 
@@ -325,6 +330,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
   useEffect(() => {
     return () => {
+      stopRef.current = true;
+      quickStopRef.current?.();
+      quickStopRef.current = null;
+      disposeAIWorker();
       for (const url of urls.current) URL.revokeObjectURL(url);
       if (downloadTimer.current !== null) window.clearTimeout(downloadTimer.current);
       downloadTimer.current = null;
@@ -332,7 +341,21 @@ export default function StemTool({ t }: { t: UiStrings }) {
     };
   }, []);
 
+  // Pre-warm the selected on-device AI model in the background shortly after a
+  // song is chosen (debounced so switching stems doesn't prewarm the wrong model).
+  useEffect(() => {
+    if (!file || !ai || working) return;
+    const id = window.setTimeout(() => prewarmAI(stems), 450);
+    return () => window.clearTimeout(id);
+  }, [file, ai, stems, working]);
+
   const resetResult = useCallback(() => {
+    runIdRef.current += 1;
+    mp3Jobs.current.clear();
+    mp3Pending.current.clear();
+    for (const other of Object.values(audioRefs.current)) {
+      if (other && !other.paused) other.pause();
+    }
     for (const url of urls.current) URL.revokeObjectURL(url);
     urls.current = [];
     audioRefs.current = {};
@@ -421,33 +444,53 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setCloudStageLabel(null);
   }, []);
 
-  const startMp3 = useCallback((key: string, channels: Float32Array[], sampleRate: number) => {
-    if (!channels[0]?.length || mp3Jobs.current.has(key)) return;
-    mp3Jobs.current.add(key);
-    setOutcome((prev) =>
-      prev
-        ? { ...prev, lanes: prev.lanes.map((item) => (item.key === key ? { ...item, mp3Working: true } : item)) }
-        : prev,
+  const startMp3 = useCallback((runId: number, key: string, channels: Float32Array[], sampleRate: number) => {
+    const jobKey = `${runId}:${key}`;
+    if (!channels[0]?.length || mp3Jobs.current.has(jobKey)) return;
+    mp3Jobs.current.add(jobKey);
+    const patchLanes = (lanes: Lane[], patch: Partial<Lane>) =>
+      lanes.map((item) => (item.key === key ? { ...item, ...patch } : item));
+    setOutcome((prev) => (prev && prev.runId === runId ? { ...prev, lanes: patchLanes(prev.lanes, { mp3Working: true }) } : prev));
+    setBatchItems((prev) =>
+      prev.map((row) =>
+        row.outcome && row.outcome.runId === runId
+          ? { ...row, outcome: { ...row.outcome, lanes: patchLanes(row.outcome.lanes, { mp3Working: true }) } }
+          : row,
+      ),
     );
     void (async () => {
       try {
         const mp3 = await encodeMp3(channels, sampleRate, 192);
+        if (runIdRef.current < runId) return;
         const mp3Url = URL.createObjectURL(mp3);
         urls.current.push(mp3Url);
         setOutcome((prev) =>
-          prev
-            ? {
-                ...prev,
-                lanes: prev.lanes.map((item) => (item.key === key ? { ...item, mp3, mp3Url, mp3Working: false } : item)),
-              }
+          prev && prev.runId === runId
+            ? { ...prev, lanes: patchLanes(prev.lanes, { mp3, mp3Url, mp3Working: false }) }
             : prev,
+        );
+        setBatchItems((prev) =>
+          prev.map((row) =>
+            row.outcome && row.outcome.runId === runId
+              ? { ...row, outcome: { ...row.outcome, lanes: patchLanes(row.outcome.lanes, { mp3, mp3Url, mp3Working: false }) } }
+              : row,
+          ),
         );
       } catch {
         setOutcome((prev) =>
-          prev ? { ...prev, lanes: prev.lanes.map((item) => (item.key === key ? { ...item, mp3Working: false } : item)) } : prev,
+          prev && prev.runId === runId
+            ? { ...prev, lanes: patchLanes(prev.lanes, { mp3Working: false }) }
+            : prev,
+        );
+        setBatchItems((prev) =>
+          prev.map((row) =>
+            row.outcome && row.outcome.runId === runId
+              ? { ...row, outcome: { ...row.outcome, lanes: patchLanes(row.outcome.lanes, { mp3Working: false }) } }
+              : row,
+          ),
         );
       } finally {
-        mp3Jobs.current.delete(key);
+        mp3Jobs.current.delete(jobKey);
       }
     })();
   }, []);
@@ -489,8 +532,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
         if (stopRef.current) throw new StopError();
         if (Date.now() - pollStart > CLOUD_MAX_WAIT_MS) throw new Error(t.toolErrorCloudFailed);
         pollTick += 1;
-        onFrac(Math.min(0.82, 0.2 + pollTick * 0.04), t.toolStageCloudRunning);
-        await new Promise((resolve) => setTimeout(resolve, CLOUD_POLL_MS));
+        onFrac(Math.min(0.84, 0.2 + pollTick * 0.05), t.toolStageCloudRunning);
+        const pollDelay = pollTick <= 5 ? CLOUD_POLL_START_MS : CLOUD_POLL_MAX_MS;
+        await new Promise((resolve) => setTimeout(resolve, pollDelay));
         if (stopRef.current) throw new StopError();
         const pollRes = await fetch(`/api/split/cloud/${encodeURIComponent(jobId)}`, {
           credentials: "same-origin",
@@ -548,7 +592,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
       const seconds = (performance.now() - started) / 1000;
       const share = totalEnergy > 0 ? (vocalEnergy / totalEnergy) * 100 : 0;
+      const runId = ++runIdRef.current;
       return {
+        runId,
         fileName: targetFile.name,
         lanes,
         seconds,
@@ -618,7 +664,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
             .map((key) => result.lanes.find((lane) => lane.key === key))
             .filter((lane): lane is Lane => Boolean(lane && lane.channels[0]?.length))
             .slice(0, MAX_MP3_STEMS);
-          for (const lane of primary) startMp3(lane.key, lane.channels, result.sampleRate);
+          for (const lane of primary) startMp3(result.runId, lane.key, lane.channels, result.sampleRate);
         } catch (err) {
           if (err instanceof StopError) {
             setPhase("idle");
@@ -664,21 +710,15 @@ export default function StemTool({ t }: { t: UiStrings }) {
     } catch (err) {
       if (err instanceof NotAudioError) {
         const message = err.message.replace(/^not_audio:\s*/, "");
-        if (/no audible audio/i.test(message)) {
-          const frames = 44100;
-          left = new Float32Array(frames);
-          right = new Float32Array(frames);
-        } else if (/took too long/i.test(message)) {
+        if (/took too long/i.test(message)) {
           fail(t.toolErrorDecodeSlow);
           return;
-        } else {
-          fail(t.toolErrorDecode);
-          return;
         }
-      } else {
         fail(t.toolErrorDecode);
         return;
       }
+      fail(t.toolErrorDecode);
+      return;
     }
     if (stopRef.current) {
       setPhase("idle");
@@ -686,16 +726,37 @@ export default function StemTool({ t }: { t: UiStrings }) {
       setNotice(t.toolStopped);
       return;
     }
+    let mixEnergy = 0;
+    for (let i = 0; i < left.length; i += 2) mixEnergy += left[i] * left[i] + right[i] * right[i];
+
     setPhase("working");
-    let result;
+    let result: { names: string[]; channels: Float32Array[]; sampleRate: number; wavs?: Map<string, Blob> };
     try {
-      result = ai
-        ? await separateAI(left, right, stems, () => stopRef.current, setProgress)
-        : await separate(left, right, {
+      if (ai) {
+        result = await separateAI(left, right, stems, () => stopRef.current, setProgress);
+      } else {
+        const worker = createSplitWorker();
+        if (worker) {
+          const job = runSplitJob(worker, left, right, stems, { onProgress: (p) => setProgress(p) });
+          quickStopRef.current = job.stop;
+          try {
+            result = await job.done;
+          } finally {
+            quickStopRef.current = null;
+            try {
+              worker.terminate();
+            } catch {
+              /* ignore */
+            }
+          }
+        } else {
+          result = await separate(left, right, {
             stems,
             shouldStop: () => stopRef.current,
             onProgress: (p) => setProgress(p),
           });
+        }
+      }
     } catch (err) {
       if (err instanceof StopError) {
         setPhase("idle");
@@ -737,13 +798,11 @@ export default function StemTool({ t }: { t: UiStrings }) {
       });
     }
 
-    let mixEnergy = 0;
-    for (let i = 0; i < left.length; i += 2) mixEnergy += left[i] * left[i] + right[i] * right[i];
     const vocalLane = laneChannels.find((lane) => lane.key === "vocals");
     const share = mixEnergy > 0 && vocalLane ? (energyOf(vocalLane.channels) / mixEnergy) * 100 : 0;
 
     const built: Lane[] = laneChannels.map((lane) => {
-      const wav = encodeWav(lane.channels, result.sampleRate);
+      const wav = result.wavs?.get(lane.name) ?? encodeWav(lane.channels, result.sampleRate);
       const wavUrl = URL.createObjectURL(wav);
       urls.current.push(wavUrl);
       return {
@@ -761,7 +820,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
     });
 
     const duration = built[0]?.channels[0]?.length ? built[0].channels[0].length / result.sampleRate : 0;
+    const runId = ++runIdRef.current;
     setOutcome({
+      runId,
       fileName: file.name,
       lanes: built,
       seconds,
@@ -779,27 +840,29 @@ export default function StemTool({ t }: { t: UiStrings }) {
       .map((key) => built.find((lane) => lane.key === key))
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
-    for (const lane of primary) startMp3(lane.key, lane.channels, result.sampleRate);
+    for (const lane of primary) startMp3(runId, lane.key, lane.channels, result.sampleRate);
   }, [ai, cloud, cloudReady, fail, file, files, isPaid, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, t]);
 
   const requestMp3 = useCallback(
     (key: string) => {
       const lane = outcome?.lanes.find((item) => item.key === key);
-      if (!lane || lane.mp3Url || !lane.channels[0]?.length) return;
-      mp3Pending.current.add(key);
-      startMp3(key, lane.channels, outcome?.sampleRate ?? 44100);
+      if (!outcome || !lane || lane.mp3Url || !lane.channels[0]?.length) return;
+      mp3Pending.current.add(`${outcome.runId}:${key}`);
+      startMp3(outcome.runId, key, lane.channels, outcome.sampleRate ?? 44100);
     },
     [outcome, startMp3],
   );
 
   useEffect(() => {
-    const lanes = outcome?.lanes ?? [];
+    if (!outcome) return;
+    const lanes = outcome.lanes;
     for (const lane of lanes) {
-      if (!lane.mp3Url || !mp3Pending.current.has(lane.key)) continue;
-      mp3Pending.current.delete(lane.key);
+      const pendingKey = `${outcome.runId}:${lane.key}`;
+      if (!lane.mp3Url || !mp3Pending.current.has(pendingKey)) continue;
+      mp3Pending.current.delete(pendingKey);
       const anchor = document.createElement("a");
       anchor.href = lane.mp3Url;
-      const baseName = outcome?.fileName || file?.name || "song";
+      const baseName = outcome.fileName || file?.name || "song";
       anchor.download = `${baseName.replace(/\.[^.]+$/, "")} - ${lane.name}.mp3`;
       reportExport({ format: "mp3", stem: lane.key });
       document.body.appendChild(anchor);
@@ -810,6 +873,8 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
   const stop = useCallback(() => {
     stopRef.current = true;
+    quickStopRef.current?.();
+    quickStopRef.current = null;
   }, []);
 
   const togglePlay = useCallback((key: string) => {
@@ -839,9 +904,26 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
   const etaSeconds = progress?.etaSec && progress.etaSec > 0 ? Math.max(1, Math.round(progress.etaSec)) : null;
   const barFrac = Math.max(0, Math.min(1, progress?.frac ?? 0));
-  const chips = [t.toolStepRead, t.toolStepAnalyse, t.toolStepMasks, t.toolStepSeparate, t.toolStepWrite];
-  const chipNow =
-    phase === "reading" ? 0 : phase === "encoding" ? 4 : barFrac < 0.13 ? 1 : barFrac < 0.55 ? 2 : 3;
+  const chips = ai
+    ? [t.toolStepRead, t.toolStepModel, t.toolStepSeparate, t.toolStepWrite]
+    : [t.toolStepRead, t.toolStepAnalyse, t.toolStepMasks, t.toolStepSeparate, t.toolStepWrite];
+  const chipNow = ai
+    ? phase === "reading"
+      ? 0
+      : phase === "encoding"
+        ? 3
+        : barFrac < 0.2
+          ? 1
+          : 2
+    : phase === "reading"
+      ? 0
+      : phase === "encoding"
+        ? 4
+        : barFrac < 0.13
+          ? 1
+          : barFrac < 0.55
+            ? 2
+            : 3;
   const stageText =
     phase === "reading"
       ? t.toolStageRead
@@ -1173,6 +1255,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
                         type="button"
                         className="st-quiet"
                         onClick={() => {
+                          for (const other of Object.values(audioRefs.current)) {
+                            if (other && !other.paused) other.pause();
+                          }
                           setPlaying(null);
                           setPositions({});
                           setOutcome(item.outcome!);

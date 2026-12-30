@@ -260,8 +260,10 @@ async function priorPurchase(env, session, email) {
   const mail = (email || session?.user_email || "").toString().trim().toLowerCase();
   if (!sub && !mail) return null;
   try {
+    // Any completed historical purchase (even if later canceled or refunded)
+    // disqualifies repeat $4.50 first-month intro pricing.
     const row = await env.DB.prepare(
-      "SELECT 1 AS n FROM shipsite_orders WHERE status = 'paid' AND (buyer_sub = ? OR lower(buyer_email) = ?) LIMIT 1",
+      "SELECT 1 AS n FROM shipsite_orders WHERE status IN ('paid', 'canceled', 'refunded') AND (buyer_sub = ? OR lower(buyer_email) = ?) LIMIT 1",
     )
       .bind(sub, mail)
       .first();
@@ -354,17 +356,47 @@ export async function handlePayPlan(request, env) {
   const limits = { ...TIERS[tier] };
   let used = 0;
   let resetsAt = null;
+  let subRow = null;
+  let orders = [];
   if (env.DB && session) {
     try {
-      const row = await withTimeout(
-        env.DB.prepare("SELECT cloud_runs FROM shipsite_usage WHERE subject = ? AND period = ?")
-          .bind(session.user_sub, monthPeriod())
-          .first(),
+      const [usageRow, subscriptionRow, orderRows] = await withTimeout(
+        Promise.all([
+          env.DB.prepare("SELECT cloud_runs FROM shipsite_usage WHERE subject = ? AND period = ?")
+            .bind(session.user_sub, monthPeriod())
+            .first(),
+          env.DB.prepare(
+            "SELECT tier, billing_period, status, current_period_end, amount_usd, updated_at FROM shipsite_subscriptions WHERE user_sub = ?",
+          )
+            .bind(session.user_sub)
+            .first(),
+          env.DB.prepare(
+            `SELECT id, plan, tier, billing_period, amount_usd, currency, status, paid_at, created_at
+               FROM shipsite_orders
+              WHERE status IN ('paid', 'refunded', 'canceled')
+                AND (buyer_sub = ? OR lower(buyer_email) = ?)
+              ORDER BY COALESCE(paid_at, updated_at, created_at) DESC
+              LIMIT 10`,
+          )
+            .bind(session.user_sub, String(session.user_email ?? "").trim().toLowerCase())
+            .all(),
+        ]),
         5000,
-        "plan_usage",
+        "plan_details",
       );
-      used = row?.cloud_runs ?? 0;
+      used = usageRow?.cloud_runs ?? 0;
       resetsAt = nextPeriodStartIso();
+      subRow = subscriptionRow ?? null;
+      orders = (orderRows?.results ?? []).map((o) => ({
+        id: o.id ?? null,
+        plan: o.plan ?? null,
+        tier: o.tier ?? null,
+        billing_period: o.billing_period ?? null,
+        amount_usd: o.amount_usd ?? null,
+        currency: o.currency ?? "USD",
+        status: o.status ?? null,
+        paid_at: o.paid_at ?? o.created_at ?? null,
+      }));
     } catch {
       used = 0;
       resetsAt = null;
@@ -372,7 +404,11 @@ export async function handlePayPlan(request, env) {
   }
   return json({
     tier,
-    billing_period: null,
+    billing_period: subRow?.billing_period ?? null,
+    subscription_status: subRow?.status ?? (tier === "free" ? "free" : "active"),
+    current_period_end: subRow?.current_period_end ?? null,
+    amount_usd: subRow?.amount_usd ?? null,
+    orders,
     limits: { ...limits, cloud_runs_remaining: Math.max(0, limits.cloud_runs_limit - used) },
     entitlement: {
       cloud_per_month: limits.cloud_runs_limit,
@@ -593,11 +629,12 @@ export async function handlePayCheckoutLink(request, env) {
     if (env.DB) {
       await env.DB.prepare(
         `INSERT OR IGNORE INTO shipsite_orders
-           (id, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
+           (id, provider_mode, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           `ord_${randomHex(10)}`,
+          waffoMode(env) === "live" ? "live" : "test",
           `ref:${ref}`,
           String(checkout?.checkoutId ?? checkout?.sessionId ?? ref),
           plan.tier,
@@ -720,11 +757,12 @@ export async function handlePayCheckout(request, env) {
     try {
       await env.DB.prepare(
         `INSERT OR IGNORE INTO shipsite_orders
-           (id, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
+           (id, provider_mode, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'USD', 'pending', ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           `ord_${randomHex(10)}`,
+          waffoMode(env) === "live" ? "live" : "test",
           `ref:${ref}`,
           String(checkout.sessionId ?? ""),
           plan.tier,
@@ -769,7 +807,19 @@ const PAID_EVENTS = new Set([
   "checkout.completed",
 ]);
 const ENDED_EVENTS = new Set(["subscription.canceled"]);
+const EXPIRED_EVENTS = new Set([
+  "subscription.expired",
+  "subscription.past_due",
+  "subscription.paused",
+  "subscription.payment_failed",
+]);
 const REFUND_EVENTS = new Set(["refund.succeeded"]);
+
+function defaultPeriodEndIso(billingPeriod, fromIso) {
+  const baseMs = fromIso && Number.isFinite(Date.parse(fromIso)) ? Date.parse(fromIso) : Date.now();
+  const days = billingPeriod === "annual" ? 366 : 31;
+  return new Date(baseMs + days * 86_400_000).toISOString();
+}
 
 function numberOrNull(value) {
   const n = Number(String(value ?? "").replace(/[^0-9.\-]/g, ""));
@@ -784,15 +834,17 @@ function numberOrNull(value) {
 export async function recordWaffoEvent(env, event) {
   const type = String(event?.eventType ?? "");
   const data = event?.data ?? {};
-  const paymentId = String(data.orderId ?? data.paymentId ?? event?.eventId ?? "");
+  const paymentId = String(data.orderId ?? data.paymentId ?? data.subscriptionId ?? event?.eventId ?? "");
   if (!paymentId) return { recorded: false, reason: "no_payment_id" };
   const kind = REFUND_EVENTS.has(type)
     ? "refunded"
-    : ENDED_EVENTS.has(type)
-      ? "canceled"
-      : PAID_EVENTS.has(type)
-        ? "paid"
-        : "other";
+    : EXPIRED_EVENTS.has(type)
+      ? "expired"
+      : ENDED_EVENTS.has(type)
+        ? "canceled"
+        : PAID_EVENTS.has(type)
+          ? "paid"
+          : "other";
   if (kind === "other") return { recorded: false, reason: "ignored_event", event_type: type };
 
   const meta = data.orderMetadata ?? {};
@@ -806,6 +858,7 @@ export async function recordWaffoEvent(env, event) {
   const buyerEmail = data.buyerEmail ?? null;
   const ref = data.orderMerchantExternalId ?? meta.checkout_ref ?? null;
   const isTest = event?.mode === "test" ? 1 : 0;
+  const providerMode = isTest ? "test" : "live";
   const now = nowIso();
   const raw = JSON.stringify(event).slice(0, 8000);
   if (!env.DB) return { recorded: false, reason: "no_storage" };
@@ -815,7 +868,7 @@ export async function recordWaffoEvent(env, event) {
     if (ref) {
       const res = await env.DB.prepare(
         `UPDATE shipsite_orders
-            SET provider_payment_id = ?, status = 'paid', amount_usd = COALESCE(?, amount_usd),
+            SET provider_payment_id = ?, provider_mode = ?, status = 'paid', amount_usd = COALESCE(?, amount_usd),
                 currency = ?, buyer_sub = COALESCE(?, buyer_sub), buyer_email = COALESCE(?, buyer_email),
                 tier = COALESCE(?, tier), plan = COALESCE(?, plan), billing_period = COALESCE(?, billing_period),
                 raw = ?, updated_at = ?, paid_at = ?
@@ -823,6 +876,7 @@ export async function recordWaffoEvent(env, event) {
       )
         .bind(
           paymentId,
+          providerMode,
           amount,
           currency,
           buyerSub,
@@ -841,10 +895,12 @@ export async function recordWaffoEvent(env, event) {
     if (!changed) {
       const res = await env.DB.prepare(
         `INSERT OR IGNORE INTO shipsite_orders
-           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at, paid_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?)`,
+           (id, provider_mode, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at, paid_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
+          `ord_${randomHex(10)}`,
+          providerMode,
           paymentId,
           String(event.eventId ?? ""),
           tier,
@@ -864,7 +920,7 @@ export async function recordWaffoEvent(env, event) {
       changed = res?.meta?.changes ?? 0;
     }
   } else {
-    const status = kind === "refunded" ? "refunded" : "canceled";
+    const status = kind === "refunded" ? "refunded" : kind === "expired" ? "expired" : "canceled";
     const res = await env.DB.prepare(
       "UPDATE shipsite_orders SET status = ?, raw = ?, updated_at = ? WHERE provider_payment_id = ? AND status <> ?",
     )
@@ -872,13 +928,14 @@ export async function recordWaffoEvent(env, event) {
       .run();
     changed = res?.meta?.changes ?? 0;
     if (!changed) {
-      // A refund for an order we never saw still belongs in the record.
       const ins = await env.DB.prepare(
         `INSERT OR IGNORE INTO shipsite_orders
-           (provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (id, provider_mode, provider_payment_id, provider_session_id, tier, plan, billing_period, amount_usd, currency, status, buyer_sub, buyer_email, test, raw, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
+          `ord_${randomHex(10)}`,
+          providerMode,
           paymentId,
           String(event.eventId ?? ""),
           tier,
@@ -901,55 +958,76 @@ export async function recordWaffoEvent(env, event) {
 
   if (!changed) return { recorded: false, reason: "duplicate", payment_id: paymentId };
 
-  // The entitlement: a paid plan for the buyer we can name, revoked on a
-  // refund or a termination. A refund must also reach a plan a guest later
-  // restored onto an account by verified email match: when the event names no
-  // subject, the order row does — restore backfills buyer_sub on it.
-  let revokeSub = buyerSub ? String(buyerSub) : null;
-  if (!revokeSub && tier && kind !== "paid") {
+  // Resolve buyer subject for both grants and revocations. Revocations must NOT
+  // require `tier` (Waffo cancel/refund events often omit orderMetadata).
+  let targetSub = buyerSub ? String(buyerSub) : null;
+  if (!targetSub && kind !== "paid") {
     try {
-      const row = await env.DB.prepare(
-        "SELECT buyer_sub FROM shipsite_orders WHERE provider_payment_id = ? AND buyer_sub IS NOT NULL LIMIT 1",
-      )
-        .bind(paymentId)
-        .first();
-      revokeSub = row?.buyer_sub ? String(row.buyer_sub) : null;
+      const subId = data.subscriptionId ? String(data.subscriptionId) : null;
+      if (subId) {
+        const subRow = await env.DB.prepare(
+          "SELECT user_sub FROM shipsite_subscriptions WHERE provider_customer_id = ? LIMIT 1",
+        )
+          .bind(subId)
+          .first();
+        if (subRow?.user_sub) targetSub = String(subRow.user_sub);
+      }
+      if (!targetSub) {
+        const row = await env.DB.prepare(
+          "SELECT buyer_sub FROM shipsite_orders WHERE (provider_payment_id = ? OR (? <> '' AND lower(buyer_email) = ?)) AND buyer_sub IS NOT NULL ORDER BY updated_at DESC LIMIT 1",
+        )
+          .bind(paymentId, String(buyerEmail ?? "").trim().toLowerCase(), String(buyerEmail ?? "").trim().toLowerCase())
+          .first();
+        if (row?.buyer_sub) targetSub = String(row.buyer_sub);
+      }
     } catch {
-      revokeSub = null;
+      targetSub = null;
     }
   }
-  if (revokeSub && tier) {
+
+  if (kind === "paid" && targetSub && tier) {
     try {
-      if (kind === "paid") {
-        await env.DB.prepare(
-          `INSERT INTO shipsite_subscriptions
-             (user_sub, tier, billing_period, status, provider, provider_customer_id, current_period_end, amount_usd, updated_at)
-           VALUES (?, ?, ?, 'active', 'waffo', ?, ?, ?, ?)
-           ON CONFLICT(user_sub) DO UPDATE SET
-             tier = excluded.tier, billing_period = excluded.billing_period, status = 'active',
-             provider = 'waffo',
-             provider_customer_id = COALESCE(excluded.provider_customer_id, shipsite_subscriptions.provider_customer_id),
-             current_period_end = COALESCE(excluded.current_period_end, shipsite_subscriptions.current_period_end),
-             amount_usd = COALESCE(excluded.amount_usd, shipsite_subscriptions.amount_usd),
-             updated_at = excluded.updated_at`,
+      const periodEnd = data.currentPeriodEnd ?? data.periodEnd ?? defaultPeriodEndIso(billingPeriod, now);
+      await env.DB.prepare(
+        `INSERT INTO shipsite_subscriptions
+           (user_sub, tier, billing_period, status, provider, provider_customer_id, current_period_end, amount_usd, updated_at)
+         VALUES (?, ?, ?, 'active', 'waffo', ?, ?, ?, ?)
+         ON CONFLICT(user_sub) DO UPDATE SET
+           tier = excluded.tier, billing_period = excluded.billing_period, status = 'active',
+           provider = 'waffo',
+           provider_customer_id = COALESCE(excluded.provider_customer_id, shipsite_subscriptions.provider_customer_id),
+           current_period_end = COALESCE(excluded.current_period_end, shipsite_subscriptions.current_period_end),
+           amount_usd = COALESCE(excluded.amount_usd, shipsite_subscriptions.amount_usd),
+           updated_at = excluded.updated_at`,
+      )
+        .bind(
+          targetSub,
+          tier,
+          billingPeriod,
+          data.subscriptionId ?? paymentId,
+          periodEnd,
+          amount,
+          now,
         )
-          .bind(
-            String(buyerSub),
-            tier,
-            billingPeriod,
-            data.subscriptionId ?? paymentId,
-            data.currentPeriodEnd ?? data.periodEnd ?? null,
-            amount,
-            now,
-          )
-          .run();
-      } else {
-        await env.DB.prepare("UPDATE shipsite_subscriptions SET status = ?, updated_at = ? WHERE user_sub = ?")
-          .bind(kind === "refunded" ? "refunded" : "canceled", now, revokeSub)
-          .run();
-      }
+        .run();
     } catch (error) {
       console.warn(`pay-entitlement-failed:${paymentId}: ${error?.message ?? error}`);
+    }
+  } else if (kind !== "paid" && targetSub) {
+    try {
+      const nextStatus = kind === "refunded" ? "refunded" : kind === "expired" ? "expired" : "canceled";
+      const explicitEnd = data.currentPeriodEnd ?? data.periodEnd ?? null;
+      await env.DB.prepare(
+        `UPDATE shipsite_subscriptions
+            SET status = ?,
+                current_period_end = CASE WHEN ? IN ('refunded', 'expired') THEN ? ELSE COALESCE(?, current_period_end) END,
+                updated_at = ?
+          WHERE user_sub = ?`,
+      )
+        .bind(nextStatus, nextStatus, now, explicitEnd, now, targetSub)
+        .run();
+    } catch (error) {
+      console.warn(`pay-entitlement-revoke-failed:${paymentId}: ${error?.message ?? error}`);
     }
   }
 
@@ -1095,31 +1173,65 @@ export async function handlePayRestore(request, env) {
   }
   const sub = String(session.user_sub).trim();
   const email = String(session.user_email ?? "").trim().toLowerCase();
+  const requireLive = waffoMode(env) === "live";
   let order = null;
+  let latestEnding = null;
+  let existingSub = null;
   try {
-    order = await env.DB.prepare(
-      `SELECT tier, plan, billing_period, amount_usd, currency, provider_payment_id
-         FROM shipsite_orders
-        WHERE status = 'paid' AND (buyer_sub = ? OR lower(buyer_email) = ?)
-        ORDER BY COALESCE(paid_at, updated_at, created_at) DESC
-        LIMIT 1`,
-    )
-      .bind(sub, email)
-      .first();
+    [order, latestEnding, existingSub] = await Promise.all([
+      env.DB.prepare(
+        `SELECT tier, plan, billing_period, amount_usd, currency, provider_payment_id,
+                COALESCE(paid_at, updated_at, created_at) AS paid_ts
+           FROM shipsite_orders
+          WHERE status = 'paid'
+            AND (? = 0 OR test = 0)
+            AND (buyer_sub = ? OR lower(buyer_email) = ?)
+          ORDER BY COALESCE(paid_at, updated_at, created_at) DESC
+          LIMIT 1`,
+      )
+        .bind(requireLive ? 1 : 0, sub, email)
+        .first(),
+      env.DB.prepare(
+        `SELECT status, COALESCE(updated_at, created_at) AS end_ts
+           FROM shipsite_orders
+          WHERE status IN ('canceled', 'refunded', 'expired')
+            AND (? = 0 OR test = 0)
+            AND (buyer_sub = ? OR lower(buyer_email) = ?)
+          ORDER BY COALESCE(updated_at, created_at) DESC
+          LIMIT 1`,
+      )
+        .bind(requireLive ? 1 : 0, sub, email)
+        .first(),
+      env.DB.prepare("SELECT status, current_period_end, updated_at FROM shipsite_subscriptions WHERE user_sub = ?")
+        .bind(sub)
+        .first(),
+    ]);
   } catch (error) {
     console.warn(`pay-restore-lookup-failed:${sub}: ${error?.message ?? error}`);
     order = null;
   }
   const tier = order?.tier && TIERS[String(order.tier)] ? String(order.tier) : null;
-  if (!tier) {
-    // Nothing matched: a plain, non-error answer. The free tool still works.
+  const paidMs = order?.paid_ts ? Date.parse(String(order.paid_ts)) : NaN;
+  const endMs = latestEnding?.end_ts ? Date.parse(String(latestEnding.end_ts)) : NaN;
+  const periodEndIso = order ? defaultPeriodEndIso(order.billing_period, order.paid_ts) : null;
+  const periodEndMs = periodEndIso ? Date.parse(periodEndIso) : NaN;
+  const subRevoked =
+    existingSub &&
+    ["refunded", "expired", "canceled"].includes(String(existingSub.status)) &&
+    (!Number.isFinite(paidMs) ||
+      (existingSub.updated_at && Date.parse(String(existingSub.updated_at)) >= paidMs));
+  const newerCancelOrRefund = Number.isFinite(endMs) && Number.isFinite(paidMs) && endMs >= paidMs;
+  const periodExpired = Number.isFinite(periodEndMs) && periodEndMs <= Date.now();
+
+  if (!tier || subRevoked || newerCancelOrRefund || periodExpired) {
+    // Nothing active/eligible matched: a plain, non-error answer. The free tool still works.
     await recordEvent(env, request, "restore_none", { matched: false, email_known: Boolean(email) }, `sub:${sub}`);
     if (wantsHtml) return Response.redirect(`${base}/account/#manage-plan`, 302);
     return json({
       ok: true,
       restored: false,
       tier: "free",
-      detail: "No paid purchase is recorded under this Google account or its email.",
+      detail: "No active paid purchase is recorded under this Google account or its email.",
     });
   }
   // Bind a guest order bought under this email to this account, so later
@@ -1146,7 +1258,7 @@ export async function handlePayRestore(request, env) {
          amount_usd = COALESCE(excluded.amount_usd, shipsite_subscriptions.amount_usd),
          updated_at = excluded.updated_at`,
     )
-      .bind(sub, tier, order.billing_period ?? null, order.provider_payment_id ?? null, null, order.amount_usd ?? null, nowIso())
+      .bind(sub, tier, order.billing_period ?? null, order.provider_payment_id ?? null, periodEndIso, order.amount_usd ?? null, nowIso())
       .run();
   } catch (error) {
     console.warn(`pay-restore-grant-failed:${sub}: ${error?.message ?? error}`);

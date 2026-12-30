@@ -60,7 +60,7 @@ const PLANS: Plan[] = [
     terms: "$4.50 charged today, then $9 a month · 60 cloud splits a month · new customers · cancel anytime",
     feats: [
       "60 cloud splits a month",
-      "No 200 MB model download — runs on our servers",
+      "No local model download — runs on our GPU servers",
       "Songs up to 20 minutes",
       "5 songs in one batch",
       "WAV and MP3 downloads",
@@ -80,7 +80,7 @@ const PLANS: Plan[] = [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
       "10 songs in one batch",
-      "Priority queue over Maker",
+      "6-stem cloud splits (adds guitar & piano)",
       "WAV and MP3 downloads",
     ],
     // No intro month on Studio (pricing.md: the $4.50 first month is Maker's),
@@ -98,7 +98,7 @@ const PLANS: Plan[] = [
     terms: "$90 charged today, then $90 a year ($7.50 a month) · 60 cloud splits a month · cancel anytime",
     feats: [
       "60 cloud splits a month",
-      "No 200 MB model download — runs on our servers",
+      "No local model download — runs on our GPU servers",
       "Songs up to 20 minutes",
       "5 songs in one batch",
       "WAV and MP3 downloads",
@@ -119,7 +119,7 @@ const PLANS: Plan[] = [
       "180 cloud splits a month",
       "Songs up to 30 minutes",
       "10 songs in one batch",
-      "Priority queue over Maker",
+      "6-stem cloud splits (adds guitar & piano)",
       "WAV and MP3 downloads",
     ],
     cta: "Get Studio yearly — $190 a year ($15.83 a month)",
@@ -251,11 +251,35 @@ export default function PricingPage() {
                 </div>
               }
               yearly={
-                <div className="plan-grid">
-                  {yearly.map((plan) => (
-                    <PlanCard key={plan.id} plan={plan} />
-                  ))}
-                </div>
+                <>
+                  <div className="plan-grid">
+                    {yearly.map((plan) => (
+                      <PlanCard key={plan.id} plan={plan} />
+                    ))}
+                  </div>
+                  <div
+                    className="entry-offer"
+                    data-shipsite-paywall
+                    data-shipsite-moment="pricing_card"
+                    data-shipsite-offer="maker-intro"
+                    data-product="maker"
+                  >
+                    <a
+                      className="entry-offer-cta"
+                      href="/api/pay/checkout?plan=maker&offer=maker-intro"
+                      rel="nofollow"
+                      data-shipsite-cta
+                      data-shipsite-checkout
+                      data-shipsite-moment="pricing_card"
+                      data-shipsite-offer="maker-intro"
+                      data-product="maker"
+                    >
+                      Prefer monthly? Try Maker — $4.50 first month, then $9/month
+                    </a>
+                    <p className="entry-offer-terms">New customers · billed $4.50 today, then $9/month · cancel anytime</p>
+                    <p className="entry-offer-note">Yearly Maker above is $7.50 a month ($90 billed annually)</p>
+                  </div>
+                </>
               }
             />
             {/* The Free plan is the same on both periods ("$0 always"), so it is
@@ -267,30 +291,6 @@ export default function PricingPage() {
               ))}
             </div>
             <CheckoutRecovery />
-            {/* The entry offer stands under the plan cards, outside the billing
-                switch, so it is the same clickable control in both billing
-                views — never only the footnote prose. */}
-            <div
-              className="entry-offer"
-              data-shipsite-paywall
-              data-shipsite-moment="pricing_card"
-              data-shipsite-offer="maker-intro"
-              data-product="maker"
-            >
-              <a
-                className="entry-offer-cta"
-                href="/api/pay/checkout?plan=maker&offer=maker-intro"
-                data-shipsite-cta
-                data-shipsite-checkout
-                data-shipsite-moment="pricing_card"
-                data-shipsite-offer="maker-intro"
-                data-product="maker"
-              >
-                Prefer monthly? Try Maker — $4.50 first month, then $9/month
-              </a>
-              <p className="entry-offer-terms">New customers · billed $4.50 today, then $9/month · cancel anytime</p>
-              <p className="entry-offer-note">Yearly Maker above is $7.50 a month ($90 billed annually)</p>
-            </div>
             <p className="pricing-footnote">
               Plans renew automatically at the amount and period printed on the card, and you can cancel
               any time; refunds follow the <a href="/refund-policy/">refund policy</a>.
@@ -344,7 +344,7 @@ export default function PricingPage() {
         ))}
 
         <Faq entries={content.faq} />
-        <Closing text="Plans buy cloud time; the free split runs on your own device." label="Split a song now" />
+        <Closing text="Plans buy cloud time; the free split runs on your own device." href="/#split" label="Split a song now" />
       </main>
       <SiteFooter config={siteConfig} />
     </>

@@ -2083,19 +2083,11 @@
         {
           "label": "Cookies",
           "href": "/cookie-policy/"
-        },
-        {
-          "label": "Cookie details",
-          "href": "/cookies/"
-        },
-        {
-          "label": "Refunds",
-          "href": "/refund/"
         }
       ]
     }
   ],
-  "footerNote": "Instrumental Maker is an independent site and is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker. A split on your own device never uploads your audio; a cloud split sends the song to our server and is deleted once the stems are made.",
+  "footerNote": "Instrumental Maker is an independent site and is not affiliated with, sponsored by or endorsed by any record label, artist, streaming service or audio software maker. A split on your own device never uploads your audio; a cloud split uploads to our temporary storage with links expiring after 24 hours.",
   "attribution": false,
   "analyticsTags": {
     "ga4": "G-HE2MNQ25ZL",

@@ -74,7 +74,6 @@ export default function NotFound() {
     <html lang={language}>
       <head>
         <meta charSet="utf-8" />
-        <title>{`${copy.title} — ${siteConfig.brandName}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* A 404 is never indexable; links on it still are. */}
         <meta name="robots" content="noindex, follow" />

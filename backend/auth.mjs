@@ -10,6 +10,28 @@
 import { json, sha256Hex, randomHex, sessionId, sessionFor, sessionToken, SESSION_COOKIE, tierFor, withTimeout } from "./util.mjs";
 
 const SESSION_DAYS = 30;
+const OAUTH_NONCE_COOKIE = "shipsite_oauth_nonce";
+
+function b64UrlEncodeUtf8(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64UrlDecodeUtf8(input) {
+  const norm = input.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+  const bin = atob(norm + pad);
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function readCookie(request, name) {
+  const header = request.headers.get("cookie") ?? "";
+  const pair = header.split(/;\s*/).find((c) => c.startsWith(`${name}=`));
+  return pair ? decodeURIComponent(pair.slice(name.length + 1)) : null;
+}
 
 function googleConfigured(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -95,7 +117,8 @@ export async function handleAuthStart(request, env) {
   // the billing portal…). Only same-site paths are honoured.
   const rawNext = url.searchParams.get("next") ?? url.searchParams.get("returnTo") ?? "";
   const safeNext = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "";
-  const payload = `${Date.now() + 600_000}.${randomHex(8)}.${safeNext ? btoa(safeNext).replace(/=+$/, "") : ""}`;
+  const nonce = randomHex(12);
+  const payload = `${Date.now() + 600_000}.${nonce}.${safeNext ? b64UrlEncodeUtf8(safeNext) : ""}`;
   const state = `${payload}.${await hmacHex(env.GOOGLE_CLIENT_SECRET, payload)}`;
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -107,7 +130,13 @@ export async function handleAuthStart(request, env) {
     authorize.searchParams.set("prompt", "select_account");
   }
   authorize.searchParams.set("state", state);
-  return new Response(null, { status: 302, headers: { location: authorize.toString(), "cache-control": "no-store" } });
+  const headers = new Headers({ location: authorize.toString(), "cache-control": "no-store" });
+  const isSecure = url.protocol === "https:";
+  headers.append(
+    "set-cookie",
+    `${OAUTH_NONCE_COOKIE}=${nonce}; HttpOnly;${isSecure ? " Secure;" : ""} SameSite=Lax; Path=/api/auth/google/callback; Max-Age=600`,
+  );
+  return new Response(null, { status: 302, headers });
 }
 
 export async function handleAuthCallback(request, env) {
@@ -128,8 +157,7 @@ export async function handleAuthCallback(request, env) {
   let nextPath = "";
   if (nextB64) {
     try {
-      const pad = nextB64.length % 4 ? "=".repeat(4 - (nextB64.length % 4)) : "";
-      const decoded = atob(nextB64 + pad);
+      const decoded = b64UrlDecodeUtf8(nextB64);
       nextPath = decoded.startsWith("/") && !decoded.startsWith("//") ? decoded : "";
     } catch {
       nextPath = "";
@@ -137,7 +165,8 @@ export async function handleAuthCallback(request, env) {
   }
   const exp = Number(expRaw);
   const expected = await hmacHex(env.GOOGLE_CLIENT_SECRET, payload);
-  if (!exp || exp < Date.now() || !nonce || signature !== expected) {
+  const cookieNonce = readCookie(request, OAUTH_NONCE_COOKIE);
+  if (!exp || exp < Date.now() || !nonce || signature !== expected || !cookieNonce || cookieNonce !== nonce) {
     return json({ error: "invalid_state" }, 400);
   }
   // The upstream call keeps the exact shape the owner-key API catalog gives
@@ -176,14 +205,16 @@ export async function handleAuthCallback(request, env) {
   if (!idToken) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
   let claims;
   try {
-    const claimJson = atob(idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const claimJson = b64UrlDecodeUtf8(idToken.split(".")[1] ?? "");
     claims = JSON.parse(claimJson);
   } catch {
     return json({ error: "auth_upstream_invalid", detail: "The identity token could not be read; sign-in did not complete." }, 502);
   }
   const userSub = String(claims.sub ?? "");
   const userEmail = String(claims.email ?? "");
-  if (!userSub || !userEmail) return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  if (!userSub || !userEmail || claims.email_verified === false) {
+    return Response.redirect(`${publicOrigin(env, url)}/account/?error=sign_in_failed`, 302);
+  }
   const token = randomHex(32);
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 3_600_000).toISOString();
   try {
@@ -205,6 +236,10 @@ export async function handleAuthCallback(request, env) {
   headers.append(
     "set-cookie",
     `${SESSION_COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86_400}`,
+  );
+  headers.append(
+    "set-cookie",
+    `${OAUTH_NONCE_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/google/callback; Max-Age=0`,
   );
   return new Response(null, { status: 302, headers });
 }

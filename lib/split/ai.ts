@@ -2,56 +2,135 @@ import { StopError, type ProgressInfo } from "./engine";
 
 type Result = { names: string[]; channels: Float32Array[]; sampleRate: number };
 
+const WORKER_URL = "/runtime/ht-e5e425/ai.js?v=2";
+
+// Persistent warm worker: keeps the compiled ONNX InferenceSession alive across
+// consecutive splits so 2nd+ songs skip model download and session compilation.
+let sharedWorker: Worker | null = null;
+let busy = false;
+let seq = 0;
+
+function getWorker(): Worker {
+  if (!sharedWorker) {
+    sharedWorker = new Worker(WORKER_URL, { type: "module" });
+  }
+  return sharedWorker;
+}
+
+export function disposeAIWorker(): void {
+  if (sharedWorker) {
+    try {
+      sharedWorker.terminate();
+    } catch {
+      /* ignore */
+    }
+    sharedWorker = null;
+  }
+  busy = false;
+}
+
+/** Quietly prefetch model chunks and warm the ONNX session before the user clicks Split. */
+export function prewarmAI(stems: "2" | "4"): void {
+  if (typeof Worker === "undefined" || busy) return;
+  try {
+    const worker = getWorker();
+    worker.postMessage({ type: "prewarm", id: ++seq, stems });
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function separateAI(
   left: Float32Array,
   right: Float32Array,
   stems: string,
   shouldStop: () => boolean,
   progress: (p: ProgressInfo) => void,
-) {
-  function run(cpu: boolean, singleThread: boolean) {
+): Promise<Result> {
+  function runAttempt(cpu: boolean, singleThread: boolean, forceHT: boolean) {
     return new Promise<Result>((resolve, reject) => {
-      const worker = new Worker("/runtime/ht-e5e425/ai.js", { type: "module" });
+      const id = ++seq;
+      busy = true;
+      const worker = getWorker();
+      let settled = false;
+
+      const finish = (terminate: boolean, cb: () => void) => {
+        if (settled) return;
+        settled = true;
+        clearInterval(timer);
+        worker.removeEventListener("message", onMessage);
+        worker.removeEventListener("error", onError);
+        worker.removeEventListener("messageerror", onMessageError);
+        busy = false;
+        if (terminate) disposeAIWorker();
+        cb();
+      };
+
       const timer = setInterval(() => {
         if (shouldStop()) {
-          cleanup();
-          reject(new StopError());
+          finish(true, () => reject(new StopError()));
         }
-      }, 150);
-      function cleanup() {
-        clearInterval(timer);
-        worker.terminate();
-      }
-      worker.onerror = (e) => {
-        cleanup();
-        reject(new Error(e.message));
+      }, 120);
+
+      const onError = (e: ErrorEvent) => {
+        finish(true, () => reject(new Error(e.message || "AI worker error")));
       };
-      worker.onmessage = ({ data }) => {
-        if (typeof data.frac === "number") {
-          progress({ stage: "separating", frac: data.frac });
+      const onMessageError = () => {
+        finish(true, () => reject(new Error("AI worker message error")));
+      };
+      const onMessage = ({ data }: MessageEvent) => {
+        if (!data || data.id !== id) return;
+        if (data.type === "progress") {
+          progress({
+            stage: "separating",
+            frac: data.frac,
+            etaSec: typeof data.etaSec === "number" && data.etaSec > 0 ? data.etaSec : undefined,
+          });
           return;
         }
-        cleanup();
-        if (data.error) reject(new Error(data.error));
-        else resolve(data);
+        if (data.type === "error") {
+          finish(true, () => reject(new Error(data.error || "AI separation failed")));
+          return;
+        }
+        if (data.type === "result") {
+          // Keep the warm worker alive for instant subsequent splits!
+          finish(false, () =>
+            resolve({
+              names: data.names,
+              channels: data.channels,
+              sampleRate: data.sampleRate,
+            }),
+          );
+        }
       };
-      worker.postMessage({ left, right, stems, cpu, singleThread });
+
+      worker.addEventListener("message", onMessage);
+      worker.addEventListener("error", onError);
+      worker.addEventListener("messageerror", onMessageError);
+      worker.postMessage({ type: "run", id, left, right, stems, cpu, singleThread, forceHT });
     });
   }
 
-  // Fallback ladder: WebGPU (threaded WASM helper) -> threaded CPU WASM -> single-thread CPU WASM.
-  // Model chunks are persisted in Cache API so retries do not re-download 180 MB.
-  const canThread = typeof crossOriginIsolated !== "undefined" && crossOriginIsolated && typeof SharedArrayBuffer !== "undefined";
-  const attempts: { cpu: boolean; singleThread: boolean }[] = [];
-  if ("gpu" in navigator) attempts.push({ cpu: false, singleThread: false });
-  if (canThread) attempts.push({ cpu: true, singleThread: false });
-  attempts.push({ cpu: true, singleThread: true });
+  const canThread =
+    typeof crossOriginIsolated !== "undefined" && crossOriginIsolated && typeof SharedArrayBuffer !== "undefined";
+  const hasGpu = typeof navigator !== "undefined" && "gpu" in navigator;
+
+  // Fallback ladder:
+  // 1. Default model (2-stem MDX-Net 59 MB / 4-stem HTDemucs FP16 92 MB) on WebGPU
+  // 2. Same model on threaded CPU WASM
+  // 3. Same model on single-thread CPU WASM
+  // 4. For 2-stem, fallback to HTDemucs FP32 CPU WASM if MDX-Net ever fails
+  const attempts: { cpu: boolean; singleThread: boolean; forceHT: boolean }[] = [];
+  if (hasGpu) attempts.push({ cpu: false, singleThread: false, forceHT: false });
+  if (canThread) attempts.push({ cpu: true, singleThread: false, forceHT: false });
+  attempts.push({ cpu: true, singleThread: true, forceHT: false });
+  if (stems === "2") attempts.push({ cpu: true, singleThread: !canThread, forceHT: true });
 
   let lastError: unknown = new Error("AI separation failed");
   for (const attempt of attempts) {
     if (shouldStop()) throw new StopError();
     try {
-      return await run(attempt.cpu, attempt.singleThread);
+      return await runAttempt(attempt.cpu, attempt.singleThread, attempt.forceHT);
     } catch (error) {
       if (error instanceof StopError || shouldStop()) throw error;
       lastError = error;

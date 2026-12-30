@@ -4,7 +4,7 @@
 // the visitor is on) and the phone menu. Both get their items as props.
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccountArea } from "@/components/AccountArea";
 
 type Item = { label: string; href: string };
@@ -30,8 +30,24 @@ export function NavLinks({ items, label }: { items: Item[]; label: string }) {
 export function MenuPanel({ items, label }: { items: Item[]; label: string }) {
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onOutside = (event: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onOutside);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onOutside);
+    };
+  }, [open]);
   return (
-    <div className="ss-menu">
+    <div className="ss-menu" ref={wrapRef}>
       <button
         type="button"
         className="ss-menu-button"

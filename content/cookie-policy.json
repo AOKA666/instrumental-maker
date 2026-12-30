@@ -17,12 +17,16 @@
       "body": "Nothing is stored for a device split of a song, because the audio never leaves your browser. The list below covers an account and the site itself.",
       "items": [
         {
-          "title": "Settings",
-          "body": "Remembers a choice such as the last stem view you picked, so the tool opens the way you left it."
+          "title": "Session and security cookies",
+          "body": "An HttpOnly session cookie keeps a signed-in account active for up to 30 days, and a short-lived cookie protects Google sign-in against CSRF during the OAuth callback."
         },
         {
-          "title": "Payment provider",
-          "body": "The payment provider's own cookie exists only during checkout and disappears when it ends. Our page explains it at that point."
+          "title": "Browser storage and model cache",
+          "body": "On-device AI model files are cached in your browser's Cache API so subsequent splits start without re-downloading. If you opt in on the pricing page, localStorage remembers a single checkout reminder."
+        },
+        {
+          "title": "Payment provider and analytics",
+          "body": "Waffo sets its own cookies during hosted checkout. Production pages also load aggregate measurement tags (Google Analytics, Microsoft Clarity, Cloudflare Web Analytics and Plausible) to understand page visits and tool reliability."
         }
       ],
       "table": {
@@ -45,23 +49,23 @@
           },
           {
             "cells": [
-              "Settings",
-              "Remembers your last stem view",
-              "Until you clear it"
+              "Browser cache & reminder choice",
+              "Caches on-device AI model chunks and remembers whether you opted in or out of a checkout reminder",
+              "Until you clear browser data"
             ],
             "status": "working",
             "recordKey": "cookie-settings",
-            "observedAt": "2026-12-06"
+            "observedAt": "2026-12-29"
           },
           {
             "cells": [
-              "Payment provider cookie",
-              "Completes a checkout",
-              "The checkout only"
+              "Payment & analytics cookies",
+              "Completes Waffo checkout and measures aggregate page usage (GA4, Clarity, Cloudflare, Plausible)",
+              "Session to provider default"
             ],
             "status": "working",
             "recordKey": "cookie-payment",
-            "observedAt": "2026-12-06"
+            "observedAt": "2026-12-29"
           }
         ],
         "lastCheckedAt": "2026-12-06"
@@ -75,8 +79,8 @@
   ],
   "faq": [
     {
-      "question": "Does the site use advertising cookies?",
-      "answer": "No. There is no advertising or tracking cookie on the site, and nothing here follows you to another site."
+      "question": "Does the site sell my data to ad networks?",
+      "answer": "No. We do not run display ads or sell personal data. We use standard aggregate analytics (Google Analytics, Microsoft Clarity, Cloudflare Web Analytics and Plausible) to measure site health, which you can block or clear in your browser at any time."
     },
     {
       "question": "What happens if I clear everything?",

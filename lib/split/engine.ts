@@ -313,6 +313,7 @@ export async function separate(
   const report = (frac: number, etaSec?: number) =>
     opts.onProgress?.({ stage: "separating", frac, etaSec });
 
+  try {
   // ---- pass 1: mid-channel magnitude spectrogram -------------------------
   const M = new Float32Array(frames * NFB);
   const re = new Float32Array(2 * CHUNK * NFB);
@@ -686,6 +687,12 @@ export async function separate(
     channels: accs,
     length: total,
   };
+  } finally {
+    // Release module-scope analysis buffers (~340 MB on an 8-min track) so
+    // completed or stopped runs never pin hundreds of megabytes in RAM.
+    B = new Float32Array(0);
+    F = new Float32Array(0);
+  }
 }
 
 /** The playable/downloadable instrumental: drums+bass+other (4-stem mode) */

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/shipsite-events";
 import {
   clearIntent,
-  hasRecoveryConsent,
+  hasAnsweredRecoveryConsent,
   markIntentShown,
   readIntent,
   setRecoveryConsent,
@@ -66,7 +66,7 @@ export default function CheckoutRecovery() {
       // Paid: the plan they left is no longer something to recover.
       clearIntent();
     } else {
-      setAskConsent(!hasRecoveryConsent());
+      setAskConsent(!hasAnsweredRecoveryConsent());
       const stored = readIntent();
       if (stored) {
         setIntent(stored);

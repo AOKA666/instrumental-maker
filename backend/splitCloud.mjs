@@ -39,6 +39,39 @@ const FETCHES_PER_MINUTE = 60;
 // The owner can point the cloud lane at another Demucs-family model by setting
 // REPLICATE_MODEL (a "owner/name" slug); this constant is the default.
 const DEFAULT_REPLICATE_MODEL = "cjwbw/demucs";
+// Known latest version of cjwbw/demucs (used if /v1/models/<slug> lookup fails).
+const DEFAULT_REPLICATE_VERSION = "25a173108cff36ef9f80f854c162d01df9e6528be175794b81158fa03836d953";
+
+let cachedVersion = null; // { slug, id, at }
+
+async function replicateVersionId(env) {
+  const slug = replicateModel(env);
+  if (cachedVersion && cachedVersion.slug === slug && Date.now() - cachedVersion.at < 3_600_000) {
+    return cachedVersion.id;
+  }
+  const explicit = String(env.REPLICATE_MODEL_VERSION ?? "").trim();
+  if (explicit) {
+    cachedVersion = { slug, id: explicit, at: Date.now() };
+    return explicit;
+  }
+  try {
+    const res = await fetch(`https://api.replicate.com/v1/models/${slug}`, {
+      headers: { authorization: `Bearer ${env[TOKEN_BINDING]}` },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const id = String(data?.latest_version?.id ?? "").trim();
+      if (id) {
+        cachedVersion = { slug, id, at: Date.now() };
+        return id;
+      }
+    }
+  } catch {
+    /* fall back to pinned default */
+  }
+  return slug === DEFAULT_REPLICATE_MODEL ? DEFAULT_REPLICATE_VERSION : null;
+}
 
 function replicateModel(env) {
   const slug = String(env.REPLICATE_MODEL ?? "").trim().replace(/^\/+|\/+$/g, "");
@@ -58,13 +91,19 @@ function replicateConfigured(env) {
   return Boolean(env[TOKEN_BINDING]);
 }
 
-/** The create-prediction input for this model: the signed audio URL plus the
- * output format. cjwbw/demucs has no stem-count input — every run returns all
- * six sources (or four, on the htdemucs default), and the Worker groups them
- * for the stem count the visitor asked for (groupStems below), so 2, 4 and 6
- * are all served by one run and nothing is silently skipped. */
-function predictionInput(audioUrl) {
-  return { audio: audioUrl, output_format: "wav" };
+/** Build the Replicate input tailored to the requested stem count:
+ * - 2 stems: pass stem="vocals" so Demucs outputs vocals + no_vocals directly
+ *   on GPU (faster and avoids buffering/mixing 3+ WAVs inside a 128 MB Worker).
+ * - 4 stems: model_name="htdemucs" (vocals, drums, bass, other).
+ * - 6 stems: model_name="htdemucs_6s" (adds guitar, piano). */
+function predictionInput(audioUrl, stems) {
+  const input = {
+    audio: audioUrl,
+    model_name: stems === 6 ? "htdemucs_6s" : "htdemucs",
+    output_format: "wav",
+  };
+  if (stems === 2) input.stem = "vocals";
+  return input;
 }
 
 /** The six sources a Demucs run can return. A model that answers with a map
@@ -190,9 +229,10 @@ async function modelSources(env) {
   return names && names.length > 0 ? names : SIX_SOURCES;
 }
 
-// Downloads each group into R2 and returns [{label, key}] in the job's stem
-// order. A two-stem group of several sources is summed into one instrumental
-// WAV (accompaniment.wav); a single-source group is copied byte for byte.
+// Streams single-source stems directly into R2 (zero Worker RAM buffering,
+// preventing 128 MB isolate OOM on long 10-30 minute songs). Only falls back
+// to in-memory WAV mixing if a custom model returns multiple split sources for
+// a 2-stem instrumental without a pre-mixed no_vocals track.
 async function storeStems(env, job, output) {
   const sources = extractOutputSources(output);
   const groups = groupStems(sources, job.stems);
@@ -201,20 +241,28 @@ async function storeStems(env, job, output) {
   for (let i = 0; i < groups.length; i++) {
     const group = groups[i];
     const parts = group.mixed;
-    const buffers = [];
-    for (const part of parts) {
-      const bytes = await fetch(part.url)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .catch(() => null);
-      if (!bytes) return { error: "stems_incomplete" };
-      buffers.push(bytes);
-    }
-    const audio = buffers.length === 1 ? buffers[0] : mixWav(buffers);
-    // The object name matches the label the job view links with
-    // (/stem/{label}); the tool reads the label and plays or downloads it.
     const name = group.label;
     const key = `jobs/${job.id}/stem-${i}.wav`;
-    await env.R2.put(key, audio, { httpMetadata: { contentType: "audio/wav" } });
+    if (parts.length === 1) {
+      const res = await fetch(parts[0].url).catch(() => null);
+      if (!res || !res.ok || !res.body) return { error: "stems_incomplete" };
+      const contentType = res.headers.get("content-type") || "audio/wav";
+      await env.R2.put(key, res.body, { httpMetadata: { contentType } });
+    } else {
+      const buffers = [];
+      let totalBytes = 0;
+      for (const part of parts) {
+        const bytes = await fetch(part.url)
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .catch(() => null);
+        if (!bytes) return { error: "stems_incomplete" };
+        totalBytes += bytes.byteLength;
+        if (totalBytes > 48_000_000) return { error: "stems_too_large_to_mix" };
+        buffers.push(bytes);
+      }
+      const audio = mixWav(buffers);
+      await env.R2.put(key, audio, { httpMetadata: { contentType: "audio/wav" } });
+    }
     stemsJson.push({ label: name, key });
   }
   return { stems: stemsJson };
@@ -301,19 +349,23 @@ async function pollPrediction(env, job, ctx) {
   if (res.status === "succeeded") {
     const stored = await storeStems(env, job, res.output);
     if (stored.error) {
-      await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ?").bind(job.id).run();
+      await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'error' WHERE id = ? AND status IN ('queued', 'running')").bind(job.id).run();
       settle("error"); // stem storage failed — no usable delivery
       return "error";
     }
-    await env.DB.prepare("UPDATE shipsite_split_jobs SET status = 'done', stems_json = ? WHERE id = ?")
+    const updated = await env.DB.prepare(
+      "UPDATE shipsite_split_jobs SET status = 'done', stems_json = ? WHERE id = ? AND status IN ('queued', 'running')",
+    )
       .bind(JSON.stringify(stored.stems), job.id)
       .run();
-    await env.DB.prepare(
-      "INSERT INTO shipsite_usage (subject, period, cloud_runs) VALUES (?, ?, 1) ON CONFLICT (subject, period) DO UPDATE SET cloud_runs = cloud_runs + 1",
-    )
-      .bind(job.user_id, monthPeriod())
-      .run();
-    settle("ok"); // stems stored and handed out: a usable delivery
+    if ((updated?.meta?.changes ?? 0) > 0) {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_usage (subject, period, cloud_runs) VALUES (?, ?, 1) ON CONFLICT (subject, period) DO UPDATE SET cloud_runs = cloud_runs + 1",
+      )
+        .bind(job.user_id, monthPeriod())
+        .run();
+      settle("ok"); // stems stored and handed out: a usable delivery
+    }
     return "done";
   }
   if (res.status === "failed" || res.status === "canceled") {
@@ -404,7 +456,9 @@ export async function handleSplitCreate(request, env, ctx) {
     return json({ error: "invalid_file", detail: "An audio file is required." }, 400);
   }
   const type = file.type || "";
-  if (!type.startsWith("audio/")) {
+  const extLower = (file.name.split(".").pop() ?? "").toLowerCase();
+  const allowedExt = new Set(["mp3", "wav", "m4a", "ogg", "flac", "aac", "opus", "webm"]);
+  if (!type.startsWith("audio/") && !allowedExt.has(extLower)) {
     return json({ error: "unsupported_audio", detail: "Only audio files can be split in the cloud." }, 415);
   }
   if (file.size > MAX_INPUT_BYTES) return json({ error: "file_too_large" }, 413);
@@ -463,10 +517,16 @@ export async function handleSplitCreate(request, env, ctx) {
   let prediction = null;
   let upstreamStatus = 0;
   try {
-    const res = await fetch(`https://api.replicate.com/v1/models/${replicateModel(env)}/predictions`, {
+    const version = await replicateVersionId(env);
+    const input = predictionInput(`${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}`, stems);
+    const endpoint = version
+      ? "https://api.replicate.com/v1/predictions"
+      : `https://api.replicate.com/v1/models/${replicateModel(env)}/predictions`;
+    const payload = version ? { version, input } : { input };
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { authorization: `Bearer ${env[TOKEN_BINDING]}`, "content-type": "application/json" },
-      body: JSON.stringify({ input: predictionInput(`${origin}/api/split/cloud/${id}/input?exp=${exp}&sig=${sig}`) }),
+      body: JSON.stringify(payload),
     });
     upstreamStatus = res.status;
     if (res.ok) {
@@ -518,7 +578,7 @@ export async function handleSplitGet(request, env, ctx, id) {
 /** Streams the R2 object behind a signed link: the job's input for Replicate,
  * or a finished stem for its owner. */
 export async function handleSplitFile(request, env, id, name, url) {
-  if (!env.R2) return json({ error: "cloud_not_connected" }, 503);
+  if (!env.R2 || !replicateConfigured(env)) return json({ error: "cloud_not_connected" }, 503);
   const exp = Number(url.searchParams.get("exp") ?? 0);
   const sig = url.searchParams.get("sig") ?? "";
   if (!exp || exp < Date.now()) return json({ error: "link_expired" }, 403);

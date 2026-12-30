@@ -79,6 +79,7 @@ export default function AboutPage() {
         <Faq entries={content.faq} />
         <Closing
           text="Every split starts with one song on your own device, and it costs nothing."
+          href="/#split"
           label="Split a song now"
         />
       </main>

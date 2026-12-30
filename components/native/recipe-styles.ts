@@ -198,7 +198,7 @@ img{max-width:100%}
   .ss-header-row,.ss-header-row .ss-nav{flex-wrap:nowrap}
   .ss-header-row .ss-nav a{white-space:nowrap;padding-inline:9px}
 }
-@media(max-width:1399px){
+@media(max-width:1099px){
   .ss-nav{display:none}
   .ss-menu{display:block}
 }
@@ -552,9 +552,11 @@ img{max-width:100%}
 @media(min-width:980px){.about-body{grid-template-columns:minmax(0,var(--pd-measure)) minmax(0,1fr);column-gap:clamp(40px,6vw,72px)}}
 .about-section h2{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.25;margin:0 0 10px;text-wrap:balance}
 .about-section p{line-height:1.7;color:#2E2A2C;max-width:var(--pd-measure);margin:0}
-.about-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;max-width:var(--pd-measure)}
-.about-list li{line-height:1.6;padding-left:22px;position:relative}
-.about-list li::before{content:"\u2014";position:absolute;left:0;color:var(--accent)}
+.about-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;max-width:var(--pd-measure)}
+.about-list li,.about-list > div{line-height:1.6;padding-left:22px;position:relative}
+.about-list li::before,.about-list > div::before{content:"\u2014";position:absolute;left:0;color:var(--accent)}
+.about-list dt{font-weight:650;color:var(--text)}
+.about-list dd{margin:4px 0 0;color:#2E2A2C}
 
 /* ---------- contact ---------- */
 .contact-lede{font-size:1.0625rem;line-height:1.66;color:#3A3336;max-width:var(--pd-measure);margin:0}
@@ -611,6 +613,12 @@ img{max-width:100%}
 .account-list strong{display:block}
 .account-list .account-key{color:#2E2A2C}
 .account-list .account-detail{color:var(--muted);font-size:.9375rem;margin-top:12px}
+.account-summary{background:var(--surface);border-radius:var(--radius-control);padding:16px 18px;display:grid;gap:14px}
+.account-kv{margin:0;display:grid;gap:10px}
+.account-kv dt{font-size:.8125rem;color:var(--muted);font-weight:600}
+.account-kv dd{margin:2px 0 0;font-weight:600;color:var(--text)}
+.account-orders h3{font-family:var(--font-body);font-size:.9375rem;font-weight:650;margin:0 0 8px}
+.account-orders ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.875rem;color:#2E2A2C}
 
 @media (max-width:560px){
 .doc-table{min-width:0}

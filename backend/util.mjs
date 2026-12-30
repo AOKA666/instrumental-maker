@@ -106,12 +106,23 @@ export const TIERS = {
 
 export async function tierFor(env, userSub) {
   if (!env.DB || !userSub) return "free";
-  const row = await env.DB.prepare("SELECT tier, status FROM shipsite_subscriptions WHERE user_sub = ?")
+  const row = await env.DB.prepare(
+    "SELECT tier, status, current_period_end FROM shipsite_subscriptions WHERE user_sub = ?",
+  )
     .bind(userSub)
     .first();
-  if (!row) return "free";
-  const active = row.status === "active" || row.status === "trialing";
-  return active && TIERS[row.tier] ? row.tier : "free";
+  if (!row || !TIERS[row.tier]) return "free";
+  const endMs = row.current_period_end ? Date.parse(String(row.current_period_end)) : NaN;
+  const hasFutureEnd = Number.isFinite(endMs) && endMs > Date.now();
+  const expired = Number.isFinite(endMs) && endMs <= Date.now();
+  if (row.status === "active" || row.status === "trialing") {
+    return expired ? "free" : row.tier;
+  }
+  // Canceled subscriptions stay active until the end of the paid period.
+  if (row.status === "canceled") {
+    return hasFutureEnd ? row.tier : "free";
+  }
+  return "free";
 }
 
 export async function readJson(request, maxBytes = 100_000) {

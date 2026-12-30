@@ -25,15 +25,15 @@
     {
       "id": "cloud-splits",
       "title": "Cloud splits",
-      "body": "When you choose a cloud split, your file is uploaded, processed with the stronger model and returned to you. We keep a count of the cloud splits used against your plan; the audio itself is deleted once the split is finished.",
+      "body": "When you choose a cloud split on a Maker or Studio plan, your audio is uploaded to our temporary Cloudflare R2 storage and processed on GPU servers via Replicate (api.replicate.com). Signed download links expire after 24 hours, and stored audio files are automatically purged after retention cleanup (within 7 days of expiry). We keep a count of the cloud splits used against your monthly allowance.",
       "items": [
         {
           "title": "What is stored",
-          "body": "Your sign-in email, your plan, the number of cloud splits used this period, and the payment record kept by the payment provider. Card details are entered at the provider and we never store them."
+          "body": "Your sign-in email, your plan, the number of cloud splits used this period, and the payment record kept by Waffo (our payment provider). Card details are entered at the provider and we never store them."
         },
         {
           "title": "Who sees it",
-          "body": "Only the people who run the site, plus the processors that make it work: the payment provider and the hosting provider. We do not sell data and we do not share it for advertising."
+          "body": "Only the people who run the site, plus the processors that make it work: Cloudflare (hosting, database and temporary file storage), Replicate (GPU model inference for cloud splits), Waffo (payments), and aggregate site analytics (Google Analytics, Microsoft Clarity, Cloudflare Web Analytics and Plausible). We do not sell data and we do not share your audio for advertising."
         }
       ]
     },
@@ -91,19 +91,15 @@
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "What happens to a file depends on where the split runs and on the cloud switch beside the upload control, which is on by default.",
+      "body": "What happens to a file depends on which separation mode you select in the tool (on-device AI or Quick mode by default, or Cloud on Maker and Studio plans).",
       "items": [
         {
-          "title": "Splitting on your device",
-          "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+          "title": "Splitting on your device (default)",
+          "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as stem count and processing duration), never a file's content or name."
         },
         {
-          "title": "Cloud splits, switch on",
-          "body": "Files processed in the cloud are uploaded to the operator's own storage. While the switch is on, a file is kept for at most 7 days, used only to test and improve this tool's quality, shared with no one else, and then deleted automatically with the deletion checked."
-        },
-        {
-          "title": "Cloud splits, switch off",
-          "body": "With the switch off, the file is deleted as soon as the job finishes."
+          "title": "Cloud splits (Maker and Studio)",
+          "body": "Files submitted to the cloud lane are uploaded to our temporary Cloudflare R2 storage and processed by Replicate's GPU servers to return your stems. Signed stem links expire after 24 hours and temporary job files are automatically deleted during scheduled cleanup (within 7 days of expiry). We do not use your songs to train AI models."
         }
       ]
     }

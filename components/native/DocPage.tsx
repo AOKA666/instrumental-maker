@@ -38,7 +38,12 @@ function DataTable({ table }: { table: DocTable }) {
   const head = table.head ?? table.columns ?? [];
   const rows = table.rows ?? [];
   if (!rows.length) return null;
-  const cells = rows.map((row) => (Array.isArray(row) ? row : head.map((key) => row[key] ?? "")));
+  const cells = rows.map((row) => {
+    if (Array.isArray(row)) return row;
+    if (Array.isArray(row.cells)) return row.cells;
+    const record = row as Record<string, string | undefined>;
+    return head.map((key) => record[key] ?? "");
+  });
   return (
     <div className="doc-table-scroll" role="region" aria-label={table.caption ?? t.docTableLabel} tabIndex={0}>
       <table className="doc-table">

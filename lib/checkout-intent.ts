@@ -61,6 +61,18 @@ export function readIntent(): CheckoutIntent | null {
   }
 }
 
+/** Whether the visitor has already answered the checkout reminder prompt ("yes" or "no"). */
+export function hasAnsweredRecoveryConsent(): boolean {
+  const s = store();
+  if (!s) return false;
+  try {
+    const val = s.getItem(CONSENT_KEY);
+    return val === "yes" || val === "no";
+  } catch {
+    return false;
+  }
+}
+
 /** Whether this visitor has agreed to one browser-only checkout reminder. */
 export function hasRecoveryConsent(): boolean {
   const s = store();

@@ -57,8 +57,8 @@ export default function MakeInstrumentalFromSongPage() {
 
         <Closing
           text="Drop a song in and take the backing track home: the free split runs on your own device."
-          href={primary.href}
-          label={primary.label}
+          href="#tool-embed"
+          label="Split a song now"
         />
       </main>
       <SiteFooter config={siteConfig} />

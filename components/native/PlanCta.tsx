@@ -14,6 +14,7 @@ export default function PlanCta({ intent }: { intent: Omit<CheckoutIntent, "at" 
     <a
       className="plan-cta"
       href={intent.href}
+      rel="nofollow"
       data-shipsite-checkout
       data-product={intent.plan}
       onClick={() => {

@@ -240,8 +240,10 @@ export default {
       else headers.set("Content-Type", "text/plain; charset=utf-8");
     }
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
-    // A preview stays out of search: noindex on every response, redirects included.
-    if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
+    const reqHost = new URL(request.url).hostname.toLowerCase();
+    const isWorkersDevHost = reqHost === "workers.dev" || reqHost.endsWith(".workers.dev");
+    // A preview or workers.dev alias stays out of search: noindex on every response.
+    if (preview || isWorkersDevHost) headers.set("X-Robots-Tag", "noindex, nofollow");
     // The on-device splitter runs onnxruntime-web with real threads: a document
     // served with COOP same-origin + COEP credentialless is crossOriginIsolated,
     // so the threaded WASM build may spawn its SharedArrayBuffer workers.
@@ -329,10 +331,29 @@ export default {
     } catch {}
     const attachments = [...raw.matchAll(/filename\*?=(?:"([^"]{1,200})"|([^;\r\n]{1,200}))/gi)].map((m) => (m[1] || m[2]).trim()).slice(0, 20);
     const keep = (async () => {
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT, payload TEXT, created_at TEXT)").run();
-      await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)")
-        .bind("msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16), "mail:" + message.to,
-          JSON.stringify({ channel: "email", from: message.from, to: message.to, forwarded, attachments, raw }), new Date().toISOString())
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT, payload TEXT, name TEXT, email TEXT, topic TEXT, message TEXT, ip_hash TEXT, created_at TEXT NOT NULL)",
+      ).run();
+      for (const col of ["path TEXT", "payload TEXT", "name TEXT", "email TEXT", "topic TEXT", "message TEXT", "ip_hash TEXT"]) {
+        await env.DB.prepare(`ALTER TABLE shipsite_contact_messages ADD COLUMN ${col}`).run().catch(() => {});
+      }
+      const id = "msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+      const fromAddr = String(message.from ?? "unknown@unknown").slice(0, 254);
+      const previewBody = raw.slice(0, 4000) || "(empty email)";
+      await env.DB.prepare(
+        "INSERT INTO shipsite_contact_messages (id, path, payload, name, email, topic, message, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      )
+        .bind(
+          id,
+          "mail:" + message.to,
+          JSON.stringify({ channel: "email", from: message.from, to: message.to, forwarded, attachments, raw }),
+          fromAddr,
+          fromAddr,
+          "email",
+          previewBody,
+          "mail",
+          new Date().toISOString(),
+        )
         .run();
     })();
     if (forwarded) { ctx.waitUntil(keep.catch((error) => console.warn("mail_copy_failed", String(error)))); return; }

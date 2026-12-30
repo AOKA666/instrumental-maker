@@ -47,7 +47,7 @@
       "steps": [
         {
           "title": "Open the split tool",
-          "body": "It is on this page, so there is nowhere else to go — [jump to it](/#split)."
+          "body": "It is on this page, so there is nowhere else to go — [jump to it](#split)."
         },
         {
           "title": "Drop your song in",

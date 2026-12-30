@@ -30,6 +30,16 @@ const DDL = [
   "CREATE INDEX IF NOT EXISTS idx_orders_buyer ON shipsite_orders (buyer_sub)",
 ];
 
+const CONTACT_COLUMN_MIGRATIONS = [
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN path TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN payload TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN name TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN email TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN topic TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN message TEXT",
+  "ALTER TABLE shipsite_contact_messages ADD COLUMN ip_hash TEXT",
+];
+
 let ready = null;
 export async function ensureSchema(env) {
   if (!env.DB) return;
@@ -37,12 +47,22 @@ export async function ensureSchema(env) {
     // Bounded: a D1 binding that never answers must not hold every /api call
     // (and with it the account page's lookups) open past the page budget. On
     // a timeout the cache resets so the next call retries the bootstrap.
-    ready = withTimeout(env.DB.batch(DDL.map((sql) => env.DB.prepare(sql))), 8000, "schema_bootstrap")
-      .then(() => true)
-      .catch((error) => {
-        ready = null;
-        console.warn(`schema-bootstrap-skipped: ${error?.message ?? error}`);
-      });
+    ready = withTimeout(
+      (async () => {
+        await env.DB.batch(DDL.map((sql) => env.DB.prepare(sql)));
+        // Heal pre-0008 migrated DBs where shipsite_contact_messages lacked path/payload
+        // (or email-first DBs missing name/email/message/ip_hash).
+        for (const sql of CONTACT_COLUMN_MIGRATIONS) {
+          await env.DB.prepare(sql).run().catch(() => {});
+        }
+        return true;
+      })(),
+      8000,
+      "schema_bootstrap",
+    ).catch((error) => {
+      ready = null;
+      console.warn(`schema-bootstrap-skipped: ${error?.message ?? error}`);
+    });
   }
   await ready;
 }

@@ -347,8 +347,9 @@ export function pageView(): void {
   // status or a payment identifier here. Don't replay it on refresh.
   if (first && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
     const returns = new URLSearchParams(w.location.search).getAll("checkout");
-    if (returns.length === 1 && /^(cancelled|canceled|failed)$/.test(returns[0]!)) {
-      track(returns[0] === "failed" ? "checkout_failure_return" : "checkout_cancel_return", {}, { kit: true });
+    if (returns.length === 1 && /^(cancel|cancelled|canceled|failed|unavailable|unknown_plan|signin_unavailable)$/.test(returns[0]!)) {
+      const isCancel = /^(cancel|cancelled|canceled)$/.test(returns[0]!);
+      track(isCancel ? "checkout_cancel_return" : "checkout_failure_return", {}, { kit: true });
     }
   }
   delete w.__shipsitePricingVisible;

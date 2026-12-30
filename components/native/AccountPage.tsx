@@ -5,6 +5,7 @@
 import content from "@/content/account.json";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { AccountArea } from "@/components/AccountArea";
+import AccountDetails from "./AccountDetails";
 import { Closing, Rich, SplitBody } from "./PageParts";
 import { siteConfig } from "@/lib/site-config";
 
@@ -35,6 +36,7 @@ export default function AccountPage() {
           <div className="pd-wrap account-grid">
             <div className="ss-stack">
               <AccountArea layout="list" />
+              <AccountDetails />
             </div>
             <div className="account-copy">
               {sections.map((section) => (
@@ -63,7 +65,7 @@ export default function AccountPage() {
           </div>
         </section>
 
-        <Closing text="Your splits live in the tool — sign in here to see the cloud ones." label="Split a song now" />
+        <Closing text="Your splits live in the tool — sign in here to see the cloud ones." href="/#split" label="Split a song now" />
       </main>
       <SiteFooter config={siteConfig} />
     </>
