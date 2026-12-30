@@ -1,0 +1,203 @@
+{
+  "title": "Remove Vocals from a Song – Keep the Instrumental Backing",
+  "description": "Remove the vocals from a song and keep the instrumental backing track. The split runs in your browser, the file never uploads, and the download is watermark-free WAV or MP3.",
+  "h1": "Remove vocals from song",
+  "heroText": "Drop a song into the tool and the singing goes one way while the backing track goes the other, so what you keep is a clean instrumental to sing or play over. The tool on the home page does the real split; this page is the guide beside it — what to load, what the numbers mean, and what to check before you save the file.",
+  "ctas": [
+    {
+      "label": "Remove the vocals now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "How vocal separation works",
+      "href": "/how-vocal-separation-works/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool-embed",
+      "title": "Remove the vocals now",
+      "body": "The [tool on the home page](/) is the engine that does this job: it takes your song, lifts the vocal stem out, and hands you the instrumental backing track. There is no sign-up in front of it — an anonymous visitor can go from upload to download in one tab. Drop your song in below or [open the tool directly](/), and when the split finishes you can solo the instrumental, preview it at its busiest passage and download it watermark-free as WAV or MP3. If you end up wanting the singing instead of the backing, the same engine runs on the [vocal remover](/vocal-remover/) page the other way around."
+    },
+    {
+      "id": "how-to-remove-vocals",
+      "title": "How to remove the vocals from a song, step by step",
+      "body": "Five moves, and none of them need an account. This page is a song vocal remover guide, not an editor — the split itself happens in the [tool on the home page](/), and these steps walk you through exactly what to do there and what to look at afterwards.",
+      "steps": [
+        {
+          "title": "Open the tool",
+          "body": "The split tool lives on the [home page](/) — open it in this tab or the next one and keep this guide beside it."
+        },
+        {
+          "title": "Drop your song in",
+          "body": "Drag the file onto the tool or use the file picker. An MP3, WAV or M4A from your library all work; a standard studio mix with a centered lead vocal is the easiest input for the model. The file stays on your device."
+        },
+        {
+          "title": "Wait while the split runs",
+          "body": "The separation runs inside your browser tab — the song never uploads on the free path. Progress chips tick off as the model loads, separates the stems and writes the output files."
+        },
+        {
+          "title": "Read the vocal share, then listen",
+          "body": "The tool reports the share of the song's energy it assigned to the voice. On clean results that number lands between 18 and 34 percent; well outside it usually means the mix was hard to read. Then listen once at the first chorus, where any leftover voice shows itself first."
+        },
+        {
+          "title": "Download the backing track",
+          "body": "Save the instrumental as WAV for editing or MP3 for sharing — no account, no watermark. If the singing is the half you actually wanted, the vocal stem downloads on its own too."
+        }
+      ]
+    },
+    {
+      "id": "when-to-remove-vocals",
+      "title": "When removing the vocals is the right move",
+      "body": "The instrumental this page produces is the backing track of your song with the voice taken out, and that fits a handful of everyday jobs.",
+      "items": [
+        {
+          "title": "Sing or rap over the beat",
+          "body": "Practise a line, record a cover, or run karaoke at home with the original singer out of the way."
+        },
+        {
+          "title": "Rehearse an instrument",
+          "body": "Play along with the band minus the vocal, so the lead line is yours to fill."
+        },
+        {
+          "title": "Score a video edit",
+          "body": "Use the instrumental as background music for a cut where the original vocal would fight your narration."
+        },
+        {
+          "title": "Sample the backing",
+          "body": "Pull the drums, bass or chords into a sampler or DAW as raw material for a new production."
+        }
+      ]
+    },
+    {
+      "id": "what-you-get",
+      "title": "What the split gives you back",
+      "body": "Two stems by default, and four when you want the instruments separated as well.",
+      "table": {
+        "head": ["Output", "What it is", "Good for"],
+        "rows": [
+          ["Instrumental stem", "The backing track with the lead vocal removed", "Covers, karaoke, rehearsal, video scoring"],
+          ["Vocal stem", "The voice on its own", "A cappella lines, lyric checks, remixes"],
+          ["Four-stem split", "Vocals, drums, bass and other as separate files", "Sampling an individual instrument"],
+          ["Downloads", "WAV or MP3, watermark-free", "DAW work in WAV; sharing in MP3"]
+        ]
+      }
+    },
+    {
+      "id": "clean-splits",
+      "title": "Which songs come out clean",
+      "body": "No separation is perfect — the model estimates the voice rather than extracting it — but the recording you feed in decides most of what you hear. Dry, centered studio vocals over a steady backing separate best; heavy reverb, stacked harmonies, wide-panned voices and dense live mixes can leave a faint vocal ghost in the instrumental or dull the cymbals. The full explanation of what the model is doing, with measurements you can check against your own song, is on [how vocal separation works](/how-vocal-separation-works/). If a result disappoints, re-running the same file does not change it — change the input instead, or read the section there on songs that leave artifacts."
+    },
+    {
+      "id": "limits-and-rights",
+      "title": "Limits and what the instrumental gives you",
+      "body": "On the free in-browser path a song runs up to the length the upload box states, and processing happens on your own hardware, so a phone is slower than a laptop; the cloud fast lane on a [paid plan](/pricing/) handles longer files faster. Splitting a song does not transfer any rights: the composition and the recording stay with their rights holders, so private practice and rehearsal are rarely a question, while a public video, a stream or a commercial release needs the usual permissions. The site's [terms of use](/terms/) draw the boundary the service operates within."
+    },
+    {
+      "id": "related-pages",
+      "title": "Related tasks on this site",
+      "body": "Removing the vocals is one half of a two-stem split, and the same engine covers the neighboring jobs: the [vocal remover](/vocal-remover/) is the dedicated page for keeping the vocal stem too, [make an instrumental from a song](/make-instrumental-from-song/) walks the backing-track side step by step, and the [karaoke version maker](/karaoke-version-maker/) takes a finished backing track the rest of the way into a singable version. For the mechanics behind all of them, [how vocal separation works](/how-vocal-separation-works/) is the deep dive."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I remove the vocals from a song for free?",
+      "answer": "Open the [tool on the home page](/), drop your song in, and let the split run in your browser tab — the free path needs no account, the file never uploads, and the instrumental downloads as WAV or MP3 with no watermark."
+    },
+    {
+      "question": "Will the instrumental have any voice left in it?",
+      "answer": "Usually a little, on hard mixes. Reverb tails and double-tracked harmonies sit close to the backing, so check the first chorus before you rely on the result. Clean studio mixes with a dry, centered vocal separate best."
+    },
+    {
+      "question": "Is this a song vocal remover or an instrumental maker?",
+      "answer": "Both come from the same split. This page covers keeping the backing track — the song vocal remover side is the same engine run the other way, and the [vocal remover](/vocal-remover/) page is its dedicated home."
+    },
+    {
+      "question": "Does my song leave my device?",
+      "answer": "Not on the free in-browser path: the split runs on your own machine, so nothing uploads and no account is involved. The paid cloud fast lane is the exception — there the file is processed on servers for speed and longer songs."
+    },
+    {
+      "question": "Can running the same song through twice improve the result?",
+      "answer": "No. The split follows from the file you give it, so a repeat run repeats the outcome. If the first result was not clean, change the input — a drier mix or a WAV source — rather than re-running the same file."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://instrumentalmaker.online/remove-vocals-from-song/#webpage",
+        "url": "https://instrumentalmaker.online/remove-vocals-from-song/",
+        "name": "Remove Vocals from a Song – Keep the Instrumental Backing",
+        "description": "Remove the vocals from a song and keep the instrumental backing track. The split runs in your browser, the file never uploads, and the download is watermark-free WAV or MP3.",
+        "isPartOf": {
+          "@id": "https://instrumentalmaker.online/#website"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://instrumentalmaker.online/remove-vocals-from-song/#app",
+        "name": "Instrumental Maker remove vocals from song tool",
+        "url": "https://instrumentalmaker.online/remove-vocals-from-song/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any modern desktop or mobile browser",
+        "description": "Remove the vocals from a song in the browser and download the instrumental backing track as WAV or MP3.",
+        "isPartOf": {
+          "@id": "https://instrumentalmaker.online/#website"
+        },
+        "publisher": {
+          "@id": "https://instrumentalmaker.online/#organization"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://instrumentalmaker.online/remove-vocals-from-song/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Instrumental Maker",
+            "item": "https://instrumentalmaker.online/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Remove vocals from song",
+            "item": "https://instrumentalmaker.online/remove-vocals-from-song/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://instrumentalmaker.online/remove-vocals-from-song/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I remove the vocals from a song for free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the tool on the home page, drop your song in, and let the split run in your browser tab — the free path needs no account, the file never uploads, and the instrumental downloads as WAV or MP3 with no watermark."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will the instrumental have any voice left in it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Usually a little, on hard mixes. Reverb tails and double-tracked harmonies sit close to the backing, so check the first chorus before you rely on the result. Clean studio mixes with a dry, centered vocal separate best."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this a song vocal remover or an instrumental maker?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Both come from the same split. This page covers keeping the backing track — the song vocal remover side is the same engine run the other way, and the vocal remover page is its dedicated home."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
