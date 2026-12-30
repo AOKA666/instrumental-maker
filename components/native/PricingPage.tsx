@@ -103,7 +103,9 @@ const PLANS: Plan[] = [
       "5 songs in one batch",
       "WAV and MP3 downloads",
     ],
-    cta: "Get Maker yearly — $90 a year ($7.50 a month)",
+    // The button carries only the plan name; its price details stay in the
+    // terms line above the button, where they cannot overflow the button.
+    cta: "Get Maker yearly",
     checkout: "maker-annual",
     featured: true,
   },
