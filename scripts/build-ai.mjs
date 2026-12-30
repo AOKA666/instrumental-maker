@@ -7,6 +7,13 @@ const CHUNK_BYTES = 21_000_000; // Each Cloudflare Workers static asset must fit
 
 const MODELS = [
   {
+    name: "spleeter-vocals-fp16.onnx",
+    prefix: "sp24cef8-",
+    url: "https://huggingface.co/csukuangfj/sherpa-onnx-spleeter-2stems-fp16/resolve/main/vocals.fp16.onnx",
+    sha256: "24cef84aedcd1fe87c0b743ef3370ad34dc1fabf6c9014d6128a75a538c7b668",
+    bytes: 19_681_017,
+  },
+  {
     name: "UVR-MDX-NET-Inst_HQ_4.onnx",
     prefix: "mdx3c4b5b-",
     url: "https://huggingface.co/aaatmy/uvr-mdx-net-onnx/resolve/main/UVR-MDX-NET-Inst_HQ_4.onnx",

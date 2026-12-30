@@ -343,6 +343,20 @@ img{max-width:100%}
 .st-measure dt{font-size:.8125rem;color:var(--muted);line-height:1.35}
 .st-result-foot{display:flex;justify-content:flex-start;gap:10px}
 .st-mode-hint{font-size:.875rem;line-height:1.5;color:var(--muted);margin:0}
+.st-demo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-control);background:var(--surface);border:1px solid #E2DED8}
+.st-demo-meta{display:flex;align-items:center;gap:10px;flex:1 1 200px;min-width:0}
+.st-demo-play{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;transition:background-color .15s var(--ease)}
+.st-demo-play:hover{background:#611426}
+.st-demo-play:focus-visible{outline:3px solid #1A1417;outline-offset:2px}
+.st-demo-text{display:grid;gap:1px;min-width:0}
+.st-demo-title{font-size:.875rem;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-demo-time{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-demo-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:var(--well);border:1px solid #DDD8D1}
+.st-demo-tab{min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.st-demo-tab:hover{color:var(--text)}
+.st-demo-tab.is-active{background:var(--accent);color:var(--on-accent)}
+.st-demo-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.st-live-preview{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-control);background:var(--surface);border:1px solid rgba(123,27,46,.28)}
 .st-paywall-slot{display:grid;gap:10px}
 .st-batch-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .st-batch-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-control);background:var(--well);font-size:.875rem}

@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } from "@/lib/split/engine";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
-import { disposeAIWorker, prewarmAI, separateAI } from "@/lib/split/ai";
+import { disposeAIWorker, prewarmAI, separateAI, type AiPreview, type AiQuality } from "@/lib/split/ai";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { useAccount } from "@/components/AccountArea";
@@ -26,7 +26,13 @@ const CLOUD_POLL_START_MS = 1000;
 const CLOUD_POLL_MAX_MS = 2000;
 const CLOUD_MAX_WAIT_MS = 8 * 60 * 1000;
 
-type SplitMode = "ai" | "quick" | "cloud";
+type SplitMode = "ai" | "ai-hd" | "quick" | "cloud";
+type DemoTrack = "original" | "instrumental" | "vocals";
+type LivePreview = {
+  duration: number;
+  instUrl: string;
+  vocUrl: string;
+};
 type Phase = "idle" | "reading" | "working" | "encoding" | "done" | "error";
 
 type PlanLimits = {
@@ -241,8 +247,31 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const [sampleError, setSampleError] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
 
+  // Instant 0-second hero A/B demo state (Original / Instrumental / Vocals)
+  const [demoTrack, setDemoTrack] = useState<DemoTrack>("original");
+  const [demoPlaying, setDemoPlaying] = useState(false);
+  const [demoReady, setDemoReady] = useState(false);
+  const [demoPos, setDemoPos] = useState(0);
+  const [demoDur, setDemoDur] = useState(19);
+  const demoAudioRefs = useRef<Record<DemoTrack, HTMLAudioElement | null>>({
+    original: null,
+    instrumental: null,
+    vocals: null,
+  });
+
+  // Progressive live preview state while long songs are still separating
+  const [livePreview, setLivePreview] = useState<LivePreview | null>(null);
+  const [previewTrack, setPreviewTrack] = useState<"instrumental" | "vocals">("instrumental");
+  const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [previewPos, setPreviewPos] = useState(0);
+  const previewAudioRefs = useRef<{ instrumental: HTMLAudioElement | null; vocals: HTMLAudioElement | null }>({
+    instrumental: null,
+    vocals: null,
+  });
+
   const file = files[0] ?? null;
-  const ai = mode === "ai";
+  const ai = mode === "ai" || mode === "ai-hd";
+  const aiQuality: AiQuality = mode === "ai-hd" ? "hd" : "fast";
   const cloud = mode === "cloud";
   const cloudReady = isPaid && cloudStatus.storageReady && cloudStatus.modelConnected;
   const maxBatch = cloud && isPaid ? (planLimits?.max_batch_files ?? (account.status === "signed-in" && account.plan === "studio" ? 10 : 5)) : 1;
@@ -341,18 +370,141 @@ export default function StemTool({ t }: { t: UiStrings }) {
     };
   }, []);
 
+  const stopDemo = useCallback(() => {
+    for (const el of Object.values(demoAudioRefs.current)) {
+      if (el && !el.paused) el.pause();
+    }
+    setDemoPlaying(false);
+  }, []);
+
+  const stopPreview = useCallback(() => {
+    for (const el of Object.values(previewAudioRefs.current)) {
+      if (el && !el.paused) el.pause();
+    }
+    setPreviewPlaying(false);
+  }, []);
+
+  const startDemoOnTrack = useCallback(
+    (target: DemoTrack, forcePlay: boolean) => {
+      setDemoTrack(target);
+      const tracks: DemoTrack[] = ["original", "instrumental", "vocals"];
+      const urlsMap: Record<DemoTrack, string> = {
+        original: "/samples/karaoke-sample.mp3",
+        instrumental: "/samples/demo-instrumental.mp3",
+        vocals: "/samples/demo-vocals.mp3",
+      };
+      if (!demoReady) {
+        setDemoReady(true);
+        for (const k of tracks) {
+          const el = demoAudioRefs.current[k];
+          if (el && !el.getAttribute("src")) {
+            el.src = urlsMap[k];
+            el.load();
+          }
+        }
+      }
+      // Pause any result lane or preview audio
+      for (const other of Object.values(audioRefs.current)) {
+        if (other && !other.paused) other.pause();
+      }
+      setPlaying(null);
+      stopPreview();
+
+      const shouldPlay = forcePlay || demoPlaying;
+      const leader = demoAudioRefs.current[demoTrack] ?? demoAudioRefs.current[target];
+      const syncTime = leader && Number.isFinite(leader.currentTime) ? leader.currentTime : 0;
+
+      for (const k of tracks) {
+        const el = demoAudioRefs.current[k];
+        if (!el) continue;
+        el.muted = k !== target;
+        if (Math.abs(el.currentTime - syncTime) > 0.08) {
+          try {
+            el.currentTime = syncTime;
+          } catch {
+            /* metadata not ready yet */
+          }
+        }
+      }
+
+      if (shouldPlay) {
+        const targetEl = demoAudioRefs.current[target];
+        const playAll = tracks
+          .map((k) => demoAudioRefs.current[k])
+          .filter((el): el is HTMLAudioElement => Boolean(el))
+          .map((el) => el.play().catch(() => {}));
+        void Promise.all(playAll).then(() => {
+          if (targetEl && !targetEl.paused) setDemoPlaying(true);
+        });
+      }
+    },
+    [demoPlaying, demoReady, demoTrack, stopPreview],
+  );
+
+  const toggleDemoPlay = useCallback(() => {
+    if (demoPlaying) {
+      stopDemo();
+    } else {
+      startDemoOnTrack(demoTrack, true);
+    }
+  }, [demoPlaying, demoTrack, startDemoOnTrack, stopDemo]);
+
+  const switchPreviewTrack = useCallback(
+    (target: "instrumental" | "vocals", forcePlay: boolean) => {
+      setPreviewTrack(target);
+      stopDemo();
+      const other = target === "instrumental" ? "vocals" : "instrumental";
+      const curEl = previewAudioRefs.current[previewTrack];
+      const syncTime = curEl && Number.isFinite(curEl.currentTime) ? curEl.currentTime : 0;
+      const tEl = previewAudioRefs.current[target];
+      const oEl = previewAudioRefs.current[other];
+      if (tEl) {
+        tEl.muted = false;
+        if (Math.abs(tEl.currentTime - syncTime) > 0.08) {
+          try {
+            tEl.currentTime = syncTime;
+          } catch {}
+        }
+      }
+      if (oEl) {
+        oEl.muted = true;
+        if (Math.abs(oEl.currentTime - syncTime) > 0.08) {
+          try {
+            oEl.currentTime = syncTime;
+          } catch {}
+        }
+      }
+      if (forcePlay || previewPlaying) {
+        void Promise.all([tEl?.play().catch(() => {}), oEl?.play().catch(() => {})]).then(() => {
+          if (tEl && !tEl.paused) setPreviewPlaying(true);
+        });
+      }
+    },
+    [previewPlaying, previewTrack, stopDemo],
+  );
+
+  const togglePreviewPlay = useCallback(() => {
+    if (previewPlaying) {
+      stopPreview();
+    } else {
+      switchPreviewTrack(previewTrack, true);
+    }
+  }, [previewPlaying, previewTrack, stopPreview, switchPreviewTrack]);
+
   // Pre-warm the selected on-device AI model in the background shortly after a
   // song is chosen (debounced so switching stems doesn't prewarm the wrong model).
   useEffect(() => {
     if (!file || !ai || working) return;
-    const id = window.setTimeout(() => prewarmAI(stems), 450);
+    const id = window.setTimeout(() => prewarmAI(stems, aiQuality), 450);
     return () => window.clearTimeout(id);
-  }, [file, ai, stems, working]);
+  }, [file, ai, aiQuality, stems, working]);
 
   const resetResult = useCallback(() => {
     runIdRef.current += 1;
     mp3Jobs.current.clear();
     mp3Pending.current.clear();
+    stopDemo();
+    stopPreview();
     for (const other of Object.values(audioRefs.current)) {
       if (other && !other.paused) other.pause();
     }
@@ -360,6 +512,8 @@ export default function StemTool({ t }: { t: UiStrings }) {
     urls.current = [];
     audioRefs.current = {};
     setOutcome(null);
+    setLivePreview(null);
+    setPreviewPos(0);
     setBatchItems([]);
     setPlaying(null);
     setPositions({});
@@ -372,7 +526,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       downloadTimer.current = null;
     }
     setDownloading(null);
-  }, []);
+  }, [stopDemo, stopPreview]);
 
   const handleDownloadClick = useCallback(
     (event: React.MouseEvent<HTMLAnchorElement>, format: "wav" | "mp3", key: string) => {
@@ -733,7 +887,24 @@ export default function StemTool({ t }: { t: UiStrings }) {
     let result: { names: string[]; channels: Float32Array[]; sampleRate: number; wavs?: Map<string, Blob> };
     try {
       if (ai) {
-        result = await separateAI(left, right, stems, () => stopRef.current, setProgress);
+        const handlePreview = (preview: AiPreview) => {
+          if (stopRef.current) return;
+          const instIdx = preview.names.indexOf("instrumental");
+          const vocIdx = preview.names.indexOf("vocals");
+          if (instIdx < 0 || vocIdx < 0) return;
+          const instWav = encodeWav([preview.channels[instIdx * 2], preview.channels[instIdx * 2 + 1]], preview.sampleRate);
+          const vocWav = encodeWav([preview.channels[vocIdx * 2], preview.channels[vocIdx * 2 + 1]], preview.sampleRate);
+          const instUrl = URL.createObjectURL(instWav);
+          const vocUrl = URL.createObjectURL(vocWav);
+          urls.current.push(instUrl, vocUrl);
+          setPreviewTrack("instrumental");
+          setPreviewPos(0);
+          setLivePreview({ duration: preview.duration, instUrl, vocUrl });
+        };
+        result = await separateAI(left, right, stems, () => stopRef.current, setProgress, {
+          quality: aiQuality,
+          onPreview: handlePreview,
+        });
       } else {
         const worker = createSplitWorker();
         if (worker) {
@@ -768,6 +939,8 @@ export default function StemTool({ t }: { t: UiStrings }) {
       return;
     }
     const seconds = (performance.now() - started) / 1000;
+    stopPreview();
+    setLivePreview(null);
     setPhase("encoding");
     setProgress({ stage: "finishing", frac: 0.97 });
 
@@ -841,7 +1014,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
     for (const lane of primary) startMp3(runId, lane.key, lane.channels, result.sampleRate);
-  }, [ai, cloud, cloudReady, fail, file, files, isPaid, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, t]);
+  }, [ai, aiQuality, cloud, cloudReady, fail, file, files, isPaid, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, stopPreview, t]);
 
   const requestMp3 = useCallback(
     (key: string) => {
@@ -960,9 +1133,11 @@ export default function StemTool({ t }: { t: UiStrings }) {
         ? t.toolHintCloudUnavailable
         : `${t.toolHintCloud}${maxBatch > 1 ? ` ${formatMessage(t.toolBatchHint, { max: maxBatch })}` : ""}`
       : t.toolHintCloudUpgrade
-    : ai
-      ? t.toolHintAi
-      : t.toolHintQuick;
+    : mode === "ai-hd"
+      ? t.toolHintAiHd
+      : mode === "ai"
+        ? t.toolHintAi
+        : t.toolHintQuick;
 
   const cloudOptionLabel =
     isPaid && planLimits
@@ -1053,6 +1228,99 @@ export default function StemTool({ t }: { t: UiStrings }) {
               <span className="st-choose">{file ? t.toolChooseFile.replace("Choose", "Replace") : t.toolChooseFile}</span>
             </label>
 
+            {!outcome && !working ? (
+              <div className="st-demo" data-instant-demo>
+                <audio
+                  ref={(el) => {
+                    demoAudioRefs.current.original = el;
+                  }}
+                  preload="none"
+                  onLoadedMetadata={(e) => {
+                    if (Number.isFinite(e.currentTarget.duration)) setDemoDur(e.currentTarget.duration);
+                  }}
+                  onTimeUpdate={(e) => {
+                    if (demoTrack === "original") setDemoPos(e.currentTarget.currentTime);
+                  }}
+                  onEnded={() => {
+                    stopDemo();
+                    setDemoPos(0);
+                  }}
+                />
+                <audio
+                  ref={(el) => {
+                    demoAudioRefs.current.instrumental = el;
+                  }}
+                  preload="none"
+                  onTimeUpdate={(e) => {
+                    if (demoTrack === "instrumental") setDemoPos(e.currentTarget.currentTime);
+                  }}
+                  onEnded={() => {
+                    stopDemo();
+                    setDemoPos(0);
+                  }}
+                />
+                <audio
+                  ref={(el) => {
+                    demoAudioRefs.current.vocals = el;
+                  }}
+                  preload="none"
+                  onTimeUpdate={(e) => {
+                    if (demoTrack === "vocals") setDemoPos(e.currentTarget.currentTime);
+                  }}
+                  onEnded={() => {
+                    stopDemo();
+                    setDemoPos(0);
+                  }}
+                />
+                <div className="st-demo-meta">
+                  <button
+                    type="button"
+                    className="st-demo-play"
+                    aria-label={demoPlaying ? t.toolDemoPause : t.toolDemoPlay}
+                    aria-pressed={demoPlaying}
+                    onClick={toggleDemoPlay}
+                  >
+                    {demoPlaying ? (
+                      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                        <rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                        <rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                      </svg>
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.4-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6Z" fill="currentColor" />
+                      </svg>
+                    )}
+                  </button>
+                  <div className="st-demo-text">
+                    <span className="st-demo-title">{t.toolDemoTitle}</span>
+                    <span className="st-demo-time">
+                      {formatClock(demoPos)} / {formatClock(demoDur)}
+                    </span>
+                  </div>
+                </div>
+                <div className="st-demo-tabs" role="tablist" aria-label={t.toolDemoTitle}>
+                  {(
+                    [
+                      ["original", t.toolDemoOriginal],
+                      ["instrumental", t.toolDemoInstrumental],
+                      ["vocals", t.toolDemoVocals],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={demoTrack === key}
+                      className={`st-demo-tab${demoTrack === key ? " is-active" : ""}`}
+                      onClick={() => startDemoOnTrack(key, true)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <div className="st-sample" data-product-demo="public-sample">
               <button
                 type="button"
@@ -1086,6 +1354,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
                   }}
                 >
                   <option value="ai">{t.toolModeAi}</option>
+                  <option value="ai-hd">{t.toolModeAiHd}</option>
                   <option value="quick">{t.toolModeQuick}</option>
                   <option value="cloud">{cloudOptionLabel}</option>
                 </select>
@@ -1221,6 +1490,88 @@ export default function StemTool({ t }: { t: UiStrings }) {
                     {t.toolCancel}
                   </button>
                 </div>
+                {livePreview ? (
+                  <div className="st-live-preview" data-live-preview>
+                    <audio
+                      ref={(el) => {
+                        previewAudioRefs.current.instrumental = el;
+                      }}
+                      src={livePreview.instUrl}
+                      preload="auto"
+                      muted={previewTrack !== "instrumental"}
+                      onTimeUpdate={(e) => {
+                        if (previewTrack === "instrumental") setPreviewPos(e.currentTarget.currentTime);
+                      }}
+                      onEnded={() => {
+                        stopPreview();
+                        setPreviewPos(0);
+                      }}
+                    />
+                    <audio
+                      ref={(el) => {
+                        previewAudioRefs.current.vocals = el;
+                      }}
+                      src={livePreview.vocUrl}
+                      preload="auto"
+                      muted={previewTrack !== "vocals"}
+                      onTimeUpdate={(e) => {
+                        if (previewTrack === "vocals") setPreviewPos(e.currentTarget.currentTime);
+                      }}
+                      onEnded={() => {
+                        stopPreview();
+                        setPreviewPos(0);
+                      }}
+                    />
+                    <div className="st-demo-meta">
+                      <button
+                        type="button"
+                        className="st-demo-play"
+                        aria-label={previewPlaying ? t.toolPreviewPause : t.toolPreviewPlay}
+                        aria-pressed={previewPlaying}
+                        onClick={togglePreviewPlay}
+                      >
+                        {previewPlaying ? (
+                          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                            <rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                            <rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor" />
+                          </svg>
+                        ) : (
+                          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M4 2.6v10.8a.6.6 0 0 0 .92.5l8.4-5.4a.6.6 0 0 0 0-1L4.92 2.1A.6.6 0 0 0 4 2.6Z" fill="currentColor" />
+                          </svg>
+                        )}
+                      </button>
+                      <div className="st-demo-text">
+                        <span className="st-demo-title">
+                          {formatMessage(t.toolPreviewReady, { seconds: Math.round(livePreview.duration) })}
+                        </span>
+                        <span className="st-demo-time">
+                          {formatClock(previewPos)} / {formatClock(livePreview.duration)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="st-demo-tabs" role="tablist">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={previewTrack === "instrumental"}
+                        className={`st-demo-tab${previewTrack === "instrumental" ? " is-active" : ""}`}
+                        onClick={() => switchPreviewTrack("instrumental", true)}
+                      >
+                        {t.toolDemoInstrumental}
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={previewTrack === "vocals"}
+                        className={`st-demo-tab${previewTrack === "vocals" ? " is-active" : ""}`}
+                        onClick={() => switchPreviewTrack("vocals", true)}
+                      >
+                        {t.toolDemoVocals}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 {!cloud ? (
                   <ol className="st-chips">
                     {chips.map((chip, index) => (

@@ -1,8 +1,10 @@
 import { StopError, type ProgressInfo } from "./engine";
 
+export type AiQuality = "fast" | "hd";
+export type AiPreview = { names: string[]; channels: Float32Array[]; sampleRate: number; duration: number };
 type Result = { names: string[]; channels: Float32Array[]; sampleRate: number };
 
-const WORKER_URL = "/runtime/ht-e5e425/ai.js?v=2";
+const WORKER_URL = "/runtime/ht-e5e425/ai.js?v=3";
 
 // Persistent warm worker: keeps the compiled ONNX InferenceSession alive across
 // consecutive splits so 2nd+ songs skip model download and session compilation.
@@ -30,11 +32,11 @@ export function disposeAIWorker(): void {
 }
 
 /** Quietly prefetch model chunks and warm the ONNX session before the user clicks Split. */
-export function prewarmAI(stems: "2" | "4"): void {
+export function prewarmAI(stems: "2" | "4", quality: AiQuality = "fast"): void {
   if (typeof Worker === "undefined" || busy) return;
   try {
     const worker = getWorker();
-    worker.postMessage({ type: "prewarm", id: ++seq, stems });
+    worker.postMessage({ type: "prewarm", id: ++seq, stems, quality });
   } catch {
     /* ignore */
   }
@@ -46,7 +48,11 @@ export async function separateAI(
   stems: string,
   shouldStop: () => boolean,
   progress: (p: ProgressInfo) => void,
+  opts?: { quality?: AiQuality; onPreview?: (preview: AiPreview) => void },
 ): Promise<Result> {
+  const quality: AiQuality = opts?.quality ?? "fast";
+  const onPreview = opts?.onPreview;
+
   function runAttempt(cpu: boolean, singleThread: boolean, forceHT: boolean) {
     return new Promise<Result>((resolve, reject) => {
       const id = ++seq;
@@ -88,6 +94,15 @@ export async function separateAI(
           });
           return;
         }
+        if (data.type === "preview") {
+          onPreview?.({
+            names: data.names,
+            channels: data.channels,
+            sampleRate: data.sampleRate,
+            duration: data.duration,
+          });
+          return;
+        }
         if (data.type === "error") {
           finish(true, () => reject(new Error(data.error || "AI separation failed")));
           return;
@@ -107,7 +122,7 @@ export async function separateAI(
       worker.addEventListener("message", onMessage);
       worker.addEventListener("error", onError);
       worker.addEventListener("messageerror", onMessageError);
-      worker.postMessage({ type: "run", id, left, right, stems, cpu, singleThread, forceHT });
+      worker.postMessage({ type: "run", id, left, right, stems, quality, cpu, singleThread, forceHT });
     });
   }
 
@@ -116,10 +131,10 @@ export async function separateAI(
   const hasGpu = typeof navigator !== "undefined" && "gpu" in navigator;
 
   // Fallback ladder:
-  // 1. Default model (2-stem MDX-Net 59 MB / 4-stem HTDemucs FP16 92 MB) on WebGPU
+  // 1. Selected model (2-stem Fast Spleeter 19.7 MB / HD MDX-Net 59 MB / 4-stem HTDemucs 180 MB) on WebGPU
   // 2. Same model on threaded CPU WASM
   // 3. Same model on single-thread CPU WASM
-  // 4. For 2-stem, fallback to HTDemucs FP32 CPU WASM if MDX-Net ever fails
+  // 4. For 2-stem, fallback to HTDemucs FP32 CPU WASM if primary model fails
   const attempts: { cpu: boolean; singleThread: boolean; forceHT: boolean }[] = [];
   if (hasGpu) attempts.push({ cpu: false, singleThread: false, forceHT: false });
   if (canThread) attempts.push({ cpu: true, singleThread: false, forceHT: false });
