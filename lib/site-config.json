@@ -410,6 +410,17 @@
       "navLabel": "Make an Instrumental",
       "lastModified": "2026-12-25",
       "canonical": "/make-instrumental-from-song/"
+    },
+    {
+      "path": "/remove-vocals-from-song/",
+      "contentKey": "remove-vocals-from-song",
+      "role": "tool_adjacent",
+      "title": "Remove Vocals from a Song – Keep the Instrumental Backing",
+      "description": "Remove the vocals from a song and keep the instrumental backing track. The split runs in your browser, the file never uploads, and the download is watermark-free WAV or MP3.",
+      "index": true,
+      "navLabel": "Remove Vocals",
+      "lastModified": "2026-12-25",
+      "canonical": "/remove-vocals-from-song/"
     }
   ],
   "nav": [
@@ -428,6 +439,10 @@
     {
       "label": "Make an Instrumental",
       "href": "/make-instrumental-from-song/"
+    },
+    {
+      "label": "Remove Vocals",
+      "href": "/remove-vocals-from-song/"
     },
     {
       "label": "How separation works",
