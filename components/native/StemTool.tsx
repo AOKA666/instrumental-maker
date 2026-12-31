@@ -13,7 +13,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotAudioError, StopError, decodeAudio, separate, type ProgressInfo } from "@/lib/split/engine";
 import { createSplitWorker, runSplitJob } from "@/lib/split/worker-client";
-import { disposeAIWorker, prewarmAI, separateAI, type AiPreview, type AiQuality } from "@/lib/split/ai";
+import {
+  disposeAIWorker,
+  prewarmAI,
+  separateAI,
+  type AiModelTick,
+  type AiPreview,
+  type AiProgress,
+  type AiQuality,
+} from "@/lib/split/ai";
 import { encodeMp3 } from "@/lib/split/mp3";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import { useAccount } from "@/components/AccountArea";
@@ -25,6 +33,16 @@ const MAX_MP3_STEMS = 2; // the two primary lanes get an MP3 with the result
 const CLOUD_POLL_START_MS = 1000;
 const CLOUD_POLL_MAX_MS = 2000;
 const CLOUD_MAX_WAIT_MS = 8 * 60 * 1000;
+// Model-load stall watchdog: the 2026-12-30 field report sat on a silent
+// "Loading AI model…" for almost six minutes before cancelling. If the model
+// download posts no bytes for this long, the page offers a retry and a
+// faster mode instead of a frozen bar.
+const MODEL_STALL_MS = 90_000;
+// Local to this component: the shared strings module (lib/ui-strings.ts) is
+// outside this change's writable scope, so the new timeout copy lives here.
+const AI_MODEL_STALLED =
+  "The AI model has not made any progress for {seconds} seconds. Your song is still here — retry the download, or switch to a faster mode.";
+const AI_MODEL_RETRY = "Retry model load";
 
 type SplitMode = "ai" | "ai-hd" | "quick" | "cloud";
 type DemoTrack = "original" | "instrumental" | "vocals";
@@ -246,6 +264,11 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const [sampleLoading, setSampleLoading] = useState(false);
   const [sampleError, setSampleError] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
+  // Model-load feedback: live download bytes, whether the model phase of the
+  // AI run is active, and whether the stall watchdog has fired for this load.
+  const [modelDownload, setModelDownload] = useState<{ loaded: number; total: number } | null>(null);
+  const [modelLoadActive, setModelLoadActive] = useState(false);
+  const [modelTimedOut, setModelTimedOut] = useState(false);
 
   // Instant 0-second hero A/B demo state (Original / Instrumental / Vocals)
   const [demoTrack, setDemoTrack] = useState<DemoTrack>("original");
@@ -298,6 +321,12 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const runIdRef = useRef(0);
   const toolRef = useRef<HTMLDivElement | null>(null);
   const downloadTimer = useRef<number | null>(null);
+  // Last heartbeat from the model download; the stall watchdog reads it.
+  const modelTickRef = useRef(0);
+  // Guard so a superseded run's stop/error handling cannot clobber the
+  // retry (or faster-mode switch) that replaced it.
+  const runTokenRef = useRef(0);
+  const runSplitRef = useRef<() => Promise<void>>(async () => {});
 
   const working = phase === "reading" || phase === "working" || phase === "encoding";
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -356,6 +385,20 @@ export default function StemTool({ t }: { t: UiStrings }) {
       setElapsedSec(0);
     };
   }, [working]);
+
+  // Stall watchdog for the AI model load: no download byte and no session
+  // tick for MODEL_STALL_MS → surface a timeout with retry and a faster
+  // mode, while the split keeps running so any of the actions can fire.
+  useEffect(() => {
+    if (!modelLoadActive) {
+      setModelTimedOut(false);
+      return;
+    }
+    const id = window.setInterval(() => {
+      if (performance.now() - modelTickRef.current >= MODEL_STALL_MS) setModelTimedOut(true);
+    }, 2000);
+    return () => window.clearInterval(id);
+  }, [modelLoadActive]);
 
   useEffect(() => {
     return () => {
@@ -526,6 +569,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
       downloadTimer.current = null;
     }
     setDownloading(null);
+    setModelDownload(null);
+    setModelLoadActive(false);
+    setModelTimedOut(false);
   }, [stopDemo, stopPreview]);
 
   const handleDownloadClick = useCallback(
@@ -596,6 +642,31 @@ export default function StemTool({ t }: { t: UiStrings }) {
     setPhase("error");
     setProgress(null);
     setCloudStageLabel(null);
+  }, []);
+
+  // AI run progress: model download ticks carry the byte counters and keep
+  // the stall watchdog alive; the first separating tick ends the model phase.
+  const onAiProgress = useCallback((p: AiProgress) => {
+    modelTickRef.current = performance.now();
+    setModelTimedOut(false);
+    if (typeof p.modelLoadedBytes === "number") {
+      setModelDownload({ loaded: p.modelLoadedBytes, total: p.modelTotalBytes ?? 0 });
+    } else {
+      setModelDownload(null);
+      setModelLoadActive(false);
+    }
+    setProgress(p);
+  }, []);
+
+  // Heartbeats from a download owned by the background prewarm while this
+  // run waits on the shared session — same watchdog effect, same counters.
+  const onModelTick = useCallback((tick: AiModelTick) => {
+    modelTickRef.current = performance.now();
+    setModelTimedOut(false);
+    if (typeof tick.loadedBytes === "number" && (tick.totalBytes ?? 0) > 0) {
+      setModelDownload({ loaded: tick.loadedBytes, total: tick.totalBytes as number });
+      setModelLoadActive(true);
+    }
   }, []);
 
   const startMp3 = useCallback((runId: number, key: string, channels: Float32Array[], sampleRate: number) => {
@@ -774,6 +845,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
     resetResult();
     stopRef.current = false;
+    const runToken = ++runTokenRef.current;
     reportTaskStart({ stems, source: cloud ? "cloud" : "device" });
     setPhase("reading");
     setProgress({ stage: "separating", frac: 0.02 });
@@ -901,10 +973,20 @@ export default function StemTool({ t }: { t: UiStrings }) {
           setPreviewPos(0);
           setLivePreview({ duration: preview.duration, instUrl, vocUrl });
         };
-        result = await separateAI(left, right, stems, () => stopRef.current, setProgress, {
-          quality: aiQuality,
-          onPreview: handlePreview,
-        });
+        // Arm the stall watchdog with a fresh tick, then surface the model
+        // download's real bytes through onAiProgress while it runs.
+        modelTickRef.current = performance.now();
+        setModelLoadActive(true);
+        try {
+          result = await separateAI(left, right, stems, () => stopRef.current, onAiProgress, {
+            quality: aiQuality,
+            onPreview: handlePreview,
+            onModelTick,
+          });
+        } finally {
+          setModelLoadActive(false);
+          setModelDownload(null);
+        }
       } else {
         const worker = createSplitWorker();
         if (worker) {
@@ -929,6 +1011,8 @@ export default function StemTool({ t }: { t: UiStrings }) {
         }
       }
     } catch (err) {
+      // A retry or faster-mode switch replaced this run; let its state win.
+      if (runTokenRef.current !== runToken) return;
       if (err instanceof StopError) {
         setPhase("idle");
         setProgress(null);
@@ -938,6 +1022,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       fail(ai ? t.toolErrorAi : t.toolErrorGeneric);
       return;
     }
+    if (runTokenRef.current !== runToken) return;
     const seconds = (performance.now() - started) / 1000;
     stopPreview();
     setLivePreview(null);
@@ -1014,7 +1099,13 @@ export default function StemTool({ t }: { t: UiStrings }) {
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
     for (const lane of primary) startMp3(runId, lane.key, lane.channels, result.sampleRate);
-  }, [ai, aiQuality, cloud, cloudReady, fail, file, files, isPaid, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, stopPreview, t]);
+  }, [ai, aiQuality, cloud, cloudReady, fail, file, files, isPaid, onAiProgress, onModelTick, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, stopPreview, t]);
+
+  // Retry and faster-mode handlers fire after a state-changing timeout, so
+  // they call the latest runSplit through a ref instead of a stale closure.
+  useEffect(() => {
+    runSplitRef.current = runSplit;
+  }, [runSplit]);
 
   const requestMp3 = useCallback(
     (key: string) => {
@@ -1050,6 +1141,35 @@ export default function StemTool({ t }: { t: UiStrings }) {
     quickStopRef.current = null;
   }, []);
 
+  // Retry the model load from a clean slate: the warm worker (and whatever
+  // wedged its download or session) is disposed, then the same song runs
+  // again through the unchanged main path.
+  const retryModelLoad = useCallback(() => {
+    stopRef.current = true;
+    disposeAIWorker();
+    const token = ++runTokenRef.current;
+    window.setTimeout(() => {
+      if (runTokenRef.current !== token) return;
+      stopRef.current = false;
+      void runSplitRef.current();
+    }, 200);
+  }, []);
+
+  // Optional fallback for a stalled load only: switch to the faster mode and
+  // run the same song with it. The main AI model stays the default path.
+  const useFasterMode = useCallback(() => {
+    stopRef.current = true;
+    disposeAIWorker();
+    const token = ++runTokenRef.current;
+    const next: SplitMode = mode === "ai-hd" ? "ai" : "quick";
+    window.setTimeout(() => {
+      if (runTokenRef.current !== token) return;
+      setMode(next);
+      stopRef.current = false;
+      void runSplitRef.current();
+    }, 200);
+  }, [mode]);
+
   const togglePlay = useCallback((key: string) => {
     const el = audioRefs.current[key];
     if (!el) return;
@@ -1077,6 +1197,15 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
   const etaSeconds = progress?.etaSec && progress.etaSec > 0 ? Math.max(1, Math.round(progress.etaSec)) : null;
   const barFrac = Math.max(0, Math.min(1, progress?.frac ?? 0));
+  // Readable download feedback while the AI model loads (percent + MB) —
+  // the static "Loading AI model…" alone is what the stalled session in the
+  // field report sat through for almost six minutes.
+  const modelProgressText =
+    modelLoadActive && modelDownload && modelDownload.total > 0
+      ? `${Math.min(99, Math.floor((modelDownload.loaded / modelDownload.total) * 100))} % · ${(
+          modelDownload.loaded / 1048576
+        ).toFixed(1)} / ${Math.round(modelDownload.total / 1048576)} MB`
+      : null;
   const chips = ai
     ? [t.toolStepRead, t.toolStepModel, t.toolStepSeparate, t.toolStepWrite]
     : [t.toolStepRead, t.toolStepAnalyse, t.toolStepMasks, t.toolStepSeparate, t.toolStepWrite];
@@ -1433,12 +1562,21 @@ export default function StemTool({ t }: { t: UiStrings }) {
               aria-disabled={!file}
               aria-busy={working || undefined}
               onClick={() => {
-                if (working) return;
+                // Always responsive on a readable input: during a split a
+                // click re-drives it — retry once the model load has visibly
+                // stalled, otherwise cancel (same stopped copy as before).
+                if (working) {
+                  if (ai && modelTimedOut) retryModelLoad();
+                  else stop();
+                  return;
+                }
                 void runSplit();
               }}
             >
               {working
-                ? t.toolStartWorking
+                ? ai && modelTimedOut
+                  ? AI_MODEL_RETRY
+                  : t.toolStartWorking
                 : file
                   ? cloud
                     ? files.length > 1
@@ -1470,7 +1608,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
           <div className="st-output" data-tool-output aria-live="polite">
             {working ? (
               <div className="st-working">
-                <p className="st-stage">{stageText}</p>
+                <p className="st-stage">
+                  {stageText}
+                  {modelProgressText ? ` · ${modelProgressText}` : ""}
+                </p>
                 <div
                   className="st-bar"
                   role="progressbar"
@@ -1478,6 +1619,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(barFrac * 100)}
+                  aria-valuetext={modelProgressText ?? undefined}
                 >
                   <span style={{ width: `${Math.max(4, barFrac * 100)}%` }} />
                 </div>
@@ -1490,6 +1632,32 @@ export default function StemTool({ t }: { t: UiStrings }) {
                     {t.toolCancel}
                   </button>
                 </div>
+                {ai && modelTimedOut ? (
+                  <div
+                    className="st-model-stall"
+                    role="alert"
+                    style={{
+                      margin: "10px 0 0",
+                      padding: "10px 12px",
+                      border: "1px solid color-mix(in srgb, currentColor 25%, transparent)",
+                      borderRadius: "10px",
+                      display: "grid",
+                      gap: "8px",
+                    }}
+                  >
+                    <p className="st-error" style={{ margin: 0 }}>
+                      {formatMessage(AI_MODEL_STALLED, { seconds: Math.round(MODEL_STALL_MS / 1000) })}
+                    </p>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button type="button" className="st-secondary" data-tool-retry onClick={retryModelLoad}>
+                        {AI_MODEL_RETRY}
+                      </button>
+                      <button type="button" className="st-secondary" onClick={useFasterMode}>
+                        {mode === "ai-hd" ? t.toolModeAi : t.toolModeQuick}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 {livePreview ? (
                   <div className="st-live-preview" data-live-preview>
                     <audio
