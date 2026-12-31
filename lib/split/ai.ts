@@ -3,8 +3,14 @@ import { StopError, type ProgressInfo } from "./engine";
 export type AiQuality = "fast" | "hd";
 export type AiPreview = { names: string[]; channels: Float32Array[]; sampleRate: number; duration: number };
 type Result = { names: string[]; channels: Float32Array[]; sampleRate: number };
+/** Progress with model-download detail: the byte counters arrive only while
+ * the model itself is loading; separating ticks carry neither. */
+export type AiProgress = ProgressInfo & { modelLoadedBytes?: number; modelTotalBytes?: number };
+/** Heartbeat from the model download, including the background prewarm's. */
+export type AiModelTick = { frac: number; loadedBytes?: number; totalBytes?: number };
 
-const WORKER_URL = "/runtime/ht-e5e425/ai.js?v=3";
+// v4: the worker now reports model-download byte progress (ai.worker.js).
+const WORKER_URL = "/runtime/ht-e5e425/ai.js?v=4";
 
 // Persistent warm worker: keeps the compiled ONNX InferenceSession alive across
 // consecutive splits so 2nd+ songs skip model download and session compilation.
@@ -47,11 +53,16 @@ export async function separateAI(
   right: Float32Array,
   stems: string,
   shouldStop: () => boolean,
-  progress: (p: ProgressInfo) => void,
-  opts?: { quality?: AiQuality; onPreview?: (preview: AiPreview) => void },
+  progress: (p: AiProgress) => void,
+  opts?: {
+    quality?: AiQuality;
+    onPreview?: (preview: AiPreview) => void;
+    onModelTick?: (tick: AiModelTick) => void;
+  },
 ): Promise<Result> {
   const quality: AiQuality = opts?.quality ?? "fast";
   const onPreview = opts?.onPreview;
+  const onModelTick = opts?.onModelTick;
 
   function runAttempt(cpu: boolean, singleThread: boolean, forceHT: boolean) {
     return new Promise<Result>((resolve, reject) => {
@@ -87,10 +98,23 @@ export async function separateAI(
       const onMessage = ({ data }: MessageEvent) => {
         if (!data || data.id !== id) return;
         if (data.type === "progress") {
+          if (data.stage === "model" && data.id !== id) {
+            // A background prewarm is downloading the model while this run
+            // waits on the shared session: not this run's bar, but proof the
+            // load is alive, so pass it on as a heartbeat.
+            onModelTick?.({
+              frac: typeof data.frac === "number" ? data.frac : 0,
+              loadedBytes: typeof data.loadedBytes === "number" ? data.loadedBytes : undefined,
+              totalBytes: typeof data.totalBytes === "number" ? data.totalBytes : undefined,
+            });
+            return;
+          }
           progress({
             stage: "separating",
             frac: data.frac,
             etaSec: typeof data.etaSec === "number" && data.etaSec > 0 ? data.etaSec : undefined,
+            modelLoadedBytes: typeof data.loadedBytes === "number" ? data.loadedBytes : undefined,
+            modelTotalBytes: typeof data.totalBytes === "number" ? data.totalBytes : undefined,
           });
           return;
         }
