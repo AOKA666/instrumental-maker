@@ -19,7 +19,7 @@
     {
       "id": "what-it-returns",
       "title": "What you get back",
-      "body": "Two stems by default, and four when you want drums and bass as separate files.",
+      "body": "Two stems by default, and four when you want drums and bass as separate files. If you want the [remove vocals from song](/remove-vocals-from-song/) guide beside the tool, it walks the same split step by step.",
       "diagram": true,
       "items": [
         {
