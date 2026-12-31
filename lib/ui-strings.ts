@@ -37,6 +37,7 @@ const primary = {
   toolFileOnDevice: "on this device",
   toolStemsLabel: "Stems",
   toolStems2: "Vocals and instrumental",
+  toolStems6: "Six stems (Studio) - vocals, drums, bass, guitar, piano, other",
   toolStems4: "Four stems: vocals, drums, bass, other",
   toolModeLabel: "Separation mode",
   toolModeAi: "Fast AI (on device · ~12s · free)",
@@ -61,6 +62,15 @@ const primary = {
   toolPreviewPause: "Pause preview",
   toolStageAiLoading: "Loading AI model…",
   toolStageAiSeparating: "Separating with AI…",
+  // Model-loading feedback: download progress, a slow-connection nudge, a
+  // timeout with retry and a no-download fallback, plus the aria-live texts a
+  // component reads out so progress and timeout reach screen readers.
+  toolModelProgress: "Downloading the AI model — {percent}% of about {total} MB.",
+  toolModelSlow: "Still downloading the AI model. On a slower connection this can take a few minutes.",
+  toolModelTimeout: "The AI model download is taking unusually long. Check your connection and retry, or pick Instant DSP — it needs no download.",
+  toolModelRetry: "Retry the model download",
+  toolModelLiveLoading: "Loading AI model, {percent} percent downloaded.",
+  toolModelLiveTimeout: "The AI model download timed out. Press retry, or switch to Instant DSP.",
   toolStageCloudUpload: "Uploading to cloud…",
   toolStageCloudRunning: "Separating on cloud GPU…",
   toolEtaAi: "Using GPU / multi-thread acceleration on this device.",
@@ -120,6 +130,8 @@ const primary = {
   toolStemInstrumental: "Instrumental",
   toolStemDrums: "Drums",
   toolStemBass: "Bass",
+  toolStemGuitar: "Guitar",
+  toolStemPiano: "Piano",
   toolStemOther: "Other",
   toolPlay: "Play {stem}",
   toolPause: "Pause {stem}",
@@ -174,8 +186,17 @@ const primary = {
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). */
-const translations: Record<string, Partial<UiStrings>> = {};
+/** Each secondary language, keyed by its locale code ("es", "pt", "zh"). */
+const translations: Record<string, Partial<UiStrings>> = {
+  zh: {
+    toolModelProgress: "正在下载 AI 模型 — 约 {total} MB 中的 {percent}%。",
+    toolModelSlow: "仍在下载 AI 模型。网络较慢时可能需要几分钟。",
+    toolModelTimeout: "AI 模型下载耗时过长。请检查网络后重试，或改用无需下载的即时 DSP 模式。",
+    toolModelRetry: "重试下载模型",
+    toolModelLiveLoading: "正在加载 AI 模型，已下载 {percent}%。",
+    toolModelLiveTimeout: "AI 模型下载超时。请重试，或改用即时 DSP 模式。",
+  },
+};
 
 /** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {
