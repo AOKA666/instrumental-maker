@@ -40,6 +40,17 @@ const CONTACT_COLUMN_MIGRATIONS = [
   "ALTER TABLE shipsite_contact_messages ADD COLUMN ip_hash TEXT",
 ];
 
+const ORDER_COLUMN_MIGRATIONS = [
+  "ALTER TABLE shipsite_orders ADD COLUMN provider_mode TEXT NOT NULL DEFAULT 'test'",
+  "ALTER TABLE shipsite_orders ADD COLUMN plan TEXT",
+  "ALTER TABLE shipsite_orders ADD COLUMN buyer_sub TEXT",
+  "ALTER TABLE shipsite_orders ADD COLUMN buyer_email TEXT",
+  "ALTER TABLE shipsite_orders ADD COLUMN test INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE shipsite_orders ADD COLUMN raw TEXT",
+  "ALTER TABLE shipsite_orders ADD COLUMN paid_at TEXT",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_payment ON shipsite_orders (provider_payment_id)",
+];
+
 let ready = null;
 export async function ensureSchema(env) {
   if (!env.DB) return;
@@ -51,8 +62,9 @@ export async function ensureSchema(env) {
       (async () => {
         await env.DB.batch(DDL.map((sql) => env.DB.prepare(sql)));
         // Heal pre-0008 migrated DBs where shipsite_contact_messages lacked path/payload
-        // (or email-first DBs missing name/email/message/ip_hash).
-        for (const sql of CONTACT_COLUMN_MIGRATIONS) {
+        // (or email-first DBs missing name/email/message/ip_hash), and pre-rebuild DBs
+        // where shipsite_orders lacked provider_mode or the unique payment index.
+        for (const sql of [...CONTACT_COLUMN_MIGRATIONS, ...ORDER_COLUMN_MIGRATIONS]) {
           await env.DB.prepare(sql).run().catch(() => {});
         }
         return true;
