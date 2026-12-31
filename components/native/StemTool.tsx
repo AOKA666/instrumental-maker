@@ -6,7 +6,7 @@
 //
 // DOM contract (QA drives the tool through it):
 //   [data-tool-input="song"]  the file input
-//   [data-tool-input="stems"] the stem-count select (values "2" and "4")
+//   [data-tool-input="stems"] the stem-count select (2 or 4, plus 6 for Studio cloud)
 //   [data-tool-output]        the result region
 //   [data-stem="vocals"]      one stem lane, with [data-play] and the downloads
 
@@ -249,7 +249,11 @@ export default function StemTool({ t }: { t: UiStrings }) {
   const [files, setFiles] = useState<File[]>([]);
   const [fileSeconds, setFileSeconds] = useState(0);
   const [mode, setMode] = useState<SplitMode>("ai");
-  const [stems, setStems] = useState<"2" | "4">("2");
+  const [selection, setStems] = useState<"2" | "4" | "6">("2");
+  const canSplitSix = mode === "cloud" && account.status === "signed-in" &&
+    account.plan === "studio" && planLimits?.stems_options.includes(6);
+  const stems = selection === "6" && !canSplitSix ? "4" : selection;
+  const localStems = stems === "6" ? "4" : stems;
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<ProgressInfo | null>(null);
   const [cloudStageLabel, setCloudStageLabel] = useState<string | null>(null);
@@ -538,9 +542,9 @@ export default function StemTool({ t }: { t: UiStrings }) {
   // song is chosen (debounced so switching stems doesn't prewarm the wrong model).
   useEffect(() => {
     if (!file || !ai || working) return;
-    const id = window.setTimeout(() => prewarmAI(stems, aiQuality), 450);
+    const id = window.setTimeout(() => prewarmAI(localStems, aiQuality), 450);
     return () => window.clearTimeout(id);
-  }, [file, ai, aiQuality, stems, working]);
+  }, [file, ai, aiQuality, localStems, working]);
 
   const resetResult = useCallback(() => {
     runIdRef.current += 1;
@@ -775,6 +779,12 @@ export default function StemTool({ t }: { t: UiStrings }) {
 
       onFrac(0.88, t.toolStageWrite);
       const stemUrls = job.urls as { label: string; url: string }[];
+      if (stems === "6") {
+        const labels = new Set(stemUrls.map(({ label }) => slug(label)));
+        if (stemUrls.length !== 6 || !["vocals", "drums", "bass", "other", "guitar", "piano"].every(key => labels.has(key))) {
+          throw new Error(t.toolErrorCloudFailed);
+        }
+      }
       const lanes: Lane[] = [];
       let sampleRate = 44100;
       let duration = 0;
@@ -978,7 +988,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
         modelTickRef.current = performance.now();
         setModelLoadActive(true);
         try {
-          result = await separateAI(left, right, stems, () => stopRef.current, onAiProgress, {
+          result = await separateAI(left, right, localStems, () => stopRef.current, onAiProgress, {
             quality: aiQuality,
             onPreview: handlePreview,
             onModelTick,
@@ -990,7 +1000,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       } else {
         const worker = createSplitWorker();
         if (worker) {
-          const job = runSplitJob(worker, left, right, stems, { onProgress: (p) => setProgress(p) });
+          const job = runSplitJob(worker, left, right, localStems, { onProgress: (p) => setProgress(p) });
           quickStopRef.current = job.stop;
           try {
             result = await job.done;
@@ -1004,7 +1014,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
           }
         } else {
           result = await separate(left, right, {
-            stems,
+            stems: localStems,
             shouldStop: () => stopRef.current,
             onProgress: (p) => setProgress(p),
           });
@@ -1099,7 +1109,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
       .filter((lane): lane is Lane => Boolean(lane))
       .slice(0, MAX_MP3_STEMS);
     for (const lane of primary) startMp3(runId, lane.key, lane.channels, result.sampleRate);
-  }, [ai, aiQuality, cloud, cloudReady, fail, file, files, isPaid, onAiProgress, onModelTick, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, stopPreview, t]);
+  }, [ai, aiQuality, cloud, cloudReady, fail, file, files, isPaid, localStems, onAiProgress, onModelTick, refreshPlanAndCloud, resetResult, runCloudSingle, startMp3, stems, stopPreview, t]);
 
   // Retry and faster-mode handlers fire after a state-changing timeout, so
   // they call the latest runSplit through a ref instead of a stale closure.
@@ -1283,6 +1293,10 @@ export default function StemTool({ t }: { t: UiStrings }) {
         return t.toolStemDrums;
       case "bass":
         return t.toolStemBass;
+      case "guitar":
+        return t.toolStemGuitar;
+      case "piano":
+        return t.toolStemPiano;
       default:
         return t.toolStemOther;
     }
@@ -1477,6 +1491,7 @@ export default function StemTool({ t }: { t: UiStrings }) {
                   onChange={(e) => {
                     const next = e.target.value as SplitMode;
                     setMode(next);
+                    if (next !== "cloud" && selection === "6") setStems("4");
                     if (next !== "cloud" && files.length > 1) setFiles(files.slice(0, 1));
                     resetResult();
                     setPhase("idle");
@@ -1500,13 +1515,14 @@ export default function StemTool({ t }: { t: UiStrings }) {
                   value={stems}
                   disabled={working}
                   onChange={(event) => {
-                    const next = event.target.value === "4" ? "4" : "2";
+                    const next = canSplitSix && event.target.value === "6" ? "6" : event.target.value === "4" ? "4" : "2";
                     setStems(next);
                     if (outcome) resetResult();
                   }}
                 >
                   <option value="2">{t.toolStems2}</option>
                   <option value="4">{t.toolStems4}</option>
+                  {canSplitSix && <option value="6">{t.toolStems6}</option>}
                 </select>
               </div>
               {file ? (
