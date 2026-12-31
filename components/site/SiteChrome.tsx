@@ -124,6 +124,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
           <a href="/privacy/">Privacy</a>
           <a href="/terms/">Terms</a>
           <a href="/refund-policy/">Refunds</a>
+          <a href="mailto:hello@instrumentalmaker.online">hello@instrumentalmaker.online</a>
         </div>
       </div>
     </footer>
