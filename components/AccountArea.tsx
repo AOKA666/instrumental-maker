@@ -22,7 +22,7 @@
 // home page when the request is a browser navigation (a form post or link, an Accept for text/html, no fetch
 // marker), so signing out never leaves a raw {"ok":true} page on screen; a fetch keeps the JSON answer.
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
 export type Account =
@@ -120,12 +120,23 @@ export type AccountAreaLabels = {
   restoreDone: string;
   /** Shown in the menu when no paid order matches the signed-in identity. */
   restoreNone: string;
+  /** The restore control's words while its request runs. */
+  restoreWorking: string;
+  /** Shown when the restore request itself fails (no answer from the server). */
+  restoreError: string;
+  /** The prompt a signed-out visitor's restore press answers with. */
+  restoreSignIn: string;
+  /** The prompt's control, continuing into the existing sign-in flow with the restore attached. */
+  restoreSignInGo: string;
 };
 
 const ENGLISH: AccountAreaLabels = {
   signIn: "Sign in", comingSoon: "Sign-in coming soon", signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
   account: "Account", plan: (name) => `Plan: ${name}`,
   restore: "Restore purchase", restoreDone: "Purchase restored — {plan} is active again.", restoreNone: "No paid purchase found on this account.",
+  restoreWorking: "Restoring…", restoreError: "The restore could not finish just now — check your connection and try again.",
+  restoreSignIn: "Bringing a purchase back needs you signed in. Use the Google account you paid with.",
+  restoreSignInGo: "Sign in and restore",
 };
 
 export type AccountAreaProps = {
@@ -151,7 +162,13 @@ const look: Record<string, CSSProperties> = {
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
   item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
+  spinner: { flex: "0 0 auto", width: "14px", height: "14px", borderRadius: "999px", border: "2px solid currentColor", borderTopColor: "transparent", animation: "ss-restore-spin 0.9s linear infinite" },
+  prompt: { display: "grid", gap: "8px", minWidth: "220px", maxWidth: "300px", padding: "10px 12px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
 };
+
+// The restore control's spinner: a style prop cannot carry @keyframes, so the
+// one animation rule ships beside the controls that use it.
+const RESTORE_SPIN_CSS = "@keyframes ss-restore-spin{to{transform:rotate(1turn)}}";
 
 /** The name a signed-in visitor is shown by: their name, else their email before the @. */
 export function displayName(user: AccountUser): string {
@@ -192,9 +209,28 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   }, [open]);
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
   const [restoreNote, setRestoreNote] = useState("");
+  const [restoring, setRestoring] = useState(false);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const restoreLock = useRef(false);
+  const restoreHref = `/api/auth/google/start?next=${encodeURIComponent("/api/pay/restore")}`;
+  const working = (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+      <span aria-hidden="true" style={look.spinner} />
+      {words.restoreWorking}
+    </span>
+  );
   const bringBack = useCallback(async () => {
+    if (restoreLock.current) return;
+    restoreLock.current = true;
+    setRestoring(true);
     setRestoreNote("");
+    setSignInPrompt(false);
     try {
+      // The account read may still be in flight when the control is pressed.
+      // Settle it first: a signed-out visitor gets the sign-in prompt, a
+      // signed-in one the restore itself — never a silent request.
+      if (account.status === "loading") await refreshAccount();
+      if (accountNow().status !== "signed-in") { setSignInPrompt(true); return; }
       const response = await fetch("/api/pay/restore", { method: "POST", credentials: "same-origin", headers: { "x-requested-with": "fetch" } });
       const body = await response.json().catch(() => null);
       if (response.ok && body?.restored) {
@@ -203,13 +239,23 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
         const name = planName?.(tier) || fallback;
         setRestoreNote(words.restoreDone.replace("{plan}", name || tier));
         await refreshAccount();
+      } else if (response.status === 401) {
+        // The session ended between the page load and this press: the sign-in
+        // flow answers it, not an error.
+        setSignInPrompt(true);
       } else {
         setRestoreNote(words.restoreNone);
       }
     } catch {
-      setRestoreNote(words.restoreNone);
+      setRestoreNote(words.restoreError);
+    } finally {
+      restoreLock.current = false;
+      setRestoring(false);
+      // The answer lives in the menu, so a press whose account settled late
+      // opens it to show the result (the phone menu shows its items directly).
+      if (layout === "menu") setOpen(true);
     }
-  }, [words, planName]);
+  }, [account, words, planName, layout]);
 
   if (account.status !== "signed-in") {
     // Until the account answers, the sign-in link is what the page ships: the
@@ -218,14 +264,29 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     // the disabled "coming soon" button.
     const ready = account.status === "loading" || (account.status === "signed-out" && account.signInReady);
     const label = account.status === "loading" ? words.signIn : words.comingSoon;
+    const pressRestore = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+      // No silent navigation: the press answers in place, and the prompt's own
+      // control walks into the existing sign-in flow with the restore attached.
+      event.preventDefault();
+      void bringBack();
+    };
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
+        <style>{RESTORE_SPIN_CSS}</style>
         {ready
           ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{label}</button>}
         {ready
-          ? <a href={`/api/auth/google/start?next=${encodeURIComponent("/api/pay/restore")}`} data-shipsite-restore-purchase="true" style={look.quiet}>{words.restore}</a>
+          ? restoring
+            ? <span role="status" aria-live="polite" style={look.quiet}><span aria-hidden="true" style={look.spinner} />{words.restoreWorking}</span>
+            : <a href={restoreHref} data-shipsite-restore-purchase="true" onClick={pressRestore} style={look.quiet}>{words.restore}</a>
           : null}
+        {signInPrompt ? (
+          <div role="status" aria-live="polite" style={layout === "list" ? look.prompt : { ...look.prompt, position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50 }}>
+            <p style={look.meta}>{words.restoreSignIn}</p>
+            <a href={restoreHref} data-shipsite-google-login="true" style={look.signIn}>{words.restoreSignInGo}</a>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -240,14 +301,17 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       {subscription
         ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
-      <button type="button" data-shipsite-restore-purchase="true" onClick={bringBack} style={look.item}>{words.restore}</button>
-      {restoreNote ? <p style={look.meta}>{restoreNote}</p> : null}
+      <button type="button" data-shipsite-restore-purchase="true" onClick={() => void bringBack()} disabled={restoring} aria-busy={restoring || undefined} style={restoring ? { ...look.item, ...look.disabled } : look.item}>
+        {restoring ? working : words.restore}
+      </button>
+      {restoreNote ? <p style={look.meta} role="status">{restoreNote}</p> : null}
       <button type="button" data-shipsite-sign-out="true" onClick={leave} style={look.item}>{words.signOut}</button>
     </>
   );
   if (layout === "list") {
     return (
       <div ref={root} className={className} data-shipsite-account="signed-in" style={look.list}>
+        <style>{RESTORE_SPIN_CSS}</style>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}><Avatar user={user} /><span style={look.name}>{displayName(user)}</span></span>
         {items}
       </div>
@@ -255,10 +319,12 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   }
   return (
     <div ref={root} className={className} data-shipsite-account="signed-in" style={look.area}>
+      <style>{RESTORE_SPIN_CSS}</style>
       <button type="button" aria-expanded={open} aria-controls={menuId} aria-label={`${words.account}: ${displayName(user)}`} onClick={() => setOpen((was) => !was)} style={look.trigger}>
         <Avatar user={user} />
         <span style={look.name}>{displayName(user)}</span>
       </button>
+      {restoring && !open ? <span role="status" aria-live="polite" style={look.quiet}>{working}</span> : null}
       {open ? <div id={menuId} style={look.menu}>{items}</div> : null}
     </div>
   );
