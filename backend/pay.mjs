@@ -1163,8 +1163,15 @@ export async function handlePayRestore(request, env) {
     return Response.redirect(start.toString(), 302);
   }
   if (!session || !String(session.user_sub ?? "").trim()) {
+    // The fetch path (the account area's restore button) answers an explicit
+    // 401 carrying the code the page shows its sign-in prompt from; a browser
+    // navigation was already redirected through sign-in above.
     return json(
-      { error: "not_signed_in", detail: "Sign in with Google to restore a purchase; the free tool needs no account." },
+      {
+        code: "not_signed_in",
+        error: "not_signed_in",
+        detail: "Sign in with Google to restore a purchase; the free tool needs no account.",
+      },
       401,
     );
   }
@@ -1224,15 +1231,23 @@ export async function handlePayRestore(request, env) {
   const periodExpired = Number.isFinite(periodEndMs) && periodEndMs <= Date.now();
 
   if (!tier || subRevoked || newerCancelOrRefund || periodExpired) {
-    // Nothing active/eligible matched: a plain, non-error answer. The free tool still works.
+    // Nothing active/eligible matched. A browser navigation still lands on the
+    // account page; a fetch (the account area's restore button) gets an
+    // explicit, machine-readable 404 whose code the page can show its
+    // "no purchase found" copy from — never a 200 the client must guess from
+    // restored:false. The free tool still works.
     await recordEvent(env, request, "restore_none", { matched: false, email_known: Boolean(email) }, `sub:${sub}`);
     if (wantsHtml) return Response.redirect(`${base}/account/#manage-plan`, 302);
-    return json({
-      ok: true,
-      restored: false,
-      tier: "free",
-      detail: "No active paid purchase is recorded under this Google account or its email.",
-    });
+    return json(
+      {
+        code: "no_purchase_found",
+        error: "no_purchase_found",
+        restored: false,
+        tier: "free",
+        detail: "No active paid purchase is recorded under this Google account or its email.",
+      },
+      404,
+    );
   }
   // Bind a guest order bought under this email to this account, so later
   // lookups (portal, refunds, support) find the buyer by subject alone.
