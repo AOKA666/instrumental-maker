@@ -33,7 +33,7 @@ export default function HomePage() {
         <Sections sections={content.sections as ContentSection[]} />
         <Faq entries={content.faq} />
         <Closing
-          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/), the [karaoke version maker](/karaoke-version-maker/) for the sing-along half, and the [stem splitter](/stem-splitter/) guide for drums and bass on their own."
+          text="One song in, two stems out — with the vocal gone. Keep reading: [how vocal separation works](/how-vocal-separation-works/), the [karaoke version maker](/karaoke-version-maker/) for the sing-along half, and the [stem splitter](/stem-splitter/) guide for drums and bass on their own. When the instrumental is the only file you need, the [remove vocals](/remove-vocals/) page takes the singing out of any track in your browser."
           label="Split another song"
         />
       </main>
