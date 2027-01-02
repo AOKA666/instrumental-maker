@@ -670,4 +670,37 @@ img{max-width:100%}
 .pd-wave-head{font-family:var(--font-display);font-size:15px;font-weight:700;fill:var(--text)}
 .pd-wave-label{font-family:var(--font-display);font-size:13px;font-weight:600;fill:var(--muted)}
 .pd-band .pd-wave-label{fill:#D9CCD2}
+
+/* Keep intrinsic form-control widths inside the available column. */
+.st-card,.st-input,.st-field,.contact-field{grid-template-columns:minmax(0,1fr)}
+.st-field select,.contact-field input,.contact-field textarea{min-width:0}
+.contact-grid .ss-stack{grid-template-columns:minmax(0,1fr)}
+.contact-grid .contact-form{width:100%;justify-self:stretch}
+.ss-header.ss-lines .ss-header-row{width:100%;grid-column:1/-1}
+.hero-note{text-align:center;text-wrap:pretty}
+.hero-tool:not(:first-child){margin-top:clamp(18px,2vw,28px)}
+.pd-section .hero-tool{margin-inline:0}
+.pd-section .pd-wrap:has(> .hero-tool){max-width:1008px}
+:is(.doc-head,.account-head,.contact-head,.about-head,.hero):has(+ :is(.doc-grid,.account-body,.contact-body,.about-body,.pd-section:not(.pd-band))){padding-bottom:0}
+.pd-section:not(.pd-band) + .pd-section:not(.pd-band){padding-top:clamp(12px,1.5vw,22px)}
+.pd-faq-wrap{max-width:908px}
+.pd-card,.pd-steps li,.doc-body,.contact-grid,.account-grid{overflow-wrap:anywhere}
+@media(min-width:1000px){
+  .pd-cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pd-cards-3 .pd-card:last-child{grid-column:auto}
+}
+@media(max-width:600px){
+  .hero-inner{padding-inline:18px}
+  .pd-steps li{grid-template-columns:28px minmax(0,1fr);gap:8px}
+  .pd-card{padding:16px}
+  .doc-table th,.doc-table td{padding:10px 8px}
+  .doc-table:has(thead tr > :only-child),.doc-table:has(thead tr > :nth-child(2):last-child){min-width:0;overflow-wrap:anywhere}
+  .st-demo-tabs{max-width:100%;flex-wrap:wrap;border-radius:16px}
+  .st-demo-tab{padding-inline:8px;min-height:36px}
+}
+@media(max-width:374px){
+  .st-card{padding:12px}
+  .st-field select{padding-inline:8px 26px;background-position:right 7px center;font-size:.875rem}
+  .st-demo-tab{padding-inline:5px}
+}
 `;
