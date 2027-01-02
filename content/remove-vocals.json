@@ -1,0 +1,145 @@
+{
+  "title": "Remove Vocals – Take the Singing Out of Any Track Online",
+  "description": "Remove the vocals from a track in your browser: the split runs on your own device and hands back the instrumental as a watermark-free WAV or MP3 download.",
+  "h1": "Remove vocals",
+  "heroText": "A finished song stores the voice and the instruments blended into one waveform, so no tool can simply mute the singer — the split estimates two new recordings, one with the voice and one without. The [tool on the home page](/) runs that split in your browser, free, with nothing to install and nothing uploaded.",
+  "closingText": "The track is ready. Open the tool and take the vocal out.",
+  "sections": [
+    {
+      "id": "what-the-split-does",
+      "title": "What removing the vocals means here",
+      "body": "The engine behind this site is a Demucs-family separation model. It reads the mix, judges each moment as more voice or more backing, and rebuilds two stems from that judgment — the [full explanation](/how-vocal-separation-works/) covers the mechanics, the measurements and which recordings come out clean. Two facts matter before you start: the instrumental is a reconstruction, not the original backing tape, and no re-run of the same file changes the result."
+    },
+    {
+      "id": "remove-vocals-steps",
+      "title": "Remove vocals from a track in four moves",
+      "steps": [
+        {
+          "title": "Open the split tool",
+          "body": "It lives on the [home page](/), and this guide stays beside it — no account stands in front of either."
+        },
+        {
+          "title": "Hand it the track",
+          "body": "An MP3, WAV or M4A works; the file is read locally, so nothing uploads."
+        },
+        {
+          "title": "Let the split finish",
+          "body": "The model loads once in your browser, separates the voice from the backing, and shows both stems with their own players."
+        },
+        {
+          "title": "Take the instrumental",
+          "body": "Save it as WAV or MP3. The download carries no watermark and no price."
+        }
+      ]
+    },
+    {
+      "id": "voice-or-instrumental",
+      "title": "The voice gone, or the voice alone",
+      "body": "One split, two ways to use it — and the same engine covers the neighboring jobs if this page is not quite the one you need.",
+      "items": [
+        {
+          "title": "The instrumental",
+          "body": "The backing with the singer lifted out — the file most people mean by removing vocals."
+        },
+        {
+          "title": "The voice on its own",
+          "body": "The same split returns the vocal stem, and the [acapella extractor](/acapella-extractor/) guide covers that half in detail."
+        },
+        {
+          "title": "More than two stems",
+          "body": "When the drums and bass need files of their own, the [stem splitter](/stem-splitter/) names every output."
+        },
+        {
+          "title": "The guide beside the tool",
+          "body": "For a step-by-step walkthrough with the numbers explained, the [remove vocals from song](/remove-vocals-from-song/) page walks the same split."
+        }
+      ]
+    },
+    {
+      "id": "free-and-local",
+      "title": "Free, local, and where the limits sit",
+      "body": "The in-browser split is free and processes the song on your own hardware, so a laptop copes better than a phone and a song runs up to the length the upload box states. Paid plans exist for the cloud lane — longer files on faster machines — never for the split that already runs in your tab; the [plan comparison](/pricing/) lists the caps. When a mix fights back, the notes on [how vocal separation works](/how-vocal-separation-works/) explain which recordings leave a vocal ghost and why."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I remove vocals from a song without uploading it?",
+      "answer": "Yes — the split runs inside your browser tab on your own device, so the audio never reaches a server on the free path. Only a cloud split on a paid plan moves the file, and then only to process it and send it back."
+    },
+    {
+      "question": "Is removing vocals the same as getting an instrumental?",
+      "answer": "For practical purposes, yes: the instrumental stem is what is left when the voice is taken out. Strictly, nothing is subtracted — the model rebuilds both halves from the mix, so the instrumental is an estimate and hard mixes can keep a faint trace of the voice."
+    },
+    {
+      "question": "Does removing vocals work on any song?",
+      "answer": "It works on most, and lands cleanest on studio mixes with a dry, centered lead vocal. Heavy reverb, stacked harmonies, wide-panned voices and live recordings are the cases where a ghost of the voice can stay behind."
+    },
+    {
+      "question": "What is the difference between this and the vocal remover page?",
+      "answer": "Nothing in the engine — this page is the entry point for the remove vocals search, and [the vocal remover](/vocal-remover/) is the page with the split tool on it. Both lead to the same browser split and the same watermark-free downloads."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://instrumentalmaker.online/remove-vocals/#webpage",
+        "url": "https://instrumentalmaker.online/remove-vocals/",
+        "name": "Remove Vocals – Take the Singing Out of Any Track Online",
+        "description": "Remove the vocals from a track in your browser: the split runs on your own device and hands back the instrumental as a watermark-free WAV or MP3 download.",
+        "isPartOf": {
+          "@id": "https://instrumentalmaker.online/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://instrumentalmaker.online/remove-vocals/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Instrumental Maker",
+            "item": "https://instrumentalmaker.online/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Remove vocals",
+            "item": "https://instrumentalmaker.online/remove-vocals/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://instrumentalmaker.online/remove-vocals/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I remove vocals from a song without uploading it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — the split runs inside your browser tab on your own device, so the audio never reaches a server on the free path. Only a cloud split on a paid plan moves the file, and then only to process it and send it back."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is removing vocals the same as getting an instrumental?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For practical purposes, yes: the instrumental stem is what is left when the voice is taken out. Strictly, nothing is subtracted — the model rebuilds both halves from the mix, so the instrumental is an estimate and hard mixes can keep a faint trace of the voice."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does removing vocals work on any song?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It works on most, and lands cleanest on studio mixes with a dry, centered lead vocal. Heavy reverb, stacked harmonies, wide-panned voices and live recordings are the cases where a ghost of the voice can stay behind."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

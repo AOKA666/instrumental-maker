@@ -30,7 +30,7 @@ export default function HowVocalSeparationWorksPage() {
         <Faq entries={content.faq} title="Frequently asked questions" />
 
         <Closing
-          text="Hear it on one song you know: the free split runs on your own device."
+          text="Hear it on one song you know: the free split runs on your own device. If the singing is the only part you want gone, the [remove vocals](/remove-vocals/) page is the short path from full mix to instrumental."
           href={primary.href}
           label={primary.label}
         />
