@@ -22,6 +22,7 @@ import AcapellaExtractorPage from "./AcapellaExtractorPage";
 import KaraokeVersionMakerPage from "./KaraokeVersionMakerPage";
 import MakeInstrumentalFromSongPage from "./MakeInstrumentalFromSongPage";
 import RemoveVocalsFromSongPage from "./RemoveVocalsFromSongPage";
+import RemoveVocalsPage from "./RemoveVocalsPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -52,5 +53,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/karaoke-version-maker/": KaraokeVersionMakerPage,
   "/make-instrumental-from-song/": MakeInstrumentalFromSongPage,
   "/remove-vocals-from-song/": RemoveVocalsFromSongPage,
+  "/remove-vocals/": RemoveVocalsPage,
 };
 

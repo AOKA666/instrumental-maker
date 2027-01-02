@@ -15,6 +15,7 @@ export const sitemapPaths: string[] = [
   "/karaoke-version-maker/",
   "/make-instrumental-from-song/",
   "/remove-vocals-from-song/",
+  "/remove-vocals/",
   "/how-vocal-separation-works/",
   "/pricing/",
   "/about/",

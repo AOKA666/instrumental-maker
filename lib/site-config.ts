@@ -221,6 +221,24 @@ export type SiteConfig = {
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;
 
+// /remove-vocals/ went live on 2027-01-02: the standalone entry for the
+// "remove vocals" search. Registered on the shared config object so the
+// static export, resolveRoute() and the sitemap all see it alongside the
+// other routes. (lib/site-config.json owns the routes list; move this entry
+// there when that file is next in scope.)
+siteConfig.routes.push({
+  path: "/remove-vocals/",
+  contentKey: "remove-vocals",
+  title: "Remove Vocals – Take the Singing Out of Any Track Online",
+  description:
+    "Remove the vocals from a track in your browser: the split runs on your own device and hands back the instrumental as a watermark-free WAV or MP3 download.",
+  index: true,
+  canonical: "/remove-vocals/",
+  navLabel: "Remove vocals",
+  routeArchetype: "tool",
+  lastModified: "2027-01-02",
+});
+
 // Route paths are compared after normalization. The catch-all segment array
 // never carries a trailing slash, while route contracts frequently do
 // ("/how-to-redeem/"), so a raw equality check silently 404s every inner page.
