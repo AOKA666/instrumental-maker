@@ -14,11 +14,26 @@
       "href": "/how-vocal-separation-works/"
     }
   ],
+  "example": {
+    "title": "Hear the idea now: an example your browser synthesizes",
+    "body": "This example is not a recording and nothing is downloaded. When you press a button, this page synthesizes a short stereo mix on the spot with Web Audio: a vocal-like lead placed dead centre between the channels, over a wide backing panned hard left and right. The second button plays the same synthesized mix through the centre-cancellation step a vocal remover applies — the centre drops out and the backing stays. It is a simplified illustration of how separation hears a lead, generated on your device the moment you press play.",
+    "mixButton": "Play the example mix",
+    "removedButton": "Play it with the centre removed",
+    "stopButton": "Stop",
+    "mixCaption": "Playing the synthesized mix: a centre lead over a wide backing, generated live by Web Audio on this page.",
+    "removedCaption": "Playing the same synthesized mix with the centre cancelled: the lead drops out, the wide backing stays.",
+    "error": "This browser could not start Web Audio, so the live example cannot play here."
+  },
   "sections": [
     {
       "id": "vocal-remover-answer",
       "title": "Looking for a vocal remover? Here is the answer",
       "body": "A vocal remover takes the singing out of a finished song and hands back the backing track. This tool is that, plus the other half: load a song, choose two stems, and one free browser run returns the vocal on its own and the instrumental with the vocal removed — two tracks you can download as WAV or MP3, with no signup, no install and no watermark. The steps are four: open [the vocal remover](/vocal-remover/) on this site, drop in an MP3 or WAV, let the split run on your own device, then preview and download the track you came for — or both. The rest of this page walks through each step, shows what four stems add, and how to judge a result before you keep it."
+    },
+    {
+      "id": "extract-acapella-answer",
+      "title": "How do you extract an acapella from a song?",
+      "body": "To extract an acapella from a song: take the finished mix, run it through a stem separation model that estimates the vocal as its own stem, and save that vocal stem — that stem is the acapella. On this site the whole job is [the vocal remover](/vocal-remover/): drop in an MP3 or WAV, keep the default two stems, and one free browser run returns the acapella and the instrumental from the same split, each downloadable as WAV or MP3 with no signup and no install. Two things are true of any extracted acapella and worth knowing before you judge one: it is an estimate, not the singer's untouched studio take, and a dry, centred vocal over a steady backing extracts far cleaner than a buried or heavily reverberant one. Further down this page there is a small example your own browser synthesizes, so you can hear what centre separation does before you run a real song."
     },
     {
       "id": "what-you-get-back",
@@ -130,6 +145,10 @@
     }
   ],
   "faq": [
+    {
+      "question": "How do you extract an acapella from a song?",
+      "answer": "Load the finished song into an acapella extractor, let the separation model estimate the vocal as its own stem, then download that stem. In [the vocal remover](/vocal-remover/) on this site it is one free browser run: two stems come back from the same split — the acapella and the instrumental — and each saves as WAV or MP3 with no signup. The vocal is an estimate reconstructed from the mix, so judge it for the part you need rather than expecting the original master take."
+    },
     {
       "question": "Is this an AI vocal remover?",
       "answer": "Yes. The separation is done by a trained AI model that predicts which parts of a mix belong to the vocal and which to the instruments — the same approach behind the acapella extractor AI engines on the big services. This one is a free acapella extractor AI that runs entirely in your browser, so the song never leaves your device while the stems are being made. Hear the difference yourself: drop a song [into the vocal remover](/vocal-remover/) at the top of this page."
